@@ -7,12 +7,37 @@ Dokumentasi manajemen proyek untuk kebutuhan (requirements), pengujian (testing)
 ```text
 .
 ├── 01-requirements/
-│   ├── functional/       # Kebutuhan fungsional per kelompok (K01 - K12)
-│   └── non-functional/   # Kebutuhan non-fungsional per kelompok (K01 - K12)
+│   ├── functional/
+│   │   ├── K01-penerimaan-donasi/
+│   │   │   ├── bpmn.xml
+│   │   │   ├── user-story.md
+│   │   │   ├── field-validation.md
+│   │   │   └── ui-mockup/
+│   │   ├── K02-akun-donatur-dan-bukti-donasi/
+│   │   ├── K03-kalkulator-zakat/
+│   │   ├── K04-kepatuhan-syariah-dan-pemisahan-dana/
+│   │   ├── K05-donasi-berulang/
+│   │   ├── K06-kanal-pembayaran-digital-dan-settlement/
+│   │   ├── K07-penerimaan-donasi-di-booth/
+│   │   ├── K08-serah-terima-dan-setoran-kas-booth/
+│   │   ├── K09-pendataan-penerima-manfaat/
+│   │   ├── K10-verifikasi-kelayakan-penerima-manfaat/
+│   │   ├── K11-laporan-penghimpunan-dan-tutup-periode/
+│   │   └── K12-portal-transparansi-publik/
+│   └── non-functional/
+│       ├── K01-penerimaan-donasi/
+│       ├── ...
+│       └── K12-portal-transparansi-publik/
 ├── 02-testing/
-│   ├── functional/       # Skenario pengujian fungsional per kelompok (K01 - K12)
-│   └── non-functional/   # Skenario pengujian non-fungsional per kelompok (K01 - K12)
-├── 03-design/            # Dokumen dan aset desain
+│   ├── functional/
+│   │   ├── K01-penerimaan-donasi/
+│   │   ├── ...
+│   │   └── K12-portal-transparansi-publik/
+│   └── non-functional/
+│       ├── K01-penerimaan-donasi/
+│       ├── ...
+│       └── K12-portal-transparansi-publik/
+├── 03-design/
 └── README.md
 ```
 
