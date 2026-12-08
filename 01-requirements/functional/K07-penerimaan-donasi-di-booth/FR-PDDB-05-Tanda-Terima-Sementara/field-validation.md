@@ -1,4 +1,4 @@
-# Field & Validation — FR-K6-005: Penerbitan Tanda Terima Sementara
+# Field & Validation — FR-PDDB-05: Penerbitan Tanda Terima Sementara
 
 ## Daftar Field dan Aturan Validasi
 
