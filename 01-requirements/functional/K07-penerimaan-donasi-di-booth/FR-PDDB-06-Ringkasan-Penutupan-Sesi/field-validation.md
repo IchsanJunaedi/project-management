@@ -1,4 +1,4 @@
-# Field & Validation — FR-K6-006: Ringkasan Penutupan Sesi Booth
+# Field & Validation — FR-PDDB-06: Ringkasan Penutupan Sesi Booth
 
 ## Daftar Field dan Aturan Validasi
 
