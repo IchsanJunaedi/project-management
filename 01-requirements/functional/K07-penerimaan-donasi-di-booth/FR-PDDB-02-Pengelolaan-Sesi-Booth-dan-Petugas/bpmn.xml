@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR002"
+                  targetNamespace="http://bmtz.local/fr002"
+                  exporter="BMTZ"
+                  exporterVersion="1.0">
+  <bpmn:process id="FR002_PengelolaanSesiBooth" name="FR-002 Pengelolaan Sesi Booth dan Petugas" isExecutable="false">
+    <bpmn:startEvent id="start" name="Petugas buka kelola sesi">
+      <bpmn:outgoing>flow1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:exclusiveGateway id="gw_aksi" name="Pilih aksi sesi?">
+      <bpmn:incoming>flow1</bpmn:incoming>
+      <bpmn:outgoing>flow2</bpmn:outgoing>
+      <bpmn:outgoing>flow10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <!-- Alur Buka Sesi -->
+    <bpmn:task id="t_form_buka" name="Tampilkan &amp; isi form buka sesi">
+      <bpmn:incoming>flow2</bpmn:incoming>
+      <bpmn:incoming>flow6</bpmn:incoming>
+      <bpmn:outgoing>flow3</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="t_valid_buka" name="Validasi input &amp; cek sesi aktif">
+      <bpmn:incoming>flow3</bpmn:incoming>
+      <bpmn:outgoing>flow4</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="gw_sesi_ada" name="Sesi aktif sudah ada / tidak valid?">
+      <bpmn:incoming>flow4</bpmn:incoming>
+      <bpmn:outgoing>flow5</bpmn:outgoing>
+      <bpmn:outgoing>flow7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="t_tolak_buka" name="Tolak buka sesi (sesi ganda / tidak valid)">
+      <bpmn:incoming>flow5</bpmn:incoming>
+      <bpmn:outgoing>flow6</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="t_simpan_aktif" name="Simpan sesi aktif + sesi_id">
+      <bpmn:incoming>flow7</bpmn:incoming>
+      <bpmn:outgoing>flow8</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="t_konfirm_buka" name="Konfirmasi sesi aktif">
+      <bpmn:incoming>flow8</bpmn:incoming>
+      <bpmn:outgoing>flow9</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="end_aktif" name="Siap catat donasi FR-001">
+      <bpmn:incoming>flow9</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Alur Tutup Sesi -->
+    <bpmn:task id="t_ringkasan" name="Tampilkan ringkasan sesi">
+      <bpmn:incoming>flow10</bpmn:incoming>
+      <bpmn:outgoing>flow11</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="t_konfirm_tutup" name="Petugas konfirmasi tutup sesi">
+      <bpmn:incoming>flow11</bpmn:incoming>
+      <bpmn:outgoing>flow12</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="gw_yakin_tutup" name="Konfirmasi tutup?">
+      <bpmn:incoming>flow12</bpmn:incoming>
+      <bpmn:outgoing>flow13</bpmn:outgoing>
+      <bpmn:outgoing>flow14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="t_batal_tutup" name="Batal tutup sesi">
+      <bpmn:incoming>flow13</bpmn:incoming>
+      <bpmn:outgoing>flow16</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="t_simpan_tutup" name="Simpan status sesi ditutup">
+      <bpmn:incoming>flow14</bpmn:incoming>
+      <bpmn:outgoing>flow15</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="end_tutup" name="Sesi ditutup">
+      <bpmn:incoming>flow15</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="flow1" sourceRef="start" targetRef="gw_aksi" />
+    <bpmn:sequenceFlow id="flow2" sourceRef="gw_aksi" targetRef="t_form_buka" name="Buka">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Buka</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow3" sourceRef="t_form_buka" targetRef="t_valid_buka" />
+    <bpmn:sequenceFlow id="flow4" sourceRef="t_valid_buka" targetRef="gw_sesi_ada" />
+    <bpmn:sequenceFlow id="flow5" sourceRef="gw_sesi_ada" targetRef="t_tolak_buka" name="Ya">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Ya</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow6" sourceRef="t_tolak_buka" targetRef="t_form_buka" />
+    <bpmn:sequenceFlow id="flow7" sourceRef="gw_sesi_ada" targetRef="t_simpan_aktif" name="Tidak">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Tidak</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow8" sourceRef="t_simpan_aktif" targetRef="t_konfirm_buka" />
+    <bpmn:sequenceFlow id="flow9" sourceRef="t_konfirm_buka" targetRef="end_aktif" />
+
+    <bpmn:sequenceFlow id="flow10" sourceRef="gw_aksi" targetRef="t_ringkasan" name="Tutup">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Tutup</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow11" sourceRef="t_ringkasan" targetRef="t_konfirm_tutup" />
+    <bpmn:sequenceFlow id="flow12" sourceRef="t_konfirm_tutup" targetRef="gw_yakin_tutup" />
+    <bpmn:sequenceFlow id="flow13" sourceRef="gw_yakin_tutup" targetRef="t_batal_tutup" name="Tidak">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Tidak</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow14" sourceRef="gw_yakin_tutup" targetRef="t_simpan_tutup" name="Ya">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Ya</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow15" sourceRef="t_simpan_tutup" targetRef="end_tutup" />
+    <bpmn:sequenceFlow id="flow16" sourceRef="t_batal_tutup" targetRef="gw_aksi" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_FR002">
+    <bpmndi:BPMNPlane id="Plane_FR002" bpmnElement="FR002_PengelolaanSesiBooth">
+      <bpmndi:BPMNShape id="Shape_start" bpmnElement="start">
+        <dc:Bounds x="80" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_aksi" bpmnElement="gw_aksi" isMarkerVisible="true">
+        <dc:Bounds x="160" y="225" width="50" height="50" />
+      </bpmndi:BPMNShape>
+
+      <!-- Buka -->
+      <bpmndi:BPMNShape id="Shape_t_form_buka" bpmnElement="t_form_buka">
+        <dc:Bounds x="260" y="90" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_valid_buka" bpmnElement="t_valid_buka">
+        <dc:Bounds x="420" y="90" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_sesi_ada" bpmnElement="gw_sesi_ada" isMarkerVisible="true">
+        <dc:Bounds x="580" y="105" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_tolak_buka" bpmnElement="t_tolak_buka">
+        <dc:Bounds x="550" y="200" width="110" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_simpan_aktif" bpmnElement="t_simpan_aktif">
+        <dc:Bounds x="680" y="90" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_konfirm_buka" bpmnElement="t_konfirm_buka">
+        <dc:Bounds x="840" y="90" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_end_aktif" bpmnElement="end_aktif">
+        <dc:Bounds x="990" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <!-- Tutup -->
+      <bpmndi:BPMNShape id="Shape_t_ringkasan" bpmnElement="t_ringkasan">
+        <dc:Bounds x="260" y="320" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_konfirm_tutup" bpmnElement="t_konfirm_tutup">
+        <dc:Bounds x="420" y="320" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_yakin_tutup" bpmnElement="gw_yakin_tutup" isMarkerVisible="true">
+        <dc:Bounds x="580" y="335" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_batal_tutup" bpmnElement="t_batal_tutup">
+        <dc:Bounds x="550" y="430" width="110" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_simpan_tutup" bpmnElement="t_simpan_tutup">
+        <dc:Bounds x="680" y="320" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_end_tutup" bpmnElement="end_tutup">
+        <dc:Bounds x="840" y="342" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <!-- Edges -->
+      <bpmndi:BPMNEdge id="Edge_flow1" bpmnElement="flow1">
+        <di:waypoint x="116" y="250" />
+        <di:waypoint x="160" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow2" bpmnElement="flow2">
+        <di:waypoint x="185" y="225" />
+        <di:waypoint x="185" y="130" />
+        <di:waypoint x="260" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow3" bpmnElement="flow3">
+        <di:waypoint x="380" y="130" />
+        <di:waypoint x="420" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow4" bpmnElement="flow4">
+        <di:waypoint x="540" y="130" />
+        <di:waypoint x="580" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow5" bpmnElement="flow5">
+        <di:waypoint x="605" y="155" />
+        <di:waypoint x="605" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow6" bpmnElement="flow6">
+        <di:waypoint x="550" y="237" />
+        <di:waypoint x="320" y="237" />
+        <di:waypoint x="320" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow7" bpmnElement="flow7">
+        <di:waypoint x="630" y="130" />
+        <di:waypoint x="680" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow8" bpmnElement="flow8">
+        <di:waypoint x="800" y="130" />
+        <di:waypoint x="840" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow9" bpmnElement="flow9">
+        <di:waypoint x="950" y="130" />
+        <di:waypoint x="990" y="130" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_flow10" bpmnElement="flow10">
+        <di:waypoint x="185" y="275" />
+        <di:waypoint x="185" y="360" />
+        <di:waypoint x="260" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow11" bpmnElement="flow11">
+        <di:waypoint x="380" y="360" />
+        <di:waypoint x="420" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow12" bpmnElement="flow12">
+        <di:waypoint x="540" y="360" />
+        <di:waypoint x="580" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow13" bpmnElement="flow13">
+        <di:waypoint x="605" y="385" />
+        <di:waypoint x="605" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow14" bpmnElement="flow14">
+        <di:waypoint x="630" y="360" />
+        <di:waypoint x="680" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow15" bpmnElement="flow15">
+        <di:waypoint x="800" y="360" />
+        <di:waypoint x="840" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_flow16" bpmnElement="flow16">
+        <di:waypoint x="550" y="465" />
+        <di:waypoint x="185" y="465" />
+        <di:waypoint x="185" y="275" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
