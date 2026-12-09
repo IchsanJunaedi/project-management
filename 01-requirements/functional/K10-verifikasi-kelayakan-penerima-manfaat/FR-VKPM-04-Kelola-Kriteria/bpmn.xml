@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FRVKPM04" targetNamespace="http://bmtz.example/bpmn/fr-vkpm-04">
+  <bpmn:collaboration id="Collaboration_FRVKPM04">
+    <bpmn:participant id="Participant_KelolaKriteria" name="FR-K8-013 Pengelolaan kriteria kelayakan tertulis" processRef="Process_FRVKPM04" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FRVKPM04" isExecutable="false">
+    <bpmn:documentation>Draf. Diturunkan dari UC-04 dan FR-VKPM-04 (SRS Kelompok 10 v2.0). Alur masih dugaan sampai dikonfirmasi BMTZ.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Berwenang" name="Pihak berwenang">
+        <bpmn:flowNodeRef>Start_BukaMenu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IsiKriteria</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TerbitkanVersi</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem">
+        <bpmn:flowNodeRef>Task_TampilDaftar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_ValidasiKriteria</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PesanGalat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_KunciVersiBaru</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_VersiBerlaku</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_BukaMenu" name="Pihak berwenang membuka menu kriteria">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_TampilDaftar" name="Tampilkan daftar kriteria versi berlaku">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_IsiKriteria" name="Tambah atau ubah butir kriteria">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:incoming>Flow_Ulang</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_ValidasiKriteria" name="Kode unik dan uraian valid?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tidak_Valid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_PesanGalat" name="Tampilkan pesan galat validasi">
+      <bpmn:incoming>Flow_Tidak_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ulang</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_TerbitkanVersi" name="Tekan Terbitkan versi baru">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_KunciVersiBaru" name="Kunci versi baru dan pertahankan riwayat versi lama">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_VersiBerlaku" name="Versi baru berlaku untuk penilaian berikutnya">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_BukaMenu" targetRef="Task_TampilDaftar" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_TampilDaftar" targetRef="Task_IsiKriteria" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_IsiKriteria" targetRef="GW_ValidasiKriteria" />
+    <bpmn:sequenceFlow id="Flow_Valid" name="Ya" sourceRef="GW_ValidasiKriteria" targetRef="Task_TerbitkanVersi" />
+    <bpmn:sequenceFlow id="Flow_Tidak_Valid" name="Tidak" sourceRef="GW_ValidasiKriteria" targetRef="Task_PesanGalat" />
+    <bpmn:sequenceFlow id="Flow_Ulang" sourceRef="Task_PesanGalat" targetRef="Task_IsiKriteria" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_TerbitkanVersi" targetRef="Task_KunciVersiBaru" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_KunciVersiBaru" targetRef="End_VersiBerlaku" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FRVKPM04">
+    <bpmndi:BPMNPlane id="BPMNPlane_FRVKPM04" bpmnElement="Collaboration_FRVKPM04">
+      <bpmndi:BPMNShape id="Participant_KelolaKriteria_di" bpmnElement="Participant_KelolaKriteria" isHorizontal="true">
+        <dc:Bounds x="160" y="100" width="1080" height="460" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Berwenang_di" bpmnElement="Lane_Berwenang" isHorizontal="true">
+        <dc:Bounds x="190" y="100" width="1050" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_di" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="190" y="300" width="1050" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_BukaMenu_di" bpmnElement="Start_BukaMenu">
+        <dc:Bounds x="232" y="182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TampilDaftar_di" bpmnElement="Task_TampilDaftar">
+        <dc:Bounds x="310" y="340" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IsiKriteria_di" bpmnElement="Task_IsiKriteria">
+        <dc:Bounds x="460" y="160" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_ValidasiKriteria_di" bpmnElement="GW_ValidasiKriteria" isMarkerVisible="true">
+        <dc:Bounds x="665" y="355" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PesanGalat_di" bpmnElement="Task_PesanGalat">
+        <dc:Bounds x="620" y="450" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TerbitkanVersi_di" bpmnElement="Task_TerbitkanVersi">
+        <dc:Bounds x="770" y="160" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_KunciVersiBaru_di" bpmnElement="Task_KunciVersiBaru">
+        <dc:Bounds x="940" y="340" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_VersiBerlaku_di" bpmnElement="End_VersiBerlaku">
+        <dc:Bounds x="1152" y="362" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="268" y="200" />
+        <di:waypoint x="385" y="200" />
+        <di:waypoint x="385" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="460" y="380" />
+        <di:waypoint x="535" y="380" />
+        <di:waypoint x="535" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="610" y="200" />
+        <di:waypoint x="690" y="200" />
+        <di:waypoint x="690" y="355" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_di" bpmnElement="Flow_Valid">
+        <di:waypoint x="715" y="380" />
+        <di:waypoint x="845" y="380" />
+        <di:waypoint x="845" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tidak_Valid_di" bpmnElement="Flow_Tidak_Valid">
+        <di:waypoint x="690" y="405" />
+        <di:waypoint x="690" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ulang_di" bpmnElement="Flow_Ulang">
+        <di:waypoint x="620" y="490" />
+        <di:waypoint x="535" y="490" />
+        <di:waypoint x="535" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="920" y="200" />
+        <di:waypoint x="1020" y="200" />
+        <di:waypoint x="1020" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="1100" y="380" />
+        <di:waypoint x="1152" y="380" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
