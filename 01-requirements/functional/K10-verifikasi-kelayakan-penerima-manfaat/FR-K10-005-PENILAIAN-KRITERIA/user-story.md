@@ -1,6 +1,6 @@
-# FR-K8-014 Penilaian kelayakan menurut kriteria
+# FR-K10-005 Penilaian kelayakan menurut kriteria
 
-Status: DRAF. Kelompok 10, Verifikasi Kelayakan Penerima Manfaat (klaster K8). Nomor melanjutkan Kelompok 9 (FR-K8-001 sampai 009). Di SRS v2.0 fitur ini bernama FR-VKPM-05.
+Status: DRAF. Kelompok 10, Verifikasi Kelayakan Penerima Manfaat. Di SRS v2.0 fitur ini bernama FR-VKPM-05.
 
 | Atribut | Isi |
 |---|---|
@@ -8,7 +8,7 @@ Status: DRAF. Kelompok 10, Verifikasi Kelayakan Penerima Manfaat (klaster K8). N
 | Aktor | Petugas verifikasi (pelaku utama) |
 | Sumber | Lembar pendaftaran Kelompok 10 |
 | Task proses | T-04 Menilai kelayakan dan menggolongkan asnaf |
-| Bergantung pada | Hasil survei lapangan (FR-K8-011, di SRS v2.0: FR-VKPM-02); daftar kriteria versi berlaku (FR-K8-013, di SRS v2.0: FR-VKPM-04) |
+| Bergantung pada | Hasil survei lapangan (FR-K10-002, di SRS v2.0: FR-VKPM-02); daftar kriteria versi berlaku (FR-K10-004, di SRS v2.0: FR-VKPM-04) |
 
 ## User story
 
@@ -25,11 +25,11 @@ Status: DRAF. Kelompok 10, Verifikasi Kelayakan Penerima Manfaat (klaster K8). N
   3. Petugas menilai setiap kriteria (memenuhi, tidak memenuhi, atau tidak dapat dinilai) dan mengisi catatan penilai.
   4. Petugas menekan "Simpan penilaian"; sistem menyimpan penilaian beserta versi kriteria, identitas penilai, dan waktu simpan, serta menampilkan ringkasan jumlah kriteria terpenuhi.
 - **Alur alternatif:**
-  - Penilaian dilanjutkan dengan penggolongan delapan asnaf bila pemohon direncanakan menerima dana zakat (lihat FR-K8-015, di SRS v2.0: FR-VKPM-06).
+  - Penilaian dilanjutkan dengan penggolongan delapan asnaf bila pemohon direncanakan menerima dana zakat (lihat FR-K10-006, di SRS v2.0: FR-VKPM-06).
 - **Alur kegagalan:**
   - Ada kriteria wajib yang belum dinilai: sistem menolak dan menyebut kode kriteria yang kurang.
   - Catatan penilai kosong: sistem menampilkan pesan galat dan petugas melengkapi catatan (pesan ada di `field-validation.md`).
-- **Pascakondisi:** penilaian tersimpan dengan versi kriteria aktif, penilai, dan waktu; status pemohon tidak pernah berubah menjadi "Layak" secara otomatis (keputusan tetap di FR-K8-016).
+- **Pascakondisi:** penilaian tersimpan dengan versi kriteria aktif, penilai, dan waktu; status pemohon tidak pernah berubah menjadi "Layak" secara otomatis (keputusan tetap di FR-K10-007).
 
 Diagram alur: [bpmn.xml](bpmn.xml).
 
@@ -53,4 +53,4 @@ Rincian field dan aturannya ada di [field-validation.md](field-validation.md).
 - Batas panjang maksimum catatan penilai dan apakah ringkasan tampil langsung saat mengisi atau setelah disimpan menunggu konfirmasi tim/BMTZ.
 - Seluruh alur di atas masih **dugaan** sampai dikonfirmasi BMTZ. Mockup adalah wireframe usulan dengan data fiktif.
 
-Skenario pengujian: `02-testing/functional/K10-verifikasi-kelayakan-penerima-manfaat/FR-VKPM-05-Penilaian-Kriteria/test-scenario.md`.
+Skenario pengujian: `02-testing/functional/K10-verifikasi-kelayakan-penerima-manfaat/FR-K10-005-PENILAIAN-KRITERIA/test-scenario.md`.

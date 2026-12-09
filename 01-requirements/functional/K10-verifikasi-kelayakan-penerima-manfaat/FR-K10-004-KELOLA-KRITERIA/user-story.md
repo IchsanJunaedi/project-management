@@ -1,6 +1,6 @@
-# FR-K8-013 Pengelolaan kriteria kelayakan tertulis
+# FR-K10-004 Pengelolaan kriteria kelayakan tertulis
 
-Status: DRAF. Kelompok 10, Verifikasi Kelayakan Penerima Manfaat (klaster K8). Nomor melanjutkan Kelompok 9 (FR-K8-001 sampai 009). Di SRS v2.0 fitur ini bernama FR-VKPM-04.
+Status: DRAF. Kelompok 10, Verifikasi Kelayakan Penerima Manfaat. Di SRS v2.0 fitur ini bernama FR-VKPM-04.
 
 | Atribut | Isi |
 |---|---|
@@ -8,7 +8,7 @@ Status: DRAF. Kelompok 10, Verifikasi Kelayakan Penerima Manfaat (klaster K8). N
 | Aktor | Pihak berwenang (pelaku utama) |
 | Sumber | Lembar pendaftaran Kelompok 10 (kriteria tertulis) |
 | Task proses | T-04 Menilai kelayakan dan menggolongkan asnaf |
-| Bergantung pada | Peran dan hak akses pihak berwenang (FR-K8-020, di SRS v2.0: FR-VKPM-11); isi kriteria tertulis resmi dari BMTZ |
+| Bergantung pada | Peran dan hak akses pihak berwenang (FR-K10-011, di SRS v2.0: FR-VKPM-11); isi kriteria tertulis resmi dari BMTZ |
 
 ## User story
 
@@ -59,4 +59,4 @@ Rincian field dan aturannya ada di [field-validation.md](field-validation.md).
 - Daftar kriteria kelayakan tertulis resmi dari BMTZ masih menunggu konfirmasi; pengembangan awal memakai data contoh.
 - Seluruh alur di atas masih **dugaan** sampai dikonfirmasi BMTZ. Mockup adalah wireframe usulan dengan data fiktif.
 
-Skenario pengujian: `02-testing/functional/K10-verifikasi-kelayakan-penerima-manfaat/FR-VKPM-04-Kelola-Kriteria/test-scenario.md`.
+Skenario pengujian: `02-testing/functional/K10-verifikasi-kelayakan-penerima-manfaat/FR-K10-004-KELOLA-KRITERIA/test-scenario.md`.

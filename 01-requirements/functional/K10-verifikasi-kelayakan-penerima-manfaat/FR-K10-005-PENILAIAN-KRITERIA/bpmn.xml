@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FRVKPM05" targetNamespace="http://bmtz.example/bpmn/fr-vkpm-05">
   <bpmn:collaboration id="Collaboration_FRVKPM05">
-    <bpmn:participant id="Participant_Penilaian" name="FR-K8-014 Penilaian kelayakan menurut kriteria" processRef="Process_FRVKPM05" />
+    <bpmn:participant id="Participant_Penilaian" name="FR-K10-005 Penilaian kelayakan menurut kriteria" processRef="Process_FRVKPM05" />
   </bpmn:collaboration>
   <bpmn:process id="Process_FRVKPM05" isExecutable="false">
     <bpmn:documentation>Draf. Diturunkan dari UC-05 dan FR-VKPM-05 (SRS Kelompok 10 v2.0). Alur masih dugaan sampai dikonfirmasi BMTZ.</bpmn:documentation>

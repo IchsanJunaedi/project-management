@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FRVKPM06" targetNamespace="http://bmtz.example/bpmn/fr-vkpm-06">
+  <bpmn:collaboration id="Collaboration_FRVKPM06">
+    <bpmn:participant id="Participant_Asnaf" name="FR-K10-006 Penggolongan menurut delapan asnaf" processRef="Process_FRVKPM06" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FRVKPM06" isExecutable="false">
+    <bpmn:documentation>Draf. Diturunkan dari UC-06 dan FR-VKPM-06 (SRS Kelompok 10 v2.0). Alur masih dugaan sampai dikonfirmasi BMTZ.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Petugas" name="Petugas verifikasi">
+        <bpmn:flowNodeRef>Start_PenilaianTersimpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PilihSumberDana</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PilihAsnaf</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem">
+        <bpmn:flowNodeRef>GW_SumberZakat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_AsnafValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PesanGalat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SimpanGolongan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Dinilai</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_PenilaianTersimpan" name="Penilaian kriteria tersimpan">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_PilihSumberDana" name="Pilih sumber dana (Zakat, Infak, atau Sedekah)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_SumberZakat" name="Sumber dana Zakat?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Zakat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_NonZakat</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_PilihAsnaf" name="Pilih satu dari delapan asnaf dan isi dasar">
+      <bpmn:incoming>Flow_Zakat</bpmn:incoming>
+      <bpmn:incoming>Flow_Ulang</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_AsnafValid" name="Asnaf dan dasar terisi?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tidak_Valid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_PesanGalat" name="Tampilkan pesan galat asnaf atau dasar">
+      <bpmn:incoming>Flow_Tidak_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ulang</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_SimpanGolongan" name="Simpan golongan dan ubah status menjadi Dinilai">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming>
+      <bpmn:incoming>Flow_NonZakat</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Dinilai" name="Pemohon berstatus Dinilai">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_PenilaianTersimpan" targetRef="Task_PilihSumberDana" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_PilihSumberDana" targetRef="GW_SumberZakat" />
+    <bpmn:sequenceFlow id="Flow_Zakat" name="Ya" sourceRef="GW_SumberZakat" targetRef="Task_PilihAsnaf" />
+    <bpmn:sequenceFlow id="Flow_NonZakat" name="Tidak (Infak/Sedekah)" sourceRef="GW_SumberZakat" targetRef="Task_SimpanGolongan" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_PilihAsnaf" targetRef="GW_AsnafValid" />
+    <bpmn:sequenceFlow id="Flow_Valid" name="Ya" sourceRef="GW_AsnafValid" targetRef="Task_SimpanGolongan" />
+    <bpmn:sequenceFlow id="Flow_Tidak_Valid" name="Tidak" sourceRef="GW_AsnafValid" targetRef="Task_PesanGalat" />
+    <bpmn:sequenceFlow id="Flow_Ulang" sourceRef="Task_PesanGalat" targetRef="Task_PilihAsnaf" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_SimpanGolongan" targetRef="End_Dinilai" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FRVKPM06">
+    <bpmndi:BPMNPlane id="BPMNPlane_FRVKPM06" bpmnElement="Collaboration_FRVKPM06">
+      <bpmndi:BPMNShape id="Participant_Asnaf_di" bpmnElement="Participant_Asnaf" isHorizontal="true">
+        <dc:Bounds x="160" y="100" width="1080" height="460" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Petugas_di" bpmnElement="Lane_Petugas" isHorizontal="true">
+        <dc:Bounds x="190" y="100" width="1050" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_di" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="190" y="300" width="1050" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_PenilaianTersimpan_di" bpmnElement="Start_PenilaianTersimpan">
+        <dc:Bounds x="222" y="182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PilihSumberDana_di" bpmnElement="Task_PilihSumberDana">
+        <dc:Bounds x="300" y="160" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_SumberZakat_di" bpmnElement="GW_SumberZakat" isMarkerVisible="true">
+        <dc:Bounds x="495" y="355" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PilihAsnaf_di" bpmnElement="Task_PilihAsnaf">
+        <dc:Bounds x="580" y="160" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_AsnafValid_di" bpmnElement="GW_AsnafValid" isMarkerVisible="true">
+        <dc:Bounds x="775" y="355" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PesanGalat_di" bpmnElement="Task_PesanGalat">
+        <dc:Bounds x="730" y="450" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SimpanGolongan_di" bpmnElement="Task_SimpanGolongan">
+        <dc:Bounds x="910" y="340" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Dinilai_di" bpmnElement="End_Dinilai">
+        <dc:Bounds x="1142" y="362" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="258" y="200" />
+        <di:waypoint x="300" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="380" y="240" />
+        <di:waypoint x="380" y="380" />
+        <di:waypoint x="495" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Zakat_di" bpmnElement="Flow_Zakat">
+        <di:waypoint x="520" y="355" />
+        <di:waypoint x="520" y="200" />
+        <di:waypoint x="580" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NonZakat_di" bpmnElement="Flow_NonZakat">
+        <di:waypoint x="520" y="405" />
+        <di:waypoint x="520" y="430" />
+        <di:waypoint x="995" y="430" />
+        <di:waypoint x="995" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="740" y="200" />
+        <di:waypoint x="800" y="200" />
+        <di:waypoint x="800" y="355" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_di" bpmnElement="Flow_Valid">
+        <di:waypoint x="825" y="380" />
+        <di:waypoint x="910" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tidak_Valid_di" bpmnElement="Flow_Tidak_Valid">
+        <di:waypoint x="800" y="405" />
+        <di:waypoint x="800" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ulang_di" bpmnElement="Flow_Ulang">
+        <di:waypoint x="730" y="490" />
+        <di:waypoint x="660" y="490" />
+        <di:waypoint x="660" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="1080" y="380" />
+        <di:waypoint x="1142" y="380" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
