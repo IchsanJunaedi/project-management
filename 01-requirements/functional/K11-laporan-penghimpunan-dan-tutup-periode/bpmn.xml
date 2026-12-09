@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+ id="Definitions_TutupPeriode" targetNamespace="https://example.org/tutup-periode">
+ <bpmn:process id="Process_TutupPeriode" name="Laporan Penghimpunan dan Tutup Periode" isExecutable="false">
+  <bpmn:startEvent id="Start" name="Mulai pra-tutup"/>
+  <bpmn:task id="Review" name="Tinjau dan validasi data pra-tutup (FR-06)"/>
+  <bpmn:exclusiveGateway id="Valid" name="Data lengkap dan valid?"/>
+  <bpmn:task id="Fix" name="Perbaiki data yang belum valid"/>
+  <bpmn:task id="Booth" name="Catat pernyataan setoran tunai booth (FR-07)"/>
+  <bpmn:task id="Difference" name="Hitung dan catat selisih setoran"/>
+  <bpmn:task id="Submit" name="Ajukan tutup periode bulanan"/>
+  <bpmn:task id="ApproveReview" name="Periksa pengajuan tutup periode"/>
+  <bpmn:exclusiveGateway id="Decision" name="Disahkan?"/>
+  <bpmn:task id="Reject" name="Tolak pengajuan dan isi alasan (FR-08)"/>
+  <bpmn:task id="Approve" name="Sahkan tutup periode (FR-08)"/>
+  <bpmn:task id="Snapshot" name="Buat dan lindungi snapshot (FR-09)"/>
+  <bpmn:endEvent id="EndApproved" name="Periode disahkan"/>
+  <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Review"/>
+  <bpmn:sequenceFlow id="f2" sourceRef="Review" targetRef="Valid"/>
+  <bpmn:sequenceFlow id="f3" name="Tidak" sourceRef="Valid" targetRef="Fix"/>
+  <bpmn:sequenceFlow id="f4" sourceRef="Fix" targetRef="Review"/>
+  <bpmn:sequenceFlow id="f5" name="Ya" sourceRef="Valid" targetRef="Booth"/>
+  <bpmn:sequenceFlow id="f6" sourceRef="Booth" targetRef="Difference"/>
+  <bpmn:sequenceFlow id="f7" sourceRef="Difference" targetRef="Submit"/>
+  <bpmn:sequenceFlow id="f8" sourceRef="Submit" targetRef="ApproveReview"/>
+  <bpmn:sequenceFlow id="f9" sourceRef="ApproveReview" targetRef="Decision"/>
+  <bpmn:sequenceFlow id="f10" name="Tidak" sourceRef="Decision" targetRef="Reject"/>
+  <bpmn:sequenceFlow id="f11" sourceRef="Reject" targetRef="Review"/>
+  <bpmn:sequenceFlow id="f12" name="Ya" sourceRef="Decision" targetRef="Approve"/>
+  <bpmn:sequenceFlow id="f13" sourceRef="Approve" targetRef="Snapshot"/>
+  <bpmn:sequenceFlow id="f14" sourceRef="Snapshot" targetRef="EndApproved"/>
+ </bpmn:process>
+ <bpmn:process id="Process_Koreksi" name="Koreksi Pasca-Tutup (FR-10)" isExecutable="false">
+  <bpmn:startEvent id="CorrectionStart" name="Kesalahan ditemukan setelah tutup"/>
+  <bpmn:task id="CorrectionInput" name="Input koreksi, alasan, dan bukti"/>
+  <bpmn:task id="CorrectionCheck" name="Validasi koreksi"/>
+  <bpmn:task id="Adjustment" name="Catat sebagai penyesuaian periode berjalan"/>
+  <bpmn:task id="LinkOrigin" name="Tautkan ke periode/transaksi asal"/>
+  <bpmn:endEvent id="CorrectionEnd" name="Penyesuaian tercatat"/>
+  <bpmn:sequenceFlow id="c1" sourceRef="CorrectionStart" targetRef="CorrectionInput"/>
+  <bpmn:sequenceFlow id="c2" sourceRef="CorrectionInput" targetRef="CorrectionCheck"/>
+  <bpmn:sequenceFlow id="c3" sourceRef="CorrectionCheck" targetRef="Adjustment"/>
+  <bpmn:sequenceFlow id="c4" sourceRef="Adjustment" targetRef="LinkOrigin"/>
+  <bpmn:sequenceFlow id="c5" sourceRef="LinkOrigin" targetRef="CorrectionEnd"/>
+ </bpmn:process>
+</bpmn:definitions>
