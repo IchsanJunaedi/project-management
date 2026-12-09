@@ -52,4 +52,4 @@ Rincian field dan aturannya ada di [field-validation.md](field-validation.md).
 - Daftar asnaf yang dipakai BMTZ (termasuk kemungkinan penyesuaian istilah atau apakah seluruh delapan asnaf aktif) menunggu konfirmasi resmi BMTZ; sementara mengacu pada ketentuan delapan asnaf (UU No. 23 Tahun 2011).
 - Seluruh alur di atas masih **dugaan** sampai dikonfirmasi BMTZ. Mockup adalah wireframe usulan dengan data fiktif.
 
-Skenario pengujian: `02-testing/functional/K10-verifikasi-kelayakan-penerima-manfaat/FR-K10-006-PENGGOLONGAN-ASNAF/test-scenario.md`.
+Skenario pengujian: `02-testing/functional/K10-verifikasi-kelayakan-penerima-manfaat/FR-VKPM-06-Penggolongan-Asnaf/test-scenario.md`.
