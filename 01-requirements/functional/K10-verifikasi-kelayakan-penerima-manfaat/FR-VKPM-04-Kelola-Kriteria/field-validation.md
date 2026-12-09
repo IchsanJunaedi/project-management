@@ -2,7 +2,7 @@
 
 Status: DRAF. Panjang, rentang, dan format di bawah adalah usulan tim yang menunggu persetujuan BMTZ. Dokumen ini mendeskripsikan masukan pengguna di layar, bukan skema basis data.
 
-Layar: **Kelola kriteria kelayakan** ([ui-mockup/kelola-kriteria.png](ui-mockup/kelola-kriteria.png)).
+Layar: **Kelola kriteria kelayakan** ([ui-mockup/kelola-kriteria.png](ui-mockup/kelola-kriteria.png)) dan **Tambah / Ubah kriteria kelayakan** ([ui-mockup/tambah-kriteria.png](ui-mockup/tambah-kriteria.png)).
 
 ## Field masukan (diisi pihak berwenang)
 

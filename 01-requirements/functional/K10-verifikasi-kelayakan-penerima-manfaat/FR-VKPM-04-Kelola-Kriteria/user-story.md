@@ -44,9 +44,13 @@ Diagram alur: [bpmn.xml](bpmn.xml).
 
 ## UI mockup
 
-Satu layar: **Kelola kriteria kelayakan** (tabel daftar kriteria versi berlaku, tombol tambah kriteria, dan tombol terbitkan versi baru).
+Dua layar:
+1. **Kelola kriteria kelayakan** (tabel daftar kriteria versi berlaku, pemilih riwayat versi, tombol ubah per baris, tambah kriteria, dan terbitkan versi baru).
+2. **Tambah / Ubah kriteria kelayakan** (formulir masukan kode, uraian, jenis jawaban, dan penanda wajib dinilai).
 
 ![Kelola kriteria kelayakan](ui-mockup/kelola-kriteria.png)
+
+![Tambah atau ubah kriteria kelayakan](ui-mockup/tambah-kriteria.png)
 
 Rincian field dan aturannya ada di [field-validation.md](field-validation.md).
 
