@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+  id="Definitions_ModulSetoranBank"
+  targetNamespace="https://example.org/serah-terima-kas-booth">
+
+  <bpmn:process id="Process_ModulSetoranBank" name="Modul Setoran Bank" isExecutable="false">
+    <bpmn:documentation>
+      Proses pencatatan setoran tunai hasil penerimaan kas booth ke rekening bank,
+      unggah bukti setor, dan pencocokan dengan mutasi rekening.
+    </bpmn:documentation>
+
+    <bpmn:startEvent id="StartEvent_Setoran" name="Kas booth siap disetorkan">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:task id="Task_AmbilDataKas" name="Ambil data kas hasil serah terima booth">
+      <bpmn:incoming>Flow_1</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_InputSetoran" name="Input rekening tujuan dan nominal setoran">
+      <bpmn:incoming>Flow_2</bpmn:incoming><bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_Validasi" name="Data setoran valid?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing><bpmn:outgoing>Flow_Invalid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_PerbaikiData" name="Tampilkan kesalahan dan perbaiki data">
+      <bpmn:incoming>Flow_Invalid</bpmn:incoming><bpmn:outgoing>Flow_Back</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_UnggahBukti" name="Unggah bukti setor bank">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming><bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_SimpanSetoran" name="Simpan transaksi setoran dan buat ID setoran">
+      <bpmn:incoming>Flow_4</bpmn:incoming><bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_KirimSettlement" name="Kirim data setoran melalui API ke Modul Kanal Pembayaran Digital dan Settlement">
+      <bpmn:incoming>Flow_5</bpmn:incoming><bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:intermediateCatchEvent id="Event_MutasiMasuk" name="Mutasi rekening diterima">
+      <bpmn:incoming>Flow_6</bpmn:incoming><bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Message_Mutasi"/>
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:task id="Task_CariKandidat" name="Cari mutasi berdasarkan rekening, nominal, tanggal, dan referensi">
+      <bpmn:incoming>Flow_7</bpmn:incoming><bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_Mutasi" name="Mutasi cocok dan belum pernah dipakai?">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_Match</bpmn:outgoing><bpmn:outgoing>Flow_NoMatch</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_CekDuplikat" name="Kunci ID mutasi dan periksa status pencocokan secara atomik">
+      <bpmn:incoming>Flow_Match</bpmn:incoming><bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_Duplikat" name="Mutasi masih belum tercocokkan?">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_New</bpmn:outgoing><bpmn:outgoing>Flow_Duplicate</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_TandaiCocok" name="Tandai setoran dan mutasi sebagai cocok">
+      <bpmn:incoming>Flow_New</bpmn:incoming><bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_TandaiDuplikat" name="Tolak pencocokan ulang dan catat percobaan duplikat">
+      <bpmn:incoming>Flow_Duplicate</bpmn:incoming><bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_TinjauManual" name="Tandai perlu pemeriksaan manual">
+      <bpmn:incoming>Flow_NoMatch</bpmn:incoming><bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="EndEvent_Cocok" name="Setoran berhasil dicocokkan">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_Duplikat" name="Duplikat ditolak">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_Review" name="Menunggu pemeriksaan manual">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Setoran" targetRef="Task_AmbilDataKas"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_AmbilDataKas" targetRef="Task_InputSetoran"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_InputSetoran" targetRef="Gateway_Validasi"/>
+    <bpmn:sequenceFlow id="Flow_Valid" name="Ya" sourceRef="Gateway_Validasi" targetRef="Task_UnggahBukti"/>
+    <bpmn:sequenceFlow id="Flow_Invalid" name="Tidak" sourceRef="Gateway_Validasi" targetRef="Task_PerbaikiData"/>
+    <bpmn:sequenceFlow id="Flow_Back" sourceRef="Task_PerbaikiData" targetRef="Task_InputSetoran"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_UnggahBukti" targetRef="Task_SimpanSetoran"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_SimpanSetoran" targetRef="Task_KirimSettlement"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_KirimSettlement" targetRef="Event_MutasiMasuk"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Event_MutasiMasuk" targetRef="Task_CariKandidat"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_CariKandidat" targetRef="Gateway_Mutasi"/>
+    <bpmn:sequenceFlow id="Flow_Match" name="Ada kandidat" sourceRef="Gateway_Mutasi" targetRef="Task_CekDuplikat"/>
+    <bpmn:sequenceFlow id="Flow_NoMatch" name="Tidak ada kandidat" sourceRef="Gateway_Mutasi" targetRef="Task_TinjauManual"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_CekDuplikat" targetRef="Gateway_Duplikat"/>
+    <bpmn:sequenceFlow id="Flow_New" name="Belum digunakan" sourceRef="Gateway_Duplikat" targetRef="Task_TandaiCocok"/>
+    <bpmn:sequenceFlow id="Flow_Duplicate" name="Sudah digunakan" sourceRef="Gateway_Duplikat" targetRef="Task_TandaiDuplikat"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_TandaiCocok" targetRef="EndEvent_Cocok"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_TandaiDuplikat" targetRef="EndEvent_Duplikat"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_TinjauManual" targetRef="EndEvent_Review"/>
+  </bpmn:process>
+</bpmn:definitions>
