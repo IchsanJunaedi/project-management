@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  id="Definitions_LaporanPenghimpunan"
+  targetNamespace="https://example.org/baitulmal/laporan-penghimpunan">
+
+  <bpmn:process id="Process_TutupPeriode" name="Peninjauan dan Tutup Periode Penghimpunan" isExecutable="false">
+
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Keuangan" name="Petugas Keuangan">
+        <bpmn:flowNodeRef>StartEvent_Mulai</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PilihPeriode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TinjauData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IsiPernyataanBooth</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_KirimUntukKeputusan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IsiKoreksi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_KoreksiTersimpan</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem">
+        <bpmn:flowNodeRef>Task_AmbilData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TampilkanRekap</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_HitungSelisih</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SimpanPernyataan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CatatKeputusan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Keputusan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BuatSnapshot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_LindungiSnapshot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_PeriodeDisahkan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ValidasiKoreksi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SimpanPenyesuaian</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Pejabat" name="Pejabat Berwenang">
+        <bpmn:flowNodeRef>Task_PeriksaAkhir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_SetujuiTolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IsiAlasanTolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_PeriodeDitolak</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_Mulai" name="Mulai pra-tutup"/>
+    <bpmn:task id="Task_PilihPeriode" name="Pilih periode bulanan"/>
+    <bpmn:serviceTask id="Task_AmbilData" name="Ambil data melalui kontrak API"/>
+    <bpmn:serviceTask id="Task_TampilkanRekap" name="Tampilkan rekap, status settlement, dan waktu pengambilan"/>
+    <bpmn:task id="Task_TinjauData" name="Tinjau data pra-tutup"/>
+    <bpmn:task id="Task_IsiPernyataanBooth" name="Isi pernyataan setoran tunai booth"/>
+    <bpmn:serviceTask id="Task_HitungSelisih" name="Hitung selisih setoran"/>
+    <bpmn:serviceTask id="Task_SimpanPernyataan" name="Validasi dan simpan pernyataan booth"/>
+    <bpmn:task id="Task_KirimUntukKeputusan" name="Ajukan periode untuk keputusan"/>
+    <bpmn:task id="Task_PeriksaAkhir" name="Periksa ringkasan akhir"/>
+    <bpmn:exclusiveGateway id="Gateway_SetujuiTolak" name="Keputusan pengesahan?"/>
+    <bpmn:serviceTask id="Task_CatatKeputusan" name="Catat keputusan pengesahan"/>
+    <bpmn:exclusiveGateway id="Gateway_Keputusan" name="Status keputusan"/>
+    <bpmn:serviceTask id="Task_BuatSnapshot" name="Buat snapshot saat pengesahan"/>
+    <bpmn:serviceTask id="Task_LindungiSnapshot" name="Simpan snapshot sebagai arsip tetap"/>
+    <bpmn:endEvent id="EndEvent_PeriodeDisahkan" name="Periode disahkan dan snapshot tersimpan"/>
+    <bpmn:task id="Task_IsiAlasanTolak" name="Isi alasan penolakan"/>
+    <bpmn:endEvent id="EndEvent_PeriodeDitolak" name="Periode ditolak"/>
+    <bpmn:task id="Task_IsiKoreksi" name="Catat koreksi pasca-tutup"/>
+    <bpmn:serviceTask id="Task_ValidasiKoreksi" name="Validasi periode asal dan data koreksi"/>
+    <bpmn:serviceTask id="Task_SimpanPenyesuaian" name="Simpan penyesuaian pada periode berjalan dan referensikan periode asal"/>
+    <bpmn:endEvent id="EndEvent_KoreksiTersimpan" name="Penyesuaian tersimpan"/>
+
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_Mulai" targetRef="Task_PilihPeriode"/>
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_PilihPeriode" targetRef="Task_AmbilData"/>
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Task_AmbilData" targetRef="Task_TampilkanRekap"/>
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_TampilkanRekap" targetRef="Task_TinjauData"/>
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="Task_TinjauData" targetRef="Task_IsiPernyataanBooth"/>
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="Task_IsiPernyataanBooth" targetRef="Task_HitungSelisih"/>
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="Task_HitungSelisih" targetRef="Task_SimpanPernyataan"/>
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="Task_SimpanPernyataan" targetRef="Task_KirimUntukKeputusan"/>
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="Task_KirimUntukKeputusan" targetRef="Task_PeriksaAkhir"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_PeriksaAkhir" targetRef="Gateway_SetujuiTolak"/>
+    <bpmn:sequenceFlow id="Flow_11" name="Setujui" sourceRef="Gateway_SetujuiTolak" targetRef="Task_CatatKeputusan">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"><![CDATA[decision == 'APPROVE']]></bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_12" name="Tolak" sourceRef="Gateway_SetujuiTolak" targetRef="Task_IsiAlasanTolak">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"><![CDATA[decision == 'REJECT']]></bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_CatatKeputusan" targetRef="Gateway_Keputusan"/>
+    <bpmn:sequenceFlow id="Flow_14" name="Disahkan" sourceRef="Gateway_Keputusan" targetRef="Task_BuatSnapshot">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"><![CDATA[periodStatus == 'APPROVED']]></bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_BuatSnapshot" targetRef="Task_LindungiSnapshot"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_LindungiSnapshot" targetRef="EndEvent_PeriodeDisahkan"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_IsiAlasanTolak" targetRef="EndEvent_PeriodeDitolak"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_IsiKoreksi" targetRef="Task_ValidasiKoreksi"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_ValidasiKoreksi" targetRef="Task_SimpanPenyesuaian"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Task_SimpanPenyesuaian" targetRef="EndEvent_KoreksiTersimpan"/>
+
+    <bpmn:textAnnotation id="Annotation_Koreksi">
+      <bpmn:text>Koreksi setelah periode ditutup dicatat pada periode berjalan dan merujuk periode asal. Alur koreksi merupakan proses lanjutan terpisah dari alur pengesahan.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Koreksi" sourceRef="Task_SimpanPenyesuaian" targetRef="Annotation_Koreksi"/>
+
+  </bpmn:process>
+</bpmn:definitions>
