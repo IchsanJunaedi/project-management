@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+ id="Definitions_MOD01" targetNamespace="https://bmtz.example/bpmn/mod01">
+ <bpmn:process id="Process_MOD01_Referensi" name="Kelola Referensi Peruntukan dan Aturan Syariah" isExecutable="false">
+  <bpmn:startEvent id="StartEvent_1" name="Pengguna membuka referensi"/>
+  <bpmn:task id="Task_Load" name="Ambil master peruntukan dari sumber berwenang"/>
+  <bpmn:exclusiveGateway id="Gateway_Available" name="Referensi tersedia?"/>
+  <bpmn:task id="Task_Empty" name="Tampilkan informasi data belum tersedia"/>
+  <bpmn:task id="Task_List" name="Tampilkan kode, nama, jenis, status, dan sumber"/>
+  <bpmn:task id="Task_Select" name="Pengguna memilih peruntukan"/>
+  <bpmn:task id="Task_Rule" name="Ambil aturan/dokumen syariah beserta sumber dan versi"/>
+  <bpmn:exclusiveGateway id="Gateway_Validated" name="Sumber resmi dan aturan terkonfirmasi?"/>
+  <bpmn:task id="Task_ShowRule" name="Tampilkan aturan/dokumen syariah"/>
+  <bpmn:task id="Task_Flag" name="Tandai Perlu Validasi; bukan keputusan final"/>
+  <bpmn:endEvent id="EndEvent_1" name="Informasi referensi ditampilkan"/>
+  <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_Load"/>
+  <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Load" targetRef="Gateway_Available"/>
+  <bpmn:sequenceFlow id="Flow_3" name="Tidak" sourceRef="Gateway_Available" targetRef="Task_Empty"/>
+  <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Empty" targetRef="EndEvent_1"/>
+  <bpmn:sequenceFlow id="Flow_5" name="Ya" sourceRef="Gateway_Available" targetRef="Task_List"/>
+  <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_List" targetRef="Task_Select"/>
+  <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Select" targetRef="Task_Rule"/>
+  <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Rule" targetRef="Gateway_Validated"/>
+  <bpmn:sequenceFlow id="Flow_9" name="Ya" sourceRef="Gateway_Validated" targetRef="Task_ShowRule"/>
+  <bpmn:sequenceFlow id="Flow_10" name="Tidak" sourceRef="Gateway_Validated" targetRef="Task_Flag"/>
+  <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_ShowRule" targetRef="EndEvent_1"/>
+  <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_Flag" targetRef="EndEvent_1"/>
+ </bpmn:process>
+</bpmn:definitions>
