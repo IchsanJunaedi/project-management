@@ -3,7 +3,7 @@
 | Atribut | Keterangan |
 |---|---|
 | ID Skenario Uji | `TS-P1` |
-| NFR Terkait | `NFR-P1` ([NFR-P1-waktu-respons-perhitungan.md](../../../01-requirements/non-functional/NFR-KZKS-002-PERFORMA/NFR-P1-waktu-respons-perhitungan.md)) |
+| NFR Terkait | `NFR-P1` ([NFR-P1-waktu-respons-perhitungan.md](../../../../01-requirements/non-functional/K03-kalkulator-zakat/NFR-KZKS-002-PERFORMA/NFR-P1-waktu-respons-perhitungan.md)) |
 | Kelompok | `NFR-KZKS-002 (Performa dan Kapasitas)` |
 | Metode Verifikasi | T (Uji) |
 | Alat Bantu | `k6` / JMeter |

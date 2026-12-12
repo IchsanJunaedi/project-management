@@ -3,7 +3,7 @@
 | Atribut | Keterangan |
 |---|---|
 | ID Skenario Uji | `TS-U2` |
-| NFR Terkait | `NFR-U2` ([NFR-U2-pesan-galat-informatif.md](../../../01-requirements/non-functional/NFR-KZKS-003-KEGUNAAN/NFR-U2-pesan-galat-informatif.md)) |
+| NFR Terkait | `NFR-U2` ([NFR-U2-pesan-galat-informatif.md](../../../../01-requirements/non-functional/K03-kalkulator-zakat/NFR-KZKS-003-KEGUNAAN/NFR-U2-pesan-galat-informatif.md)) |
 | Kelompok | `NFR-KZKS-003 (Kegunaan dan Aksesibilitas)` |
 | Metode Verifikasi | T (Uji) |
 | Alat Bantu | Browser / form validasi |

@@ -3,7 +3,7 @@
 | Atribut | Keterangan |
 |---|---|
 | ID Skenario Uji | `TS-P4` |
-| NFR Terkait | `NFR-P4` ([NFR-P4-lonjakan-trafik-musiman.md](../../../01-requirements/non-functional/NFR-KZKS-002-PERFORMA/NFR-P4-lonjakan-trafik-musiman.md)) |
+| NFR Terkait | `NFR-P4` ([NFR-P4-lonjakan-trafik-musiman.md](../../../../01-requirements/non-functional/K03-kalkulator-zakat/NFR-KZKS-002-PERFORMA/NFR-P4-lonjakan-trafik-musiman.md)) |
 | Kelompok | `NFR-KZKS-002 (Performa dan Kapasitas)` |
 | Metode Verifikasi | T (Uji) |
 | Alat Bantu | `k6` / JMeter (spike test) |

@@ -3,7 +3,7 @@
 | Atribut | Keterangan |
 |---|---|
 | ID Skenario Uji | `TS-U3` |
-| NFR Terkait | `NFR-U3` ([NFR-U3-waktu-selesai-uat-pengguna-baru.md](../../../01-requirements/non-functional/NFR-KZKS-003-KEGUNAAN/NFR-U3-waktu-selesai-uat-pengguna-baru.md)) |
+| NFR Terkait | `NFR-U3` ([NFR-U3-waktu-selesai-uat-pengguna-baru.md](../../../../01-requirements/non-functional/K03-kalkulator-zakat/NFR-KZKS-003-KEGUNAAN/NFR-U3-waktu-selesai-uat-pengguna-baru.md)) |
 | Kelompok | `NFR-KZKS-003 (Kegunaan dan Aksesibilitas)` |
 | Metode Verifikasi | D (Demonstrasi) |
 | Alat Bantu | Sesi UAT dengan 5 pengguna representatif |

@@ -3,7 +3,7 @@
 | Atribut | Keterangan |
 |---|---|
 | ID Skenario Uji | `TS-U4` |
-| NFR Terkait | `NFR-U4` ([NFR-U4-aksesibilitas-wcag-aa.md](../../../01-requirements/non-functional/NFR-KZKS-003-KEGUNAAN/NFR-U4-aksesibilitas-wcag-aa.md)) |
+| NFR Terkait | `NFR-U4` ([NFR-U4-aksesibilitas-wcag-aa.md](../../../../01-requirements/non-functional/K03-kalkulator-zakat/NFR-KZKS-003-KEGUNAAN/NFR-U4-aksesibilitas-wcag-aa.md)) |
 | Kelompok | `NFR-KZKS-003 (Kegunaan dan Aksesibilitas)` |
 | Metode Verifikasi | I, T (Inspeksi & Uji) |
 | Alat Bantu | `axe-core` / Lighthouse Accessibility, keyboard |

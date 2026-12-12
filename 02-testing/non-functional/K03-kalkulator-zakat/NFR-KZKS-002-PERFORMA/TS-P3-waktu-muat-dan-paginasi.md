@@ -3,7 +3,7 @@
 | Atribut | Keterangan |
 |---|---|
 | ID Skenario Uji | `TS-P3` |
-| NFR Terkait | `NFR-P3` ([NFR-P3-waktu-muat-dan-paginasi.md](../../../01-requirements/non-functional/NFR-KZKS-002-PERFORMA/NFR-P3-waktu-muat-dan-paginasi.md)) |
+| NFR Terkait | `NFR-P3` ([NFR-P3-waktu-muat-dan-paginasi.md](../../../../01-requirements/non-functional/K03-kalkulator-zakat/NFR-KZKS-002-PERFORMA/NFR-P3-waktu-muat-dan-paginasi.md)) |
 | Kelompok | `NFR-KZKS-002 (Performa dan Kapasitas)` |
 | Metode Verifikasi | T (Uji) |
 | Alat Bantu | Lighthouse (simulasi 4G), `curl` / `k6` |

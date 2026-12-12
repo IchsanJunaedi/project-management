@@ -3,7 +3,7 @@
 | Atribut | Keterangan |
 |---|---|
 | ID Skenario Uji | `TS-C1` |
-| NFR Terkait | `NFR-C1` ([NFR-C1-kompatibilitas-peramban-modern.md](../../../01-requirements/non-functional/NFR-KZKS-007-KOMPATIBILITAS-DAN-LOKALISASI/NFR-C1-kompatibilitas-peramban-modern.md)) |
+| NFR Terkait | `NFR-C1` ([NFR-C1-kompatibilitas-peramban-modern.md](../../../../01-requirements/non-functional/K03-kalkulator-zakat/NFR-KZKS-007-KOMPATIBILITAS-DAN-LOKALISASI/NFR-C1-kompatibilitas-peramban-modern.md)) |
 | Kelompok | `NFR-KZKS-007 (Kompatibilitas dan Lokalisasi)` |
 | Metode Verifikasi | T (Uji) |
 | Alat Bantu | Chrome, Edge, Firefox, Safari (2 versi terbaru) |
