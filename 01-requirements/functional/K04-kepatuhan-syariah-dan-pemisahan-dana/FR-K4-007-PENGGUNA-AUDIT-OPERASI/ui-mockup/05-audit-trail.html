@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit trail — BMTZ Kepatuhan Syariah</title><link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="audit">
+<main id="main">
+  <div class="page-h"><div><h1>Audit trail</h1><p class="muted">Jejak aktivitas penting: pelaku, waktu, jenis tindakan, objek, hasil. US-AUD-001.</p></div>
+    <span class="badge b-mut">🔒 Hanya-baca · tidak dapat diubah atau dihapus</span></div>
+  <div class="alert a-info" id="scope"></div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div><label for="d1">Dari tanggal</label><input type="date" id="d1"></div>
+      <div><label for="d2">Sampai tanggal</label><input type="date" id="d2"></div>
+      <div style="min-width:170px"><label for="pl">Pelaku</label><input id="pl" placeholder="Email atau nama"></div>
+      <div><label for="md">Modul / objek</label><select id="md"><option value="">Semua</option></select></div>
+      <div><label for="hs">Hasil</label><select id="hs"><option value="">Semua</option><option>Berhasil</option><option>Ditolak</option><option>Gagal</option></select></div>
+      <div style="flex:1;min-width:150px"><label for="kw">Kata kunci / ID objek</label><input id="kw" placeholder="mis. TRX-2026"></div>
+      <button class="btn" id="reset" type="button">Reset</button>
+    </div>
+    <div class="alert a-dng" id="derr" style="display:none"></div>
+    <div class="tw"><table>
+      <thead><tr><th>Waktu</th><th>Pelaku</th><th>Jenis tindakan</th><th>Objek</th><th>Hasil</th></tr></thead>
+      <tbody id="tb"></tbody></table></div>
+    <div class="empty" id="empty" style="display:none">Tidak ada catatan audit yang sesuai filter.</div>
+    <p class="hint" id="cnt"></p>
+  </div>
+</main>
+
+<aside class="drawer" id="dr" aria-label="Detail catatan audit">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Detail catatan</h2><button class="btn sm" id="x" type="button">Tutup</button></div>
+  <dl class="kv" id="dd" style="margin-top:14px"></dl>
+  <h3 style="margin-top:16px">Nilai sebelum / sesudah</h3><pre class="diff" id="df"></pre>
+</aside>
+
+<script src="assets/app.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const SCOPE={staf:'Cakupan: <b>aktivitas Anda sendiri</b> (terbatas sesuai hak).',penyetuju:'Cakupan: <b>sesuai kewenangan</b> — transaksi dan persetujuan.',dps:'Cakupan: <b>sesuai kewenangan</b> — keputusan DPS dan hak amil.',admin:'Cakupan: <b>operasional</b> — autentikasi, pengguna &amp; peran, integrasi, operasi. Detail keuangan tidak ditampilkan.',auditor:'Cakupan: <b>penuh</b> — seluruh catatan audit.'};
+$('scope').innerHTML='<div>'+SCOPE[APP.role]+' <span class="muted small">(rincian cakupan per peran: perlu konfirmasi BMTZ)</span></div>';
+const ME=APP.ROLES[APP.role].email;
+const A=(w,p,pr,t,o,h,m,reason,bf,af)=>({w,p,pr,t,o,h,m,reason,bf,af});
+const D=[
+ A('2026-12-12T09:10','rina.admin@bmtz.example','Administrator','LOGIN_BERHASIL','Sesi SES-7731','Berhasil','Autentikasi'),
+ A('2026-12-12T08:58','siti.rahma@bmtz.example','Staf keuangan','SALDO_DIUBAH','SAL-INFAK-2026-12','Berhasil','Saldo','','saldo: 120.000.000','saldo: 135.500.000\nref: TRX-2026-0412 (+15.500.000)'),
+ A('2026-12-12T08:55','siti.rahma@bmtz.example','Staf keuangan','LOGIN_BERHASIL','Sesi SES-7730','Berhasil','Autentikasi'),
+ A('2026-12-12T08:40','ahmad.fauzi@bmtz.example','Pejabat penyetuju','TRANSAKSI_DISETUJUI','TRX-2026-0409','Berhasil','Transaksi','','status: Menunggu persetujuan','status: Disetujui\npenyetuju: ahmad.fauzi'),
+ A('2026-12-12T08:12','rina.admin@bmtz.example','Administrator','AKSES_DITOLAK','TRX-2026-0409 (setujui)','Ditolak','Transaksi','Persetujuan hanya dapat dilakukan oleh pejabat berwenang. (SEC-03)'),
+ A('2026-12-12T07:48','dedi.auditor@bmtz.example','Auditor / pimpinan','LOGIN_BERHASIL','Sesi SES-7729','Berhasil','Autentikasi'),
+ A('2026-12-11T16:20','ahmad.fauzi@bmtz.example','Pejabat penyetuju','TRANSAKSI_DITOLAK','TRX-2026-0405','Berhasil','Transaksi','Dokumen pendukung belum lengkap','status: Menunggu persetujuan','status: Ditolak'),
+ A('2026-12-11T15:02','rina.admin@bmtz.example','Administrator','PERAN_DIUBAH','maya.putri@bmtz.example','Berhasil','Pengguna & peran','Penugasan baru ke tim pencatatan','peran: Auditor / pimpinan','peran: Staf keuangan'),
+ A('2026-12-11T13:31','hasan.dps@bmtz.example','Perwakilan DPS','DPS_VERSI_BARU','DPS-2026-03 v2','Berhasil','Keputusan DPS','','versi: 1 (berlaku s.d. 10 Des 2026)','versi: 2 (berlaku 11 Des 2026)\nversi 1 tetap tersimpan'),
+ A('2026-12-11T11:05','unknown.user@gmail.example','(tidak terdaftar)','LOGIN_DITOLAK','Percobaan login','Ditolak','Autentikasi','Silakan login menggunakan akun yang terdaftar. (SEC-01)'),
+ A('2026-12-11T10:20','siti.rahma@bmtz.example','Staf keuangan','HAK_AMIL_DICATAT','AMIL-2026-12-ZKT','Berhasil','Hak amil','','—','nominal: 8.400.000\nkeputusan: DPS-2026-03 v1'),
+ A('2026-12-11T09:44','siti.rahma@bmtz.example','Staf keuangan','TRANSAKSI_DIAJUKAN','TRX-2026-0409','Berhasil','Transaksi','','—','jenis: penggunaan\nnominal: 5.000.000'),
+ A('2026-12-10T17:30','system','Sistem','INTEGRASI_GAGAL','Penyerahan → Kelompok 11','Gagal','Integrasi','Timeout 30 dtk; akan dicoba ulang'),
+ A('2026-12-10T14:05','rina.admin@bmtz.example','Administrator','PENGGUNA_DINONAKTIFKAN','joko.p@bmtz.example','Berhasil','Pengguna & peran','Mutasi ke unit lain','status: Aktif','status: Nonaktif'),
+ A('2026-12-10T13:02','hasan.dps@bmtz.example','Perwakilan DPS','LOGIN_BERHASIL','Sesi SES-7712','Berhasil','Autentikasi'),
+ A('2026-12-10T09:15','siti.rahma@bmtz.example','Staf keuangan','TRANSAKSI_DIAJUKAN','TRX-2026-0398','Berhasil','Transaksi','','—','jenis: perpindahan\nnominal: 80.000.000 (ditolak validasi saldo)'),
+ A('2026-12-09T16:48','siti.rahma@bmtz.example','Staf keuangan','AKSES_DITOLAK','/pengguna-peran','Ditolak','Pengguna & peran','Anda tidak memiliki hak akses untuk tindakan ini. (SEC-02)'),
+ A('2026-12-09T10:31','maya.putri@bmtz.example','Auditor / pimpinan','LOGIN_BERHASIL','Sesi SES-7690','Berhasil','Autentikasi'),
+ A('2026-12-08T11:10','rina.admin@bmtz.example','Administrator','PENGGUNA_DIBUAT','dedi.auditor@bmtz.example','Berhasil','Pengguna & peran','','—','peran: Auditor / pimpinan\nstatus: Aktif'),
+ A('2026-12-08T08:00','system','Sistem','INTEGRASI_TERKIRIM','Penyerahan → Balaka','Berhasil','Integrasi')
+];
+// Cakupan per peran (ilustrasi)
+const inScope=d=>({staf:d.p===ME,penyetuju:['Transaksi','Autentikasi'].includes(d.m),dps:['Keputusan DPS','Hak amil','Autentikasi'].includes(d.m),admin:['Autentikasi','Pengguna & peran','Integrasi','Operasi'].includes(d.m),auditor:true}[APP.role]);
+const base=D.filter(inScope);
+[...new Set(base.map(d=>d.m))].forEach(m=>$('md').add(new Option(m,m)));
+const fmt=s=>{const d=new Date(s);return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+', '+s.slice(11)+' WIB'};
+const bc=h=>h==='Berhasil'?'b-ok':h==='Ditolak'?'b-warn':'b-dng';
+function draw(){
+  const a=$('d1').value,b=$('d2').value; $('derr').style.display='none';
+  if(a&&b&&a>b){$('derr').textContent='Rentang tanggal tidak valid.';$('derr').style.display='flex';return}
+  if(a&&b&&(new Date(b)-new Date(a))/864e5>90){$('derr').textContent='Rentang maksimal 90 hari.';$('derr').style.display='flex';return}
+  const pl=$('pl').value.toLowerCase(),md=$('md').value,hs=$('hs').value,kw=$('kw').value.toLowerCase();
+  const rows=base.filter(d=>(!a||d.w.slice(0,10)>=a)&&(!b||d.w.slice(0,10)<=b)&&(!pl||(d.p+d.pr).toLowerCase().includes(pl))&&(!md||d.m===md)&&(!hs||d.h===hs)&&(!kw||(d.o+d.t).toLowerCase().includes(kw)));
+  $('tb').innerHTML=rows.map(d=>`<tr class="click" tabindex="0" data-i="${D.indexOf(d)}"><td>${fmt(d.w)}</td><td>${APP.esc(d.p)}<br><span class="muted small">${d.pr}</span></td><td class="mono">${d.t}</td><td>${APP.esc(d.o)}</td><td><span class="badge ${bc(d.h)}">${d.h}</span></td></tr>`).join('');
+  $('empty').style.display=rows.length?'none':'block';
+  $('cnt').textContent=`Menampilkan ${rows.length} dari ${base.length} catatan (terbaru lebih dulu). Aktivitas dicatat untuk kebutuhan audit. (AUD-01)`;
+}
+['d1','d2','pl','md','hs','kw'].forEach(i=>$(i).addEventListener('input',draw));
+$('reset').onclick=()=>{['d1','d2','pl','md','hs','kw'].forEach(i=>$(i).value='');draw()};
+function open(i){
+  const d=D[i]; document.querySelectorAll('tbody tr').forEach(r=>r.classList.toggle('sel',r.dataset.i==i));
+  $('dd').innerHTML=`<dt>ID log</dt><dd class="mono">AUD-${String(20261212000+D.length-i).padStart(11,'0')}</dd><dt>Waktu</dt><dd>${fmt(d.w)}</dd><dt>Pelaku</dt><dd>${APP.esc(d.p)}<br><span class="muted small">${d.pr}</span></dd><dt>Tindakan</dt><dd class="mono">${d.t}</dd><dt>Objek</dt><dd>${APP.esc(d.o)}</dd><dt>Hasil</dt><dd><span class="badge ${bc(d.h)}">${d.h}</span></dd><dt>Alasan / pesan</dt><dd>${APP.esc(d.reason||'—')}</dd>`;
+  $('df').innerHTML=d.bf||d.af?`<span class="del">− ${APP.esc(d.bf||'—').replace(/\n/g,'\n− ')}</span>\n<span class="add">+ ${APP.esc(d.af||'—').replace(/\n/g,'\n+ ')}</span>`:'Tidak ada perubahan nilai.';
+  $('dr').classList.add('open');
+}
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr');if(r)open(+r.dataset.i)});
+$('tb').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr');if(r)open(+r.dataset.i)}});
+$('x').onclick=()=>{$('dr').classList.remove('open');document.querySelectorAll('tr.sel').forEach(r=>r.classList.remove('sel'))};
+draw();
+</script>
+</body></html>

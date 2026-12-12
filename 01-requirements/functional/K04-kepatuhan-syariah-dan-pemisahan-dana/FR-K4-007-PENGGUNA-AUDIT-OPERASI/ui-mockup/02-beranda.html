@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beranda — BMTZ Kepatuhan Syariah</title><link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="home">
+<main id="main">
+  <div class="page-h"><div><h1 id="hi">Beranda</h1><p class="muted">Login berhasil. Menu dan fungsi di bawah mengikuti peran Anda (RBAC).</p></div></div>
+
+  <div class="alert a-ok"><div><b>Login berhasil.</b> Aktivitas dicatat untuk kebutuhan audit. <span class="muted small">(AUD-01 · LOGIN_BERHASIL)</span></div></div>
+
+  <div class="grid g2">
+    <section class="card">
+      <h2>Akun saya</h2>
+      <dl class="kv">
+        <dt>Nama</dt><dd id="n"></dd>
+        <dt>Email Google</dt><dd id="e"></dd>
+        <dt>Peran</dt><dd><span class="badge b-info" id="r"></span></dd>
+        <dt>Status</dt><dd><span class="badge b-ok">Aktif</span></dd>
+        <dt>Login sebelumnya</dt><dd>11 Des 2026, 08:42 WIB</dd>
+        <dt>Sesi berakhir jika tidak aktif</dt><dd>30 menit <span class="muted small">(usulan, perlu konfirmasi)</span></dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>Hak akses saya</h2>
+      <div class="tw"><table id="perm"><thead><tr><th>Fungsi</th><th>Akses</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint">Rancangan awal matriks akses; wajib divalidasi BMTZ.</p>
+    </section>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+const P = {
+ staf:     ['Ya','Ya','Ya','Ya','Tidak','Tidak','Tidak','Terbatas sesuai hak'],
+ penyetuju:['Ya','Sesuai penugasan','Review sesuai kewenangan','Sesuai kewenangan','Ya','Tidak','Tidak','Sesuai kewenangan'],
+ dps:      ['Ya','Tidak','Menetapkan dasar/keputusan','Tidak','Sesuai keputusan DPS bila relevan','Ya','Tidak','Sesuai kewenangan'],
+ admin:    ['Ya','Tidak otomatis','Tidak otomatis','Tidak otomatis','Tidak otomatis','Administrasi teknis terbatas','Ya','Operasional'],
+ auditor:  ['Ya','Baca','Baca','Baca','Baca','Baca','Baca sesuai kewenangan','Ya']
+};
+const F = ['Melihat referensi peruntukan dan aturan','Mencatat posisi/sumber perubahan saldo','Mencatat hak amil','Mengajukan penggunaan/perpindahan dana','Menyetujui/menolak transaksi','Mengelola keputusan DPS','Mengelola akun/peran','Melihat audit trail'];
+const r = APP.ROLES[APP.role];
+document.getElementById('hi').textContent = 'Assalamu’alaikum, ' + r.name;
+n.textContent = r.name; e.textContent = r.email; document.getElementById('r').textContent = r.label;
+document.querySelector('#perm tbody').innerHTML = F.map((f,i)=>{const v=P[APP.role][i];
+ const c=/^(Tidak|Tidak otomatis)$/.test(v)?'b-mut':v==='Ya'||v.startsWith('Menetapkan')?'b-ok':v.startsWith('Baca')?'b-info':'b-warn';
+ return `<tr><td>${f}</td><td><span class="badge ${c}">${v}</span></td></tr>`}).join('');
+</script>
+</body></html>
