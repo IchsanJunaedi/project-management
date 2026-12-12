@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bmtz.example/bpmn">
-  <bpmn:collaboration id="Collaboration_1"><bpmn:participant id="Participant_1" name="FR-PPTD-004 Input dana masuk" processRef="Process_1"/></bpmn:collaboration>
+  <bpmn:collaboration id="Collaboration_1"><bpmn:participant id="Participant_1" name="FR-PPTD-004 Pengelolaan data program" processRef="Process_1"/></bpmn:collaboration>
   <bpmn:process id="Process_1" isExecutable="false">
     <bpmn:laneSet id="LaneSet_1">
-      <bpmn:lane id="Lane_0" name="Staf keuangan">
+      <bpmn:lane id="Lane_0" name="Staf program">
         <bpmn:flowNodeRef>s1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>t1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>t2</bpmn:flowNodeRef>
@@ -16,19 +16,19 @@
         <bpmn:flowNodeRef>e1</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="s1" name="Dana masuk diterima">
+    <bpmn:startEvent id="s1" name="Program baru atau perubahan program dibutuhkan">
       <bpmn:outgoing>f1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:userTask id="t1" name="Membuka formulir tambah pemasukan">
+    <bpmn:userTask id="t1" name="Membuka formulir program">
       <bpmn:incoming>f1</bpmn:incoming>
       <bpmn:outgoing>f2</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="t2" name="Mengisi tanggal, sumber, nominal, kategori, program, keterangan">
+    <bpmn:userTask id="t2" name="Mengisi nama, periode, target dana, dan status">
       <bpmn:incoming>f2</bpmn:incoming>
       <bpmn:incoming>f5</bpmn:incoming>
       <bpmn:outgoing>f3</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:exclusiveGateway id="g1" name="Data valid?">
+    <bpmn:exclusiveGateway id="g1" name="Data valid dan nama unik?">
       <bpmn:incoming>f3</bpmn:incoming>
       <bpmn:outgoing>f4</bpmn:outgoing>
       <bpmn:outgoing>f6</bpmn:outgoing>
@@ -37,15 +37,15 @@
       <bpmn:incoming>f4</bpmn:incoming>
       <bpmn:outgoing>f5</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="t4" name="Membuat nomor transaksi dan menyimpan berstatus Menunggu Verifikasi">
+    <bpmn:serviceTask id="t4" name="Menyimpan program">
       <bpmn:incoming>f6</bpmn:incoming>
       <bpmn:outgoing>f7</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="t5" name="Mencatat riwayat">
+    <bpmn:serviceTask id="t5" name="Mencatat pada audit trail">
       <bpmn:incoming>f7</bpmn:incoming>
       <bpmn:outgoing>f8</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:endEvent id="e1" name="Pemasukan tersimpan">
+    <bpmn:endEvent id="e1" name="Program tersimpan">
       <bpmn:incoming>f8</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="f1" sourceRef="s1" targetRef="t1"/>
