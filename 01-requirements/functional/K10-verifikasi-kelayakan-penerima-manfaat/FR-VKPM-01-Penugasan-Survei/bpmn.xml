@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FRVKPM01" targetNamespace="http://bmtz.example/bpmn/fr-vkpm-01">
+  <bpmn:collaboration id="Collaboration_FRVKPM01">
+    <bpmn:participant id="Participant_Penugasan" name="FR-VKPM-01 Penugasan survei menurut wilayah" processRef="Process_FRVKPM01" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FRVKPM01" isExecutable="false">
+    <bpmn:documentation>Draf. Diturunkan dari UC-01 dan FR-VKPM-01 (SRS Kelompok 10 v2.0).</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Petugas" name="Petugas verifikasi">
+        <bpmn:flowNodeRef>Start_Menunggu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BukaPemohon</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PilihPendamping</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem">
+        <bpmn:flowNodeRef>Task_TampilPendamping</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_AdaPendamping</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TandaiPerluWilayah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_PerluWilayah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_TanggalValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PesanGalat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SimpanPenugasan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Ditugaskan</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Menunggu" name="Pemohon berstatus Menunggu penugasan">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_BukaPemohon" name="Buka pemohon yang menunggu penugasan">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_TampilPendamping" name="Tampilkan pendamping berwilayah berlaku yang mencakup pemohon">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_AdaPendamping" name="Ada pendamping?" default="Flow_Tidak_Ada">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ada</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tidak_Ada</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_TandaiPerluWilayah" name="Tandai pemohon: Perlu wilayah pendamping">
+      <bpmn:incoming>Flow_Tidak_Ada</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_PerluWilayah" name="Menunggu wilayah pendamping">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_PilihPendamping" name="Pilih pendamping dan isi tanggal kunjungan">
+      <bpmn:incoming>Flow_Ada</bpmn:incoming>
+      <bpmn:incoming>Flow_Ulang</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_TanggalValid" name="Isian valid?" default="Flow_Tidak_Valid">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tidak_Valid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_PesanGalat" name="Tampilkan pesan galat">
+      <bpmn:incoming>Flow_Tidak_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ulang</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_SimpanPenugasan" name="Simpan penugasan, status menjadi Ditugaskan">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Ditugaskan" name="Tugas muncul di Survei saya milik pendamping">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Menunggu" targetRef="Task_BukaPemohon" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_BukaPemohon" targetRef="Task_TampilPendamping" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_TampilPendamping" targetRef="GW_AdaPendamping" />
+    <bpmn:sequenceFlow id="Flow_Ada" name="Ya" sourceRef="GW_AdaPendamping" targetRef="Task_PilihPendamping">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">ada pendamping</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Tidak_Ada" name="Tidak" sourceRef="GW_AdaPendamping" targetRef="Task_TandaiPerluWilayah" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_TandaiPerluWilayah" targetRef="End_PerluWilayah" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_PilihPendamping" targetRef="GW_TanggalValid" />
+    <bpmn:sequenceFlow id="Flow_Valid" name="Ya" sourceRef="GW_TanggalValid" targetRef="Task_SimpanPenugasan">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">isian valid</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Tidak_Valid" name="Tidak" sourceRef="GW_TanggalValid" targetRef="Task_PesanGalat" />
+    <bpmn:sequenceFlow id="Flow_Ulang" sourceRef="Task_PesanGalat" targetRef="Task_PilihPendamping" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_SimpanPenugasan" targetRef="End_Ditugaskan" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_FRVKPM01">
+      <bpmndi:BPMNShape id="Participant_Penugasan_di" bpmnElement="Participant_Penugasan" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1100" height="560" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Petugas_di" bpmnElement="Lane_Petugas" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1070" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_di" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="190" y="340" width="1070" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Menunggu_di" bpmnElement="Start_Menunggu">
+        <dc:Bounds x="222" y="192" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="235" width="80" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BukaPemohon_di" bpmnElement="Task_BukaPemohon">
+        <dc:Bounds x="300" y="170" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TampilPendamping_di" bpmnElement="Task_TampilPendamping">
+        <dc:Bounds x="290" y="370" width="160" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_AdaPendamping_di" bpmnElement="GW_AdaPendamping" isMarkerVisible="true">
+        <dc:Bounds x="535" y="395" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="468" y="448" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TandaiPerluWilayah_di" bpmnElement="Task_TandaiPerluWilayah">
+        <dc:Bounds x="490" y="520" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_PerluWilayah_di" bpmnElement="End_PerluWilayah">
+        <dc:Bounds x="382" y="542" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="352" y="585" width="96" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PilihPendamping_di" bpmnElement="Task_PilihPendamping">
+        <dc:Bounds x="650" y="170" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_TanggalValid_di" bpmnElement="GW_TanggalValid" isMarkerVisible="true">
+        <dc:Bounds x="875" y="395" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="808" y="448" width="64" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PesanGalat_di" bpmnElement="Task_PesanGalat">
+        <dc:Bounds x="830" y="520" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SimpanPenugasan_di" bpmnElement="Task_SimpanPenugasan">
+        <dc:Bounds x="980" y="370" width="160" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Ditugaskan_di" bpmnElement="End_Ditugaskan">
+        <dc:Bounds x="1192" y="402" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1162" y="445" width="96" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="258" y="210" />
+        <di:waypoint x="300" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="370" y="250" />
+        <di:waypoint x="370" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="450" y="420" />
+        <di:waypoint x="535" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ada_di" bpmnElement="Flow_Ada">
+        <di:waypoint x="560" y="395" />
+        <di:waypoint x="560" y="210" />
+        <di:waypoint x="650" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="568" y="300" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tidak_Ada_di" bpmnElement="Flow_Tidak_Ada">
+        <di:waypoint x="560" y="445" />
+        <di:waypoint x="560" y="520" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="568" y="472" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="490" y="560" />
+        <di:waypoint x="418" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="790" y="210" />
+        <di:waypoint x="900" y="210" />
+        <di:waypoint x="900" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_di" bpmnElement="Flow_Valid">
+        <di:waypoint x="925" y="420" />
+        <di:waypoint x="980" y="420" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="943" y="402" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tidak_Valid_di" bpmnElement="Flow_Tidak_Valid">
+        <di:waypoint x="900" y="445" />
+        <di:waypoint x="900" y="520" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="908" y="472" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ulang_di" bpmnElement="Flow_Ulang">
+        <di:waypoint x="830" y="560" />
+        <di:waypoint x="720" y="560" />
+        <di:waypoint x="720" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="1140" y="420" />
+        <di:waypoint x="1192" y="420" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
