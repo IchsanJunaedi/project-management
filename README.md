@@ -8,12 +8,13 @@ Dokumentasi manajemen proyek untuk kebutuhan (requirements), pengujian (testing)
 .
 ├── 01-requirements/
 │   ├── functional/
-│   │   ├── K01-penerimaan-donasi/
+│   │   ├── K00-contoh/
 │   │   │   └── FR-K1-001-LOGIN/
 │   │   │       ├── bpmn.xml
 │   │   │       ├── user-story.md
 │   │   │       ├── field-validation.md
 │   │   │       └── ui-mockup/
+│   │   ├── K01-penerimaan-donasi/
 │   │   ├── K02-akun-donatur-dan-bukti-donasi/
 │   │   ├── K03-kalkulator-zakat/
 │   │   ├── K04-kepatuhan-syariah-dan-pemisahan-dana/
