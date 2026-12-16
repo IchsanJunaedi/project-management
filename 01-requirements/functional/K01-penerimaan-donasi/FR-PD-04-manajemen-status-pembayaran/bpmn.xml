@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_PD_04"
+                  targetNamespace="http://baitulmal-tazkia.id/bpmn/fr-pd-04">
+
+  <bpmn:collaboration id="Collab_FR_PD_04">
+    <bpmn:participant id="Participant_Gateway" name="Payment Gateway / Kanal Pembayaran" processRef="Process_Gateway_FR_PD_04" />
+    <bpmn:participant id="Participant_K1" name="Sistem Penerimaan Donasi (Kelompok 1)" processRef="Process_K1_FR_PD_04" />
+    <bpmn:messageFlow id="MsgFlow_Notify" sourceRef="Task_SendStatusNotify" targetRef="StartEvent_ReceiveNotify" />
+    <bpmn:messageFlow id="MsgFlow_Ack" sourceRef="Task_SendAck" targetRef="Task_ReceiveAck" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Gateway_FR_PD_04" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Gateway" name="Perubahan Status Pembayaran Terjadi">
+      <bpmn:outgoing>Flow_G1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_SendStatusNotify" name="Kirim Notifikasi / Webhook Status">
+      <bpmn:incoming>Flow_G1</bpmn:incoming>
+      <bpmn:outgoing>Flow_G2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReceiveAck" name="Terima Respons / Status Pemrosesan">
+      <bpmn:incoming>Flow_G2</bpmn:incoming>
+      <bpmn:outgoing>Flow_G3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_Gateway" name="Selesai">
+      <bpmn:incoming>Flow_G3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_G1" sourceRef="StartEvent_Gateway" targetRef="Task_SendStatusNotify" />
+    <bpmn:sequenceFlow id="Flow_G2" sourceRef="Task_SendStatusNotify" targetRef="Task_ReceiveAck" />
+    <bpmn:sequenceFlow id="Flow_G3" sourceRef="Task_ReceiveAck" targetRef="EndEvent_Gateway" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_K1_FR_PD_04" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_ReceiveNotify" name="Terima Notifikasi Status">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_VerifyAuthAndRef" name="Verifikasi Otentikasi &amp; Kode Referensi">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_RefValid" name="Valid &amp; Ditemukan?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Invalid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_RejectInvalid" name="Catat Error &amp; Siapkan Respons Gagal (400/404)">
+      <bpmn:incoming>Flow_Invalid</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToAck_Invalid</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_TransitionAllowed" name="Transisi Status Diizinkan?">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_NotAllowed</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Allowed</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_RejectTransition" name="Tolak Perubahan (Status Final / Tidak Sah)">
+      <bpmn:incoming>Flow_NotAllowed</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToAck_NotAllowed</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_UpdateStatus" name="Perbarui Status Transaksi &amp; Catat Audit Log">
+      <bpmn:incoming>Flow_Allowed</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_IsPaid" name="Status Menjadi PAID?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Paid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_NotPaid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_TriggerReceipt" name="Picu Bukti Donasi &amp; Notifikasi Hilir">
+      <bpmn:incoming>Flow_Paid</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToAck_Paid</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SendAck" name="Kirim Respons Status ke Kanal">
+      <bpmn:incoming>Flow_ToAck_Invalid</bpmn:incoming>
+      <bpmn:incoming>Flow_ToAck_NotAllowed</bpmn:incoming>
+      <bpmn:incoming>Flow_ToAck_Paid</bpmn:incoming>
+      <bpmn:incoming>Flow_NotPaid</bpmn:incoming>
+      <bpmn:outgoing>Flow_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_K1" name="Status Pembayaran Selesai Diproses">
+      <bpmn:incoming>Flow_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_ReceiveNotify" targetRef="Task_VerifyAuthAndRef" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_VerifyAuthAndRef" targetRef="Gateway_RefValid" />
+    <bpmn:sequenceFlow id="Flow_Invalid" name="Tidak" sourceRef="Gateway_RefValid" targetRef="Task_RejectInvalid" />
+    <bpmn:sequenceFlow id="Flow_Valid" name="Ya" sourceRef="Gateway_RefValid" targetRef="Gateway_TransitionAllowed" />
+    <bpmn:sequenceFlow id="Flow_NotAllowed" name="Tidak" sourceRef="Gateway_TransitionAllowed" targetRef="Task_RejectTransition" />
+    <bpmn:sequenceFlow id="Flow_Allowed" name="Ya" sourceRef="Gateway_TransitionAllowed" targetRef="Task_UpdateStatus" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_UpdateStatus" targetRef="Gateway_IsPaid" />
+    <bpmn:sequenceFlow id="Flow_Paid" name="Ya (PAID)" sourceRef="Gateway_IsPaid" targetRef="Task_TriggerReceipt" />
+    <bpmn:sequenceFlow id="Flow_NotPaid" name="Bukan (FAILED/EXPIRED)" sourceRef="Gateway_IsPaid" targetRef="Task_SendAck" />
+    <bpmn:sequenceFlow id="Flow_ToAck_Invalid" sourceRef="Task_RejectInvalid" targetRef="Task_SendAck" />
+    <bpmn:sequenceFlow id="Flow_ToAck_NotAllowed" sourceRef="Task_RejectTransition" targetRef="Task_SendAck" />
+    <bpmn:sequenceFlow id="Flow_ToAck_Paid" sourceRef="Task_TriggerReceipt" targetRef="Task_SendAck" />
+    <bpmn:sequenceFlow id="Flow_End" sourceRef="Task_SendAck" targetRef="EndEvent_K1" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_PD_04">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_PD_04" bpmnElement="Collab_FR_PD_04">
+      <bpmndi:BPMNShape id="Shape_Participant_Gateway" bpmnElement="Participant_Gateway" isHorizontal="true">
+        <dc:Bounds x="120" y="60" width="1020" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_K1" bpmnElement="Participant_K1" isHorizontal="true">
+        <dc:Bounds x="120" y="240" width="1020" height="340" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
