@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_FR_ADBD_009" targetNamespace="http://bmtz.local/bpmn">
+<bpmn:collaboration id="Collab_FR_ADBD_009"><bpmn:participant id="Pool_Utama" name="FR-ADBD-009 Penghapusan Akun dengan Retensi Jejak Audit" processRef="Process_FR_ADBD_009"/>
+</bpmn:collaboration><bpmn:process id="Process_FR_ADBD_009" isExecutable="false"><bpmn:laneSet id="LaneSet_FR_ADBD_009">
+<bpmn:lane id="Lane_D" name="Donatur"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>T02_Setuju</bpmn:flowNodeRef><bpmn:flowNodeRef>GW_Lanjut</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Urung</bpmn:flowNodeRef><bpmn:flowNodeRef>T03_Konfirmasi</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:lane id="Lane_S" name="Sistem Akun Donatur (K2)"><bpmn:flowNodeRef>T01_TampilDampak</bpmn:flowNodeRef><bpmn:flowNodeRef>T04_Cek</bpmn:flowNodeRef><bpmn:flowNodeRef>GW_Sah</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Gagal</bpmn:flowNodeRef><bpmn:flowNodeRef>T05_Audit</bpmn:flowNodeRef><bpmn:flowNodeRef>GW_Audit</bpmn:flowNodeRef><bpmn:flowNodeRef>End_LogGagal</bpmn:flowNodeRef><bpmn:flowNodeRef>T06_Putus</bpmn:flowNodeRef><bpmn:flowNodeRef>T07_Hapus</bpmn:flowNodeRef><bpmn:flowNodeRef>T08_Sesi</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Hapus</bpmn:flowNodeRef></bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="Start" name="Donatur meminta hapus akun"><bpmn:outgoing>Flow_01</bpmn:outgoing></bpmn:startEvent>
+<bpmn:serviceTask id="T01_TampilDampak" name="Tampilkan dampak penghapusan"><bpmn:incoming>Flow_01</bpmn:incoming><bpmn:outgoing>Flow_02</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:userTask id="T02_Setuju" name="Baca dampak"><bpmn:incoming>Flow_02</bpmn:incoming><bpmn:outgoing>Flow_03</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="GW_Lanjut" name="Lanjutkan?"><bpmn:incoming>Flow_03</bpmn:incoming><bpmn:outgoing>Flow_04</bpmn:outgoing><bpmn:outgoing>Flow_05</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="End_Urung" name="Dibatalkan donatur"><bpmn:incoming>Flow_04</bpmn:incoming></bpmn:endEvent>
+<bpmn:userTask id="T03_Konfirmasi" name="Konfirmasi ulang (OTP atau Google)"><bpmn:incoming>Flow_05</bpmn:incoming><bpmn:outgoing>Flow_06</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="T04_Cek" name="Verifikasi identitas pemilik akun"><bpmn:incoming>Flow_06</bpmn:incoming><bpmn:outgoing>Flow_07</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="GW_Sah" name="Konfirmasi sah?"><bpmn:incoming>Flow_07</bpmn:incoming><bpmn:outgoing>Flow_08</bpmn:outgoing><bpmn:outgoing>Flow_09</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="End_Gagal" name="Akun tidak berubah"><bpmn:incoming>Flow_08</bpmn:incoming></bpmn:endEvent>
+<bpmn:serviceTask id="T05_Audit" name="Catat log audit penghapusan"><bpmn:incoming>Flow_09</bpmn:incoming><bpmn:outgoing>Flow_10</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="GW_Audit" name="Log tersimpan?"><bpmn:incoming>Flow_10</bpmn:incoming><bpmn:outgoing>Flow_11</bpmn:outgoing><bpmn:outgoing>Flow_12</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="End_LogGagal" name="Penghapusan dibatalkan"><bpmn:incoming>Flow_11</bpmn:incoming></bpmn:endEvent>
+<bpmn:serviceTask id="T06_Putus" name="Putus relasi akun dengan catatan donasi"><bpmn:incoming>Flow_12</bpmn:incoming><bpmn:outgoing>Flow_13</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:serviceTask id="T07_Hapus" name="Hapus identitas login dan data profil"><bpmn:incoming>Flow_13</bpmn:incoming><bpmn:outgoing>Flow_14</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:serviceTask id="T08_Sesi" name="Tutup semua sesi"><bpmn:incoming>Flow_14</bpmn:incoming><bpmn:outgoing>Flow_15</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:endEvent id="End_Hapus" name="Akun dihapus"><bpmn:incoming>Flow_15</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="Flow_01" sourceRef="Start" targetRef="T01_TampilDampak"/>
+<bpmn:sequenceFlow id="Flow_02" sourceRef="T01_TampilDampak" targetRef="T02_Setuju"/>
+<bpmn:sequenceFlow id="Flow_03" sourceRef="T02_Setuju" targetRef="GW_Lanjut"/>
+<bpmn:sequenceFlow id="Flow_04" sourceRef="GW_Lanjut" targetRef="End_Urung" name="Tidak"/>
+<bpmn:sequenceFlow id="Flow_05" sourceRef="GW_Lanjut" targetRef="T03_Konfirmasi" name="Ya"/>
+<bpmn:sequenceFlow id="Flow_06" sourceRef="T03_Konfirmasi" targetRef="T04_Cek"/>
+<bpmn:sequenceFlow id="Flow_07" sourceRef="T04_Cek" targetRef="GW_Sah"/>
+<bpmn:sequenceFlow id="Flow_08" sourceRef="GW_Sah" targetRef="End_Gagal" name="Tidak"/>
+<bpmn:sequenceFlow id="Flow_09" sourceRef="GW_Sah" targetRef="T05_Audit" name="Ya"/>
+<bpmn:sequenceFlow id="Flow_10" sourceRef="T05_Audit" targetRef="GW_Audit"/>
+<bpmn:sequenceFlow id="Flow_11" sourceRef="GW_Audit" targetRef="End_LogGagal" name="Tidak"/>
+<bpmn:sequenceFlow id="Flow_12" sourceRef="GW_Audit" targetRef="T06_Putus" name="Ya"/>
+<bpmn:sequenceFlow id="Flow_13" sourceRef="T06_Putus" targetRef="T07_Hapus"/>
+<bpmn:sequenceFlow id="Flow_14" sourceRef="T07_Hapus" targetRef="T08_Sesi"/>
+<bpmn:sequenceFlow id="Flow_15" sourceRef="T08_Sesi" targetRef="End_Hapus"/>
+</bpmn:process><bpmndi:BPMNDiagram id="Diagram_FR_ADBD_009"><bpmndi:BPMNPlane id="Plane_FR_ADBD_009" bpmnElement="Collab_FR_ADBD_009">
+<bpmndi:BPMNShape id="Pool_Utama_di" bpmnElement="Pool_Utama" isHorizontal="true"><dc:Bounds x="80" y="0" width="2180" height="450"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_D_di" bpmnElement="Lane_D" isHorizontal="true"><dc:Bounds x="110" y="0" width="2150" height="150"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_S_di" bpmnElement="Lane_S" isHorizontal="true"><dc:Bounds x="110" y="150" width="2150" height="300"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="202" y="62" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="170" y="102" width="100" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T01_TampilDampak_di" bpmnElement="T01_TampilDampak"><dc:Bounds x="320" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T02_Setuju_di" bpmnElement="T02_Setuju"><dc:Bounds x="480" y="40" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GW_Lanjut_di" bpmnElement="GW_Lanjut" isMarkerVisible="true"><dc:Bounds x="675" y="55" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="595" y="29" width="85" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="End_Urung_di" bpmnElement="End_Urung"><dc:Bounds x="842" y="62" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="810" y="102" width="100" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T03_Konfirmasi_di" bpmnElement="T03_Konfirmasi"><dc:Bounds x="960" y="40" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T04_Cek_di" bpmnElement="T04_Cek"><dc:Bounds x="960" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GW_Sah_di" bpmnElement="GW_Sah" isMarkerVisible="true"><dc:Bounds x="1155" y="205" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1138" y="175" width="85" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="End_Gagal_di" bpmnElement="End_Gagal"><dc:Bounds x="1162" y="352" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1130" y="392" width="100" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T05_Audit_di" bpmnElement="T05_Audit"><dc:Bounds x="1280" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GW_Audit_di" bpmnElement="GW_Audit" isMarkerVisible="true"><dc:Bounds x="1475" y="205" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1458" y="175" width="85" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="End_LogGagal_di" bpmnElement="End_LogGagal"><dc:Bounds x="1482" y="352" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1450" y="392" width="100" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T06_Putus_di" bpmnElement="T06_Putus"><dc:Bounds x="1600" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T07_Hapus_di" bpmnElement="T07_Hapus"><dc:Bounds x="1760" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T08_Sesi_di" bpmnElement="T08_Sesi"><dc:Bounds x="1920" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="End_Hapus_di" bpmnElement="End_Hapus"><dc:Bounds x="2122" y="212" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2090" y="252" width="100" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01"><di:waypoint x="220" y="98"/><di:waypoint x="220" y="230"/><di:waypoint x="320" y="230"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02"><di:waypoint x="440" y="230"/><di:waypoint x="460" y="230"/><di:waypoint x="460" y="80"/><di:waypoint x="480" y="80"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03"><di:waypoint x="600" y="80"/><di:waypoint x="675" y="80"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04"><di:waypoint x="725" y="80"/><di:waypoint x="842" y="80"/><bpmndi:BPMNLabel><dc:Bounds x="731" y="62" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05"><di:waypoint x="700" y="55"/><di:waypoint x="700" y="15"/><di:waypoint x="1020" y="15"/><di:waypoint x="1020" y="40"/><bpmndi:BPMNLabel><dc:Bounds x="706" y="33" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06"><di:waypoint x="1020" y="120"/><di:waypoint x="1020" y="190"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07"><di:waypoint x="1080" y="230"/><di:waypoint x="1155" y="230"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08"><di:waypoint x="1180" y="255"/><di:waypoint x="1180" y="352"/><bpmndi:BPMNLabel><dc:Bounds x="1186" y="263" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09"><di:waypoint x="1205" y="230"/><di:waypoint x="1280" y="230"/><bpmndi:BPMNLabel><dc:Bounds x="1211" y="212" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1400" y="230"/><di:waypoint x="1475" y="230"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1500" y="255"/><di:waypoint x="1500" y="352"/><bpmndi:BPMNLabel><dc:Bounds x="1506" y="263" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1525" y="230"/><di:waypoint x="1600" y="230"/><bpmndi:BPMNLabel><dc:Bounds x="1531" y="212" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1720" y="230"/><di:waypoint x="1760" y="230"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="1880" y="230"/><di:waypoint x="1920" y="230"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="2040" y="230"/><di:waypoint x="2122" y="230"/></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>
