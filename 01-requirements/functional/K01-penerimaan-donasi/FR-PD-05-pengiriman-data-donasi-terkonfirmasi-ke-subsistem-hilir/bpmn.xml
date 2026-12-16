@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_PD_05"
+                  targetNamespace="http://baitulmaltazkia.org/bpmn/k1/fr-pd-05">
+
+  <bpmn:collaboration id="Collab_FR_PD_05">
+    <bpmn:participant id="Pool_K1_PenerimaanDonasi" name="Subsistem K1: Penerimaan Donasi" processRef="Process_K1_FR_PD_05" />
+    <bpmn:participant id="Pool_Subsistem_Hilir" name="Subsistem Hilir (K2 Akun Donatur, K4 Kepatuhan Syariah, K11 Laporan, K12 Transparansi)" />
+    <bpmn:messageFlow id="MsgFlow_RequestAPI" name="GET /api/v1/donations (Bearer Token + Filter Parameter)" sourceRef="Pool_Subsistem_Hilir" targetRef="StartEvent_RequestHilir" />
+    <bpmn:messageFlow id="MsgFlow_ResponseSuccess" name="HTTP 200 OK (Payload Donasi Terkonfirmasi)" sourceRef="EndEvent_Success" targetRef="Pool_Subsistem_Hilir" />
+    <bpmn:messageFlow id="MsgFlow_ResponseAuthError" name="HTTP 401/403 Unauthorized/Forbidden" sourceRef="EndEvent_AuthError" targetRef="Pool_Subsistem_Hilir" />
+    <bpmn:messageFlow id="MsgFlow_ResponseValidationError" name="HTTP 400 Bad Request (Validation Error)" sourceRef="EndEvent_ValidationError" targetRef="Pool_Subsistem_Hilir" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_K1_FR_PD_05" name="Pengiriman Data Donasi Terkonfirmasi ke Subsistem Hilir" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_K1">
+      <bpmn:lane id="Lane_APIGateway" name="API Controller &amp; Security Middleware">
+        <bpmn:flowNodeRef>StartEvent_RequestHilir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD05_01_ValidateAuth</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AuthValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AuthError</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD05_02_ValidateQuery</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_QueryValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ValidationError</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD05_05_FormatResponse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Success</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DonationService" name="Donation Service &amp; Repository">
+        <bpmn:flowNodeRef>Task_PD05_03_QueryConfirmedDonations</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD05_04_ApplyScopeFilter</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_RequestHilir" name="Permintaan API Data Donasi Diterima">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgEventDef_Start" />
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_PD05_01_ValidateAuth" name="Validasi Token Autentikasi &amp; Hak Akses Subsistem Hilir">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="Gateway_AuthValid" name="Token &amp; Otorisasi Sah?">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Auth_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Auth_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="EndEvent_AuthError" name="Tolak Akses (HTTP 401/403)">
+      <bpmn:incoming>Flow_Auth_No</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_AuthError" />
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_PD05_02_ValidateQuery" name="Validasi Parameter Query (Periode, Status, Pagination, Reference ID)">
+      <bpmn:incoming>Flow_Auth_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="Gateway_QueryValid" name="Parameter Valid?">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_Query_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Query_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="EndEvent_ValidationError" name="Kirim Pesan Error Validasi (HTTP 400)">
+      <bpmn:incoming>Flow_Query_No</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_ValError" />
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_PD05_03_QueryConfirmedDonations" name="Ambil Data Donasi Berstatus Terkonfirmasi &amp; Catatan Reversal">
+      <bpmn:incoming>Flow_Query_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_PD05_04_ApplyScopeFilter" name="Saring Atribut Data Sesuai Scope Konsumen (PDP &amp; Anonimitas)">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_PD05_05_FormatResponse" name="Susun Payload JSON Sesuai Kontrak OpenAPI v1.1">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_Success" name="Kirim Data Donasi Terkonfirmasi (HTTP 200)">
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_Success" />
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_RequestHilir" targetRef="Task_PD05_01_ValidateAuth" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_PD05_01_ValidateAuth" targetRef="Gateway_AuthValid" />
+    <bpmn:sequenceFlow id="Flow_Auth_Yes" name="Ya" sourceRef="Gateway_AuthValid" targetRef="Task_PD05_02_ValidateQuery" />
+    <bpmn:sequenceFlow id="Flow_Auth_No" name="Tidak" sourceRef="Gateway_AuthValid" targetRef="EndEvent_AuthError" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Task_PD05_02_ValidateQuery" targetRef="Gateway_QueryValid" />
+    <bpmn:sequenceFlow id="Flow_Query_Yes" name="Ya" sourceRef="Gateway_QueryValid" targetRef="Task_PD05_03_QueryConfirmedDonations" />
+    <bpmn:sequenceFlow id="Flow_Query_No" name="Tidak" sourceRef="Gateway_QueryValid" targetRef="EndEvent_ValidationError" />
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_PD05_03_QueryConfirmedDonations" targetRef="Task_PD05_04_ApplyScopeFilter" />
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="Task_PD05_04_ApplyScopeFilter" targetRef="Task_PD05_05_FormatResponse" />
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="Task_PD05_05_FormatResponse" targetRef="EndEvent_Success" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_PD_05">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_PD_05" bpmnElement="Collab_FR_PD_05">
+      <bpmndi:BPMNShape id="Shape_Pool_Hilir" bpmnElement="Pool_Subsistem_Hilir" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="1120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Pool_K1" bpmnElement="Pool_K1_PenerimaanDonasi" isHorizontal="true">
+        <dc:Bounds x="160" y="210" width="1120" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_API" bpmnElement="Lane_APIGateway" isHorizontal="true">
+        <dc:Bounds x="190" y="210" width="1090" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Service" bpmnElement="Lane_DonationService" isHorizontal="true">
+        <dc:Bounds x="190" y="410" width="1090" height="180" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="StartEvent_RequestHilir">
+        <dc:Bounds x="232" y="292" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_01" bpmnElement="Task_PD05_01_ValidateAuth">
+        <dc:Bounds x="310" y="270" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gw_Auth" bpmnElement="Gateway_AuthValid" isMarkerVisible="true">
+        <dc:Bounds x="475" y="285" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_AuthErr" bpmnElement="EndEvent_AuthError">
+        <dc:Bounds x="482" y="218" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_02" bpmnElement="Task_PD05_02_ValidateQuery">
+        <dc:Bounds x="565" y="270" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gw_Query" bpmnElement="Gateway_QueryValid" isMarkerVisible="true">
+        <dc:Bounds x="745" y="285" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_ValErr" bpmnElement="EndEvent_ValidationError">
+        <dc:Bounds x="752" y="218" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_03" bpmnElement="Task_PD05_03_QueryConfirmedDonations">
+        <dc:Bounds x="710" y="460" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_04" bpmnElement="Task_PD05_04_ApplyScopeFilter">
+        <dc:Bounds x="900" y="460" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_05" bpmnElement="Task_PD05_05_FormatResponse">
+        <dc:Bounds x="910" y="270" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Success" bpmnElement="EndEvent_Success">
+        <dc:Bounds x="1112" y="292" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_01" bpmnElement="Flow_01">
+        <di:waypoint x="268" y="310" />
+        <di:waypoint x="310" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_02" bpmnElement="Flow_02">
+        <di:waypoint x="440" y="310" />
+        <di:waypoint x="475" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Auth_Yes" bpmnElement="Flow_Auth_Yes">
+        <di:waypoint x="525" y="310" />
+        <di:waypoint x="565" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Auth_No" bpmnElement="Flow_Auth_No">
+        <di:waypoint x="500" y="285" />
+        <di:waypoint x="500" y="254" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_03" bpmnElement="Flow_03">
+        <di:waypoint x="705" y="310" />
+        <di:waypoint x="745" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Query_Yes" bpmnElement="Flow_Query_Yes">
+        <di:waypoint x="770" y="335" />
+        <di:waypoint x="770" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Query_No" bpmnElement="Flow_Query_No">
+        <di:waypoint x="770" y="285" />
+        <di:waypoint x="770" y="254" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_04" bpmnElement="Flow_04">
+        <di:waypoint x="860" y="500" />
+        <di:waypoint x="900" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_05" bpmnElement="Flow_05">
+        <di:waypoint x="980" y="460" />
+        <di:waypoint x="980" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_06" bpmnElement="Flow_06">
+        <di:waypoint x="1050" y="310" />
+        <di:waypoint x="1112" y="310" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Msg_Req" bpmnElement="MsgFlow_RequestAPI">
+        <di:waypoint x="250" y="150" />
+        <di:waypoint x="250" y="292" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Msg_AuthErr" bpmnElement="MsgFlow_ResponseAuthError">
+        <di:waypoint x="500" y="218" />
+        <di:waypoint x="500" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Msg_ValErr" bpmnElement="MsgFlow_ResponseValidationError">
+        <di:waypoint x="770" y="218" />
+        <di:waypoint x="770" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Msg_Success" bpmnElement="MsgFlow_ResponseSuccess">
+        <di:waypoint x="1130" y="292" />
+        <di:waypoint x="1130" y="150" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
