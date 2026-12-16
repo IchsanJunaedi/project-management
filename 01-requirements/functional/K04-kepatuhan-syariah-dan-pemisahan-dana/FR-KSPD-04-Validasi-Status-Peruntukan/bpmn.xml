@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  id="Definitions_FR_KSPD_04" targetNamespace="https://baitulmal-tazkia.example/bpmn">
+  <bpmn:process id="Process_FR_KSPD_04" name="Validasi Status Peruntukan" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Pengguna memilih peruntukan"/>
+    <bpmn:task id="Task_1" name="Ambil status peruntukan dari referensi pemilik"/>
+    <bpmn:exclusiveGateway id="Gateway_1" name="Status dapat digunakan?"/>
+    <bpmn:task id="Task_2" name="Lanjutkan ke validasi berikutnya"/>
+    <bpmn:task id="Task_3" name="Tolak atau arahkan pengajuan sesuai kebijakan"/>
+    <bpmn:task id="Task_4" name="Tahan pengajuan karena status belum dapat dipastikan"/>
+    <bpmn:endEvent id="EndEvent_1" name="Pengajuan lanjut"/>
+    <bpmn:endEvent id="EndEvent_2" name="Pengajuan ditolak/dialihkan"/>
+    <bpmn:endEvent id="EndEvent_3" name="Menunggu verifikasi status"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_1"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_1" targetRef="Gateway_1"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Gateway_1" targetRef="Task_2" name="Ya, sesuai aturan pemilik"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Gateway_1" targetRef="Task_3" name="Tidak aktif/ditutup"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Gateway_1" targetRef="Task_4" name="Status kosong/tidak dikenal"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_2" targetRef="EndEvent_1"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_3" targetRef="EndEvent_2"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_4" targetRef="EndEvent_3"/>
+  </bpmn:process>
+</bpmn:definitions>

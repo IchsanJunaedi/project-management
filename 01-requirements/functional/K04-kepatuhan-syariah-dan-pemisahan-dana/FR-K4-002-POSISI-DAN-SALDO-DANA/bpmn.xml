@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+ id="Definitions_MOD02" targetNamespace="https://bmtz.example/bpmn/mod02">
+ <bpmn:process id="Process_MOD02_Saldo" name="Lihat Posisi dan Catat Perubahan Saldo Dana" isExecutable="false">
+  <bpmn:startEvent id="StartEvent_1" name="Pengguna membuka modul posisi dana"/>
+  <bpmn:exclusiveGateway id="Gateway_Action" name="Pilih aktivitas"/>
+  <bpmn:task id="Task_Filter" name="Pilih periode dan/atau peruntukan"/>
+  <bpmn:task id="Task_Display" name="Tampilkan saldo terpisah dan waktu pembaruan"/>
+  <bpmn:task id="Task_Input" name="Isi data transaksi sumber perubahan saldo"/>
+  <bpmn:exclusiveGateway id="Gateway_Valid" name="Data transaksi valid dan berwenang?"/>
+  <bpmn:task id="Task_Reject" name="Tolak penyimpanan dan tampilkan kesalahan validasi"/>
+  <bpmn:exclusiveGateway id="Gateway_Reference" name="Referensi transaksi tersedia?"/>
+  <bpmn:task id="Task_RejectRef" name="Tolak penyimpanan: referensi transaksi wajib"/>
+  <bpmn:task id="Task_Update" name="Perbarui posisi saldo pada peruntukan terkait"/>
+  <bpmn:task id="Task_Audit" name="Simpan referensi transaksi, waktu, dan identitas pelaku"/>
+  <bpmn:endEvent id="EndEvent_View" name="Posisi dana ditampilkan"/>
+  <bpmn:endEvent id="EndEvent_Save" name="Perubahan saldo tercatat dan terlacak"/>
+  <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Gateway_Action"/>
+  <bpmn:sequenceFlow id="Flow_2" name="Lihat posisi" sourceRef="Gateway_Action" targetRef="Task_Filter"/>
+  <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Filter" targetRef="Task_Display"/>
+  <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Display" targetRef="EndEvent_View"/>
+  <bpmn:sequenceFlow id="Flow_5" name="Catat perubahan" sourceRef="Gateway_Action" targetRef="Task_Input"/>
+  <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Input" targetRef="Gateway_Valid"/>
+  <bpmn:sequenceFlow id="Flow_7" name="Tidak" sourceRef="Gateway_Valid" targetRef="Task_Reject"/>
+  <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Reject" targetRef="EndEvent_Save"/>
+  <bpmn:sequenceFlow id="Flow_9" name="Ya" sourceRef="Gateway_Valid" targetRef="Gateway_Reference"/>
+  <bpmn:sequenceFlow id="Flow_10" name="Tidak" sourceRef="Gateway_Reference" targetRef="Task_RejectRef"/>
+  <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_RejectRef" targetRef="EndEvent_Save"/>
+  <bpmn:sequenceFlow id="Flow_12" name="Ya" sourceRef="Gateway_Reference" targetRef="Task_Update"/>
+  <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_Update" targetRef="Task_Audit"/>
+  <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_Audit" targetRef="EndEvent_Save"/>
+ </bpmn:process>
+</bpmn:definitions>

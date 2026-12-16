@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_FR_K2_011"
+                  targetNamespace="https://baitulmal.tazkia.ac.id/bpmn/fr-k2-011">
+  <bpmn:collaboration id="Collaboration_FR_K2_011">
+    <bpmn:participant id="Participant_Donor_Portal" name="Portal Akun Donatur" processRef="Process_FR_K2_011" />
+    <bpmn:participant id="Participant_Recurring_System" name="Subsistem Donasi Berulang (API)" />
+    <bpmn:messageFlow id="MessageFlow_RequestSignedUrl" name="Permintaan signed URL" sourceRef="Task_RequestSignedUrl" targetRef="Participant_Recurring_System" />
+    <bpmn:messageFlow id="MessageFlow_SignedUrlResponse" name="Respons signed URL" sourceRef="Participant_Recurring_System" targetRef="Task_ReceiveSignedUrl" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_FR_K2_011" name="Dashboard Pemantauan dan Riwayat Donasi" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR_K2_011">
+      <bpmn:lane id="Lane_Donor" name="Donatur">
+        <bpmn:flowNodeRef>StartEvent_OpenDashboard</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpenDashboard</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ViewHistory</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ManageRecurring</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ClickManage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_UrlAvailable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_FollowSignedUrl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ShowFailure</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Done</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ReturnDashboard</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DonorApplication" name="Aplikasi Akun Donatur">
+        <bpmn:flowNodeRef>Task_LoadDonorData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RequestSignedUrl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReceiveSignedUrl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ValidateUrl</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_OpenDashboard" name="Donatur membuka dashboard" />
+    <bpmn:userTask id="Task_OpenDashboard" name="Buka menu Dashboard / Riwayat Donasi" />
+    <bpmn:serviceTask id="Task_LoadDonorData" name="Ambil ringkasan, riwayat, dan status donasi berulang" />
+    <bpmn:userTask id="Task_ViewHistory" name="Lihat, cari, dan saring riwayat donasi" />
+    <bpmn:exclusiveGateway id="Gateway_ManageRecurring" name="Donatur memilih Kelola Donasi Berulang?" />
+    <bpmn:userTask id="Task_ClickManage" name="Tekan tombol Kelola Donasi Berulang" />
+    <bpmn:serviceTask id="Task_RequestSignedUrl" name="Minta signed URL melalui API subsistem Donasi Berulang" />
+    <bpmn:serviceTask id="Task_ReceiveSignedUrl" name="Terima respons signed URL" />
+    <bpmn:serviceTask id="Task_ValidateUrl" name="Validasi respons, HTTPS, host tujuan, dan masa berlaku" />
+    <bpmn:exclusiveGateway id="Gateway_UrlAvailable" name="Signed URL valid dan tersedia?" />
+    <bpmn:userTask id="Task_FollowSignedUrl" name="Arahkan donatur ke halaman pengelolaan tanpa login ulang" />
+    <bpmn:userTask id="Task_ShowFailure" name="Tampilkan pesan gagal dan opsi coba lagi" />
+    <bpmn:endEvent id="EndEvent_Done" name="Donatur tiba di halaman pengelolaan" />
+    <bpmn:endEvent id="EndEvent_ReturnDashboard" name="Donatur tetap di dashboard" />
+
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_OpenDashboard" targetRef="Task_OpenDashboard" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_OpenDashboard" targetRef="Task_LoadDonorData" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Task_LoadDonorData" targetRef="Task_ViewHistory" />
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_ViewHistory" targetRef="Gateway_ManageRecurring" />
+    <bpmn:sequenceFlow id="Flow_05_No" name="Tidak" sourceRef="Gateway_ManageRecurring" targetRef="EndEvent_ReturnDashboard">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">manageRecurring = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_06_Yes" name="Ya" sourceRef="Gateway_ManageRecurring" targetRef="Task_ClickManage">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">manageRecurring = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="Task_ClickManage" targetRef="Task_RequestSignedUrl" />
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="Task_RequestSignedUrl" targetRef="Task_ReceiveSignedUrl" />
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="Task_ReceiveSignedUrl" targetRef="Task_ValidateUrl" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_ValidateUrl" targetRef="Gateway_UrlAvailable" />
+    <bpmn:sequenceFlow id="Flow_11_Valid" name="Valid" sourceRef="Gateway_UrlAvailable" targetRef="Task_FollowSignedUrl">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">signedUrlValid = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_12_Invalid" name="Tidak valid / API gagal" sourceRef="Gateway_UrlAvailable" targetRef="Task_ShowFailure">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">signedUrlValid = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_FollowSignedUrl" targetRef="EndEvent_Done" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_ShowFailure" targetRef="EndEvent_ReturnDashboard" />
+  </bpmn:process>
+</bpmn:definitions>

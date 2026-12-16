@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_FR_ADBD_002" targetNamespace="http://bmtz.local/bpmn">
+<bpmn:collaboration id="Collab_FR_ADBD_002"><bpmn:participant id="Pool_Utama" name="FR-ADBD-002 Pengelolaan Profil Donatur" processRef="Process_FR_ADBD_002"/>
+<bpmn:participant id="Pool_Notif" name="Aplikasi Notifikasi Tazkia / WhatsApp"/>
+<bpmn:messageFlow id="Msg_1" name="Kode OTP" sourceRef="T07_KirimOTP" targetRef="Pool_Notif"/>
+</bpmn:collaboration><bpmn:process id="Process_FR_ADBD_002" isExecutable="false"><bpmn:laneSet id="LaneSet_FR_ADBD_002">
+<bpmn:lane id="Lane_D" name="Donatur"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>T01_BacaSetuju</bpmn:flowNodeRef><bpmn:flowNodeRef>GW_Jawab</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Tolak</bpmn:flowNodeRef><bpmn:flowNodeRef>T04_UbahProfil</bpmn:flowNodeRef><bpmn:flowNodeRef>T08_IsiOTP</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:lane id="Lane_S" name="Sistem Akun Donatur (K2)"><bpmn:flowNodeRef>GW_Setuju</bpmn:flowNodeRef><bpmn:flowNodeRef>T02_CatatSetuju</bpmn:flowNodeRef><bpmn:flowNodeRef>T03_TampilProfil</bpmn:flowNodeRef><bpmn:flowNodeRef>T05_Validasi</bpmn:flowNodeRef><bpmn:flowNodeRef>GW_Valid</bpmn:flowNodeRef><bpmn:flowNodeRef>T06_Galat</bpmn:flowNodeRef><bpmn:flowNodeRef>GW_Kontak</bpmn:flowNodeRef><bpmn:flowNodeRef>T07_KirimOTP</bpmn:flowNodeRef><bpmn:flowNodeRef>T09_CekOTP</bpmn:flowNodeRef><bpmn:flowNodeRef>GW_OTP</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Lama</bpmn:flowNodeRef><bpmn:flowNodeRef>T10_Simpan</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Simpan</bpmn:flowNodeRef></bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="Start" name="Donatur sudah login (K01)"><bpmn:outgoing>Flow_01</bpmn:outgoing></bpmn:startEvent>
+<bpmn:exclusiveGateway id="GW_Setuju" name="Persetujuan data berlaku?"><bpmn:incoming>Flow_01</bpmn:incoming><bpmn:outgoing>Flow_02</bpmn:outgoing><bpmn:outgoing>Flow_07</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="T01_BacaSetuju" name="Baca dan setujui penggunaan data"><bpmn:incoming>Flow_02</bpmn:incoming><bpmn:outgoing>Flow_03</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="GW_Jawab" name="Setuju?"><bpmn:incoming>Flow_03</bpmn:incoming><bpmn:outgoing>Flow_04</bpmn:outgoing><bpmn:outgoing>Flow_05</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="End_Tolak" name="Profil tidak diproses"><bpmn:incoming>Flow_04</bpmn:incoming></bpmn:endEvent>
+<bpmn:serviceTask id="T02_CatatSetuju" name="Catat versi dan waktu persetujuan"><bpmn:incoming>Flow_05</bpmn:incoming><bpmn:outgoing>Flow_06</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:serviceTask id="T03_TampilProfil" name="Tampilkan profil"><bpmn:incoming>Flow_06</bpmn:incoming><bpmn:incoming>Flow_07</bpmn:incoming><bpmn:outgoing>Flow_08</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:userTask id="T04_UbahProfil" name="Ubah data profil"><bpmn:incoming>Flow_08</bpmn:incoming><bpmn:incoming>Flow_12</bpmn:incoming><bpmn:outgoing>Flow_09</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="T05_Validasi" name="Validasi data di server"><bpmn:incoming>Flow_09</bpmn:incoming><bpmn:outgoing>Flow_10</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="GW_Valid" name="Data valid?"><bpmn:incoming>Flow_10</bpmn:incoming><bpmn:outgoing>Flow_11</bpmn:outgoing><bpmn:outgoing>Flow_13</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:serviceTask id="T06_Galat" name="Kirim pesan galat per field"><bpmn:incoming>Flow_11</bpmn:incoming><bpmn:outgoing>Flow_12</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="GW_Kontak" name="Kontak diganti?"><bpmn:incoming>Flow_13</bpmn:incoming><bpmn:outgoing>Flow_14</bpmn:outgoing><bpmn:outgoing>Flow_20</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:serviceTask id="T07_KirimOTP" name="Kirim OTP ke kontak baru"><bpmn:incoming>Flow_14</bpmn:incoming><bpmn:outgoing>Flow_15</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:userTask id="T08_IsiOTP" name="Masukkan kode OTP"><bpmn:incoming>Flow_15</bpmn:incoming><bpmn:outgoing>Flow_16</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="T09_CekOTP" name="Verifikasi kode OTP"><bpmn:incoming>Flow_16</bpmn:incoming><bpmn:outgoing>Flow_17</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="GW_OTP" name="OTP benar?"><bpmn:incoming>Flow_17</bpmn:incoming><bpmn:outgoing>Flow_18</bpmn:outgoing><bpmn:outgoing>Flow_19</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="End_Lama" name="Data lama tetap berlaku"><bpmn:incoming>Flow_18</bpmn:incoming></bpmn:endEvent>
+<bpmn:serviceTask id="T10_Simpan" name="Simpan dan catat perubahan"><bpmn:incoming>Flow_19</bpmn:incoming><bpmn:incoming>Flow_20</bpmn:incoming><bpmn:outgoing>Flow_21</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:endEvent id="End_Simpan" name="Profil tersimpan"><bpmn:incoming>Flow_21</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="Flow_01" sourceRef="Start" targetRef="GW_Setuju"/>
+<bpmn:sequenceFlow id="Flow_02" sourceRef="GW_Setuju" targetRef="T01_BacaSetuju" name="Belum"/>
+<bpmn:sequenceFlow id="Flow_03" sourceRef="T01_BacaSetuju" targetRef="GW_Jawab"/>
+<bpmn:sequenceFlow id="Flow_04" sourceRef="GW_Jawab" targetRef="End_Tolak" name="Tidak"/>
+<bpmn:sequenceFlow id="Flow_05" sourceRef="GW_Jawab" targetRef="T02_CatatSetuju" name="Ya"/>
+<bpmn:sequenceFlow id="Flow_06" sourceRef="T02_CatatSetuju" targetRef="T03_TampilProfil"/>
+<bpmn:sequenceFlow id="Flow_07" sourceRef="GW_Setuju" targetRef="T03_TampilProfil" name="Sudah"/>
+<bpmn:sequenceFlow id="Flow_08" sourceRef="T03_TampilProfil" targetRef="T04_UbahProfil"/>
+<bpmn:sequenceFlow id="Flow_09" sourceRef="T04_UbahProfil" targetRef="T05_Validasi"/>
+<bpmn:sequenceFlow id="Flow_10" sourceRef="T05_Validasi" targetRef="GW_Valid"/>
+<bpmn:sequenceFlow id="Flow_11" sourceRef="GW_Valid" targetRef="T06_Galat" name="Tidak"/>
+<bpmn:sequenceFlow id="Flow_12" sourceRef="T06_Galat" targetRef="T04_UbahProfil"/>
+<bpmn:sequenceFlow id="Flow_13" sourceRef="GW_Valid" targetRef="GW_Kontak" name="Ya"/>
+<bpmn:sequenceFlow id="Flow_14" sourceRef="GW_Kontak" targetRef="T07_KirimOTP" name="Ya"/>
+<bpmn:sequenceFlow id="Flow_15" sourceRef="T07_KirimOTP" targetRef="T08_IsiOTP"/>
+<bpmn:sequenceFlow id="Flow_16" sourceRef="T08_IsiOTP" targetRef="T09_CekOTP"/>
+<bpmn:sequenceFlow id="Flow_17" sourceRef="T09_CekOTP" targetRef="GW_OTP"/>
+<bpmn:sequenceFlow id="Flow_18" sourceRef="GW_OTP" targetRef="End_Lama" name="Tidak"/>
+<bpmn:sequenceFlow id="Flow_19" sourceRef="GW_OTP" targetRef="T10_Simpan" name="Ya"/>
+<bpmn:sequenceFlow id="Flow_20" sourceRef="GW_Kontak" targetRef="T10_Simpan" name="Tidak"/>
+<bpmn:sequenceFlow id="Flow_21" sourceRef="T10_Simpan" targetRef="End_Simpan"/>
+</bpmn:process><bpmndi:BPMNDiagram id="Diagram_FR_ADBD_002"><bpmndi:BPMNPlane id="Plane_FR_ADBD_002" bpmnElement="Collab_FR_ADBD_002">
+<bpmndi:BPMNShape id="Pool_Utama_di" bpmnElement="Pool_Utama" isHorizontal="true"><dc:Bounds x="80" y="0" width="2180" height="450"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_D_di" bpmnElement="Lane_D" isHorizontal="true"><dc:Bounds x="110" y="0" width="2150" height="150"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_S_di" bpmnElement="Lane_S" isHorizontal="true"><dc:Bounds x="110" y="150" width="2150" height="300"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Pool_Notif_di" bpmnElement="Pool_Notif" isHorizontal="true"><dc:Bounds x="80" y="490" width="2180" height="60"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="202" y="62" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="170" y="102" width="100" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GW_Setuju_di" bpmnElement="GW_Setuju" isMarkerVisible="true"><dc:Bounds x="355" y="205" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="275" y="179" width="85" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T01_BacaSetuju_di" bpmnElement="T01_BacaSetuju"><dc:Bounds x="480" y="40" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GW_Jawab_di" bpmnElement="GW_Jawab" isMarkerVisible="true"><dc:Bounds x="675" y="55" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="658" y="25" width="85" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="End_Tolak_di" bpmnElement="End_Tolak"><dc:Bounds x="842" y="62" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="810" y="102" width="100" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T02_CatatSetuju_di" bpmnElement="T02_CatatSetuju"><dc:Bounds x="640" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T03_TampilProfil_di" bpmnElement="T03_TampilProfil"><dc:Bounds x="800" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T04_UbahProfil_di" bpmnElement="T04_UbahProfil"><dc:Bounds x="960" y="40" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T05_Validasi_di" bpmnElement="T05_Validasi"><dc:Bounds x="960" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GW_Valid_di" bpmnElement="GW_Valid" isMarkerVisible="true"><dc:Bounds x="1155" y="205" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1138" y="175" width="85" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T06_Galat_di" bpmnElement="T06_Galat"><dc:Bounds x="1120" y="330" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GW_Kontak_di" bpmnElement="GW_Kontak" isMarkerVisible="true"><dc:Bounds x="1315" y="205" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1298" y="175" width="85" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T07_KirimOTP_di" bpmnElement="T07_KirimOTP"><dc:Bounds x="1440" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T08_IsiOTP_di" bpmnElement="T08_IsiOTP"><dc:Bounds x="1600" y="40" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T09_CekOTP_di" bpmnElement="T09_CekOTP"><dc:Bounds x="1600" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GW_OTP_di" bpmnElement="GW_OTP" isMarkerVisible="true"><dc:Bounds x="1795" y="205" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1778" y="175" width="85" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="End_Lama_di" bpmnElement="End_Lama"><dc:Bounds x="1802" y="352" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1770" y="392" width="100" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T10_Simpan_di" bpmnElement="T10_Simpan"><dc:Bounds x="1920" y="190" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="End_Simpan_di" bpmnElement="End_Simpan"><dc:Bounds x="2122" y="212" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2090" y="252" width="100" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01"><di:waypoint x="238" y="80"/><di:waypoint x="380" y="80"/><di:waypoint x="380" y="205"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02"><di:waypoint x="405" y="230"/><di:waypoint x="440" y="230"/><di:waypoint x="440" y="80"/><di:waypoint x="480" y="80"/><bpmndi:BPMNLabel><dc:Bounds x="411" y="212" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03"><di:waypoint x="600" y="80"/><di:waypoint x="675" y="80"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04"><di:waypoint x="725" y="80"/><di:waypoint x="842" y="80"/><bpmndi:BPMNLabel><dc:Bounds x="731" y="62" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05"><di:waypoint x="700" y="105"/><di:waypoint x="700" y="190"/><bpmndi:BPMNLabel><dc:Bounds x="706" y="113" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06"><di:waypoint x="760" y="230"/><di:waypoint x="800" y="230"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07"><di:waypoint x="380" y="255"/><di:waypoint x="380" y="305"/><di:waypoint x="860" y="305"/><di:waypoint x="860" y="270"/><bpmndi:BPMNLabel><dc:Bounds x="386" y="263" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08"><di:waypoint x="920" y="230"/><di:waypoint x="940" y="230"/><di:waypoint x="940" y="80"/><di:waypoint x="960" y="80"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09"><di:waypoint x="1020" y="120"/><di:waypoint x="1020" y="190"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1080" y="230"/><di:waypoint x="1155" y="230"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1180" y="255"/><di:waypoint x="1180" y="330"/><bpmndi:BPMNLabel><dc:Bounds x="1186" y="263" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1120" y="370"/><di:waypoint x="1095" y="370"/><di:waypoint x="1095" y="80"/><di:waypoint x="1080" y="80"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1205" y="230"/><di:waypoint x="1315" y="230"/><bpmndi:BPMNLabel><dc:Bounds x="1211" y="212" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="1365" y="230"/><di:waypoint x="1440" y="230"/><bpmndi:BPMNLabel><dc:Bounds x="1371" y="212" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="1500" y="190"/><di:waypoint x="1500" y="80"/><di:waypoint x="1600" y="80"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16"><di:waypoint x="1660" y="120"/><di:waypoint x="1660" y="190"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17"><di:waypoint x="1720" y="230"/><di:waypoint x="1795" y="230"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18"><di:waypoint x="1820" y="255"/><di:waypoint x="1820" y="352"/><bpmndi:BPMNLabel><dc:Bounds x="1826" y="263" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19"><di:waypoint x="1845" y="230"/><di:waypoint x="1920" y="230"/><bpmndi:BPMNLabel><dc:Bounds x="1851" y="212" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20"><di:waypoint x="1340" y="255"/><di:waypoint x="1340" y="320"/><di:waypoint x="1980" y="320"/><di:waypoint x="1980" y="270"/><bpmndi:BPMNLabel><dc:Bounds x="1346" y="263" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21"><di:waypoint x="2040" y="230"/><di:waypoint x="2122" y="230"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Msg_1_di" bpmnElement="Msg_1"><di:waypoint x="1500" y="270"/><di:waypoint x="1500" y="490"/><bpmndi:BPMNLabel><dc:Bounds x="1508" y="462" width="110" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>

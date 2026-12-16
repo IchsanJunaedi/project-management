@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_FR_STKB_03" targetNamespace="https://bmtz.example/bpmn">
+<bpmn:process id="Process_FR_STKB_03" name="Pencocokan Uang Tunai Fisik" isExecutable="false">
+<bpmn:startEvent id="Start" name="Mulai"/><bpmn:task id="Summary" name="Sistem mengambil ringkasan sesi"/><bpmn:task id="Input" name="Petugas memasukkan rincian uang fisik"/><bpmn:task id="Calc" name="Sistem menghitung total uang fisik"/><bpmn:exclusiveGateway id="Compare" name="Total fisik sama dengan ringkasan?"/><bpmn:task id="Match" name="Tetapkan status SESUAI"/><bpmn:task id="Diff" name="Tetapkan SELISIH dan hitung nominal selisih"/><bpmn:endEvent id="End" name="Hasil tercatat"/>
+<bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Summary"/><bpmn:sequenceFlow id="f2" sourceRef="Summary" targetRef="Input"/><bpmn:sequenceFlow id="f3" sourceRef="Input" targetRef="Calc"/><bpmn:sequenceFlow id="f4" sourceRef="Calc" targetRef="Compare"/><bpmn:sequenceFlow id="f5" name="Ya" sourceRef="Compare" targetRef="Match"/><bpmn:sequenceFlow id="f6" name="Tidak" sourceRef="Compare" targetRef="Diff"/><bpmn:sequenceFlow id="f7" sourceRef="Match" targetRef="End"/><bpmn:sequenceFlow id="f8" sourceRef="Diff" targetRef="End"/>
+</bpmn:process></bpmn:definitions>

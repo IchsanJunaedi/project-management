@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FRK8019" targetNamespace="http://bmtz.example/bpmn/fr-k8-019">
+  <bpmn:collaboration id="Collaboration_FRK8019">
+    <bpmn:participant id="Participant_FRK8019" name="FR-K8-019 Daftar, pencarian, dan rekap verifikasi" processRef="Process_FRK8019"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FRK8019" isExecutable="false">
+    <bpmn:startEvent id="Start_Filter" name="Pengguna membuka daftar"/>
+    <bpmn:userTask id="Task_IsiFilter" name="Isi pencarian dan filter"/>
+    <bpmn:serviceTask id="Task_ValidasiCakupan" name="Validasi cakupan peran dan periode"/>
+    <bpmn:exclusiveGateway id="Gateway_Period" name="Periode valid?"/>
+    <bpmn:serviceTask id="Task_Galat" name="Tampilkan pesan periode tidak valid"/>
+    <bpmn:serviceTask id="Task_Agregasi" name="Ambil data dan hitung rekap"/>
+    <bpmn:exclusiveGateway id="Gateway_Data" name="Ada data cocok?"/>
+    <bpmn:endEvent id="End_Hasil" name="Daftar dan rekap ditampilkan"/>
+    <bpmn:endEvent id="End_Kosong" name="Pesan tidak ada data ditampilkan"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Filter" targetRef="Task_IsiFilter"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_IsiFilter" targetRef="Task_ValidasiCakupan"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ValidasiCakupan" targetRef="Gateway_Period"/>
+    <bpmn:sequenceFlow id="Flow_Valid" name="Ya" sourceRef="Gateway_Period" targetRef="Task_Agregasi"/>
+    <bpmn:sequenceFlow id="Flow_Invalid" name="Tidak" sourceRef="Gateway_Period" targetRef="Task_Galat"/>
+    <bpmn:sequenceFlow id="Flow_Ulang" sourceRef="Task_Galat" targetRef="Task_IsiFilter"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Agregasi" targetRef="Gateway_Data"/>
+    <bpmn:sequenceFlow id="Flow_Ada" name="Ya" sourceRef="Gateway_Data" targetRef="End_Hasil"/>
+    <bpmn:sequenceFlow id="Flow_TidakAda" name="Tidak" sourceRef="Gateway_Data" targetRef="End_Kosong"/>
+  </bpmn:process>
+</bpmn:definitions>

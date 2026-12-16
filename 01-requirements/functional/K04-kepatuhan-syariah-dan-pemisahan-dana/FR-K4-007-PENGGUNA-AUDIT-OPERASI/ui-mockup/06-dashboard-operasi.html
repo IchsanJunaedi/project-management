@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard operasi — BMTZ Kepatuhan Syariah</title><link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="ops">
+<main id="main">
+  <div class="page-h">
+    <div><h1>Dashboard operasi</h1><p class="muted">Status layanan, status integrasi, dan log gangguan. US-OPS-001 · OPS-01.</p></div>
+    <div style="display:flex;gap:10px;align-items:center"><span class="muted small" id="ts"></span><button class="btn" id="rf" type="button">Segarkan</button></div>
+  </div>
+  <div class="alert a-warn" id="sum"><div><b>2 komponen memerlukan perhatian.</b> Gangguan dicatat dan dapat ditinjau petugas operasi. <span class="muted small">(OPS-01)</span></div></div>
+  <div class="alert a-info" id="ro" style="display:none"><div>Akses <b>baca</b>: penandaan gangguan hanya dapat dilakukan Administrator / petugas operasi.</div></div>
+
+  <h2>Status layanan</h2>
+  <div class="grid g3" id="svc" style="margin-bottom:20px"></div>
+
+  <div class="card" style="margin-bottom:20px">
+    <h2>Status penyerahan data (integrasi FR-06)</h2>
+    <div class="tw"><table><thead><tr><th>Tujuan</th><th>Pengiriman terakhir</th><th>Status</th><th>Ringkasan respons</th><th>ID referensi</th></tr></thead><tbody id="int"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Log gangguan</h2>
+    <div class="tw"><table><thead><tr><th>Waktu</th><th>Sumber</th><th>Tingkat</th><th>Pesan</th><th>Status</th><th id="aH">Aksi</th></tr></thead><tbody id="lg"></tbody></table></div>
+  </div>
+  <p class="hint" style="margin-top:10px">Angka latensi hanya ilustrasi; target kinerja/ketersediaan (NFR-004) belum ditetapkan. Penyegaran otomatis tiap 60 detik (usulan).</p>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true">
+  <form class="modal" id="f" novalidate>
+    <h2 id="mt">Tandai gangguan</h2>
+    <p class="muted" id="mp"></p>
+    <div class="fld" id="fc"><label for="cat" id="cl">Catatan</label><textarea id="cat" rows="3" placeholder="Min. 10 karakter"></textarea><div class="err">Catatan wajib diisi (min. 10 karakter).</div></div>
+    <div class="alert a-info" style="font-size:12px"><div>Penandaan dicatat di audit trail. (GANGGUAN_DITINJAU / GANGGUAN_SELESAI)</div></div>
+    <div class="act"><button type="button" class="btn" id="cn">Batal</button><button class="btn pri" type="submit">Simpan</button></div>
+  </form>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+const $=id=>document.getElementById(id), CAN=APP.role==='admin';
+if(!CAN){$('ro').style.display='flex';$('aH').style.display='none'}
+const S=[['Aplikasi web','ok','Sehat','Respons 182 ms'],['Basis data','ok','Sehat','Koneksi normal'],['Layanan login Google','ok','Sehat','Token diverifikasi normal'],
+ ['Penyerahan → Balaka','ok','Sehat','Terkirim 08:00'],['Penyerahan → Kelompok 11','dng','Gagal','Timeout 30 dtk'],['Penyerahan → Kelompok 12','warn','Terganggu','Respons lambat (4,2 dtk)']];
+$('svc').innerHTML=S.map(s=>`<div class="card svc"><span class="n">${s[0]}</span><span><span class="dot d-${s[1]}"></span><b>${s[2]}</b></span><span class="muted small">${s[3]}</span></div>`).join('');
+$('int').innerHTML=[['Balaka','10 Des 2026, 08:00','b-ok','Berhasil','200 OK · 12 peruntukan diterima','BLK-88231'],
+ ['Kelompok 11','10 Des 2026, 17:30','b-dng','Gagal','Timeout 30 dtk — akan dicoba ulang','—'],
+ ['Kelompok 12','10 Des 2026, 17:31','b-warn','Menunggu','Antrean; respons lambat','—']]
+ .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="badge ${r[2]}">${r[3]}</span></td><td>${r[4]}</td><td class="mono">${r[5]}</td></tr>`).join('');
+const L=[{w:'10 Des 2026, 17:30',s:'Integrasi K11',t:'Galat',m:'Penyerahan posisi dana gagal: timeout 30 dtk',st:'Terbuka'},
+ {w:'10 Des 2026, 17:31',s:'Integrasi K12',t:'Peringatan',m:'Respons melebihi ambang 4 dtk',st:'Terbuka'},
+ {w:'09 Des 2026, 02:14',s:'Layanan login Google',t:'Peringatan',m:'Verifikasi token tertunda sementara',st:'Ditinjau'},
+ {w:'05 Des 2026, 23:50',s:'Basis data',t:'Galat',m:'Koneksi terputus 2 menit; pulih otomatis',st:'Selesai'}];
+let cur=null,mode='';
+const tb=t=>t==='Galat'?'b-dng':t==='Peringatan'?'b-warn':'b-info', sb=s=>s==='Terbuka'?'b-dng':s==='Ditinjau'?'b-warn':'b-ok';
+function draw(){$('lg').innerHTML=L.map((l,i)=>`<tr><td>${l.w}</td><td>${l.s}</td><td><span class="badge ${tb(l.t)}">${l.t}</span></td><td>${l.m}</td><td><span class="badge ${sb(l.st)}">${l.st}</span></td>
+ ${CAN?`<td>${l.st==='Terbuka'?`<button class="btn sm" data-i="${i}" data-m="Ditinjau">Tandai ditinjau</button>`:l.st==='Ditinjau'?`<button class="btn sm" data-i="${i}" data-m="Selesai">Tandai selesai</button>`:'—'}</td>`:''}</tr>`).join('')}
+draw();
+$('lg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;mode=b.dataset.m;
+ $('mt').textContent='Tandai '+mode.toLowerCase();$('mp').textContent=L[cur].s+' — '+L[cur].m;
+ $('cl').className=mode==='Selesai'?'req':'';$('cl').textContent=mode==='Selesai'?'Catatan penyelesaian':'Catatan (opsional)';
+ $('fc').classList.remove('bad');$('cat').value='';$('ov').classList.add('open');$('cat').focus()});
+$('cn').onclick=()=>$('ov').classList.remove('open');
+$('f').addEventListener('submit',e=>{e.preventDefault();
+ if(mode==='Selesai'&&$('cat').value.trim().length<10){$('fc').classList.add('bad');return}
+ L[cur].st=mode;draw();$('ov').classList.remove('open');APP.toast('Status gangguan diperbarui. Aktivitas dicatat untuk kebutuhan audit.')});
+const stamp=()=>$('ts').textContent='Terakhir diperiksa: 12 Des 2026, '+new Date().toTimeString().slice(0,5)+' WIB';
+$('rf').onclick=()=>{stamp();APP.toast('Status layanan disegarkan.')};stamp();
+</script>
+</body></html>

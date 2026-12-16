@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_PD_08"
+                  targetNamespace="http://baitulmaltazkia.org/bpmn/k1/fr-pd-08">
+
+  <bpmn:collaboration id="Collab_FR_PD_08">
+    <bpmn:participant id="Pool_K1_KontrakMock" name="Subsistem K1: Penerbitan Kontrak API &amp; Mock Data Hilir" processRef="Process_K1_FR_PD_08" />
+    <bpmn:participant id="Pool_Konsumen_Hilir" name="Subsistem Hilir &amp; Tim Integrasi (K2, K4, K11, K12)" />
+    <bpmn:messageFlow id="MsgFlow_RequestSpecOrMock" name="GET /api/v1/docs/openapi.yaml atau GET /api/v1/mock/donations" sourceRef="Pool_Konsumen_Hilir" targetRef="StartEvent_RequestSpecOrMock" />
+    <bpmn:messageFlow id="MsgFlow_ResponseSpecOrMock" name="HTTP 200 OK (Spesifikasi YAML / Payload Mock)" sourceRef="EndEvent_SpecOrMockSuccess" targetRef="Pool_Konsumen_Hilir" />
+    <bpmn:messageFlow id="MsgFlow_ResponseMockError" name="HTTP 400 / 403 (Invalid Scenario / Scope)" sourceRef="EndEvent_MockError" targetRef="Pool_Konsumen_Hilir" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_K1_FR_PD_08" name="Penerbitan Kontrak API (OpenAPI) dan Data Contoh (Mock Data) Hilir" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_K1_08">
+      <bpmn:lane id="Lane_ContractDocs" name="API Contract &amp; Docs Controller">
+        <bpmn:flowNodeRef>StartEvent_RequestSpecOrMock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_RouteEndpoint</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD08_01_LoadOpenAPISpec</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD08_02_ValidateMockParams</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_MockParamsValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_MockError</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD08_04_FormatSpecOrMock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_SpecOrMockSuccess</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_MockGenerator" name="Mock Payload Builder &amp; PDP Policy">
+        <bpmn:flowNodeRef>Task_PD08_03_GenerateMockDataset</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_RequestSpecOrMock" name="Permintaan Spesifikasi OpenAPI atau Mock Data Diterima">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgEventDef_Start_08" />
+    </bpmn:startEvent>
+
+    <bpmn:exclusiveGateway id="Gateway_RouteEndpoint" name="Jenis Permintaan?">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_Route_Spec</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Route_Mock</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="Task_PD08_01_LoadOpenAPISpec" name="Muat &amp; Validasi Dokumen Kontrak OpenAPI v1.1 (OAS 3.0.3)">
+      <bpmn:incoming>Flow_Route_Spec</bpmn:incoming>
+      <bpmn:outgoing>Flow_Spec_To_Format</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_PD08_02_ValidateMockParams" name="Validasi Parameter Mock (scenario, count, scope)">
+      <bpmn:incoming>Flow_Route_Mock</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="Gateway_MockParamsValid" name="Parameter Mock Valid?">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Mock_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Mock_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="EndEvent_MockError" name="Tolak Permintaan Mock (HTTP 400/403)">
+      <bpmn:incoming>Flow_Mock_No</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_MockErr_08" />
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_PD08_03_GenerateMockDataset" name="Bangun Dataset Mock Sesuai Skenario &amp; Aturan PII/UU PDP">
+      <bpmn:incoming>Flow_Mock_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_PD08_04_FormatSpecOrMock" name="Sajikan Respons YAML / JSON Mock Sesuai Kontrak">
+      <bpmn:incoming>Flow_Spec_To_Format</bpmn:incoming>
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_SpecOrMockSuccess" name="Kirim Spesifikasi OpenAPI atau Payload Mock (HTTP 200)">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_Success_08" />
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_RequestSpecOrMock" targetRef="Gateway_RouteEndpoint" />
+    <bpmn:sequenceFlow id="Flow_Route_Spec" name="OpenAPI YAML / Docs" sourceRef="Gateway_RouteEndpoint" targetRef="Task_PD08_01_LoadOpenAPISpec" />
+    <bpmn:sequenceFlow id="Flow_Route_Mock" name="Mock Data Hilir" sourceRef="Gateway_RouteEndpoint" targetRef="Task_PD08_02_ValidateMockParams" />
+    <bpmn:sequenceFlow id="Flow_Spec_To_Format" sourceRef="Task_PD08_01_LoadOpenAPISpec" targetRef="Task_PD08_04_FormatSpecOrMock" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_PD08_02_ValidateMockParams" targetRef="Gateway_MockParamsValid" />
+    <bpmn:sequenceFlow id="Flow_Mock_Yes" name="Ya" sourceRef="Gateway_MockParamsValid" targetRef="Task_PD08_03_GenerateMockDataset" />
+    <bpmn:sequenceFlow id="Flow_Mock_No" name="Tidak" sourceRef="Gateway_MockParamsValid" targetRef="EndEvent_MockError" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Task_PD08_03_GenerateMockDataset" targetRef="Task_PD08_04_FormatSpecOrMock" />
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_PD08_04_FormatSpecOrMock" targetRef="EndEvent_SpecOrMockSuccess" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_PD_08">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_PD_08" bpmnElement="Collab_FR_PD_08">
+      <bpmndi:BPMNShape id="Shape_Pool_Hilir_08" bpmnElement="Pool_Konsumen_Hilir" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="1140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Pool_K1_08" bpmnElement="Pool_K1_KontrakMock" isHorizontal="true">
+        <dc:Bounds x="160" y="210" width="1140" height="390" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Docs_08" bpmnElement="Lane_ContractDocs" isHorizontal="true">
+        <dc:Bounds x="190" y="210" width="1110" height="210" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Mock_08" bpmnElement="Lane_MockGenerator" isHorizontal="true">
+        <dc:Bounds x="190" y="420" width="1110" height="180" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_08" bpmnElement="StartEvent_RequestSpecOrMock">
+        <dc:Bounds x="230" y="295" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gw_Route_08" bpmnElement="Gateway_RouteEndpoint" isMarkerVisible="true">
+        <dc:Bounds x="305" y="288" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_08_01" bpmnElement="Task_PD08_01_LoadOpenAPISpec">
+        <dc:Bounds x="400" y="225" width="150" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_08_02" bpmnElement="Task_PD08_02_ValidateMockParams">
+        <dc:Bounds x="400" y="325" width="150" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gw_MockValid_08" bpmnElement="Gateway_MockParamsValid" isMarkerVisible="true">
+        <dc:Bounds x="595" y="338" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_MockErr_08" bpmnElement="EndEvent_MockError">
+        <dc:Bounds x="602" y="222" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_08_03" bpmnElement="Task_PD08_03_GenerateMockDataset">
+        <dc:Bounds x="690" y="470" width="165" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_08_04" bpmnElement="Task_PD08_04_FormatSpecOrMock">
+        <dc:Bounds x="900" y="275" width="155" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Success_08" bpmnElement="EndEvent_SpecOrMockSuccess">
+        <dc:Bounds x="1110" y="295" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_08_01" bpmnElement="Flow_01">
+        <di:waypoint x="266" y="313" />
+        <di:waypoint x="305" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_RouteSpec" bpmnElement="Flow_Route_Spec">
+        <di:waypoint x="330" y="288" />
+        <di:waypoint x="330" y="262" />
+        <di:waypoint x="400" y="262" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_RouteMock" bpmnElement="Flow_Route_Mock">
+        <di:waypoint x="330" y="338" />
+        <di:waypoint x="330" y="362" />
+        <di:waypoint x="400" y="362" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_SpecFmt" bpmnElement="Flow_Spec_To_Format">
+        <di:waypoint x="550" y="262" />
+        <di:waypoint x="977" y="262" />
+        <di:waypoint x="977" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_02" bpmnElement="Flow_02">
+        <di:waypoint x="550" y="363" />
+        <di:waypoint x="595" y="363" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_MockYes" bpmnElement="Flow_Mock_Yes">
+        <di:waypoint x="620" y="388" />
+        <di:waypoint x="620" y="507" />
+        <di:waypoint x="690" y="507" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_MockNo" bpmnElement="Flow_Mock_No">
+        <di:waypoint x="620" y="338" />
+        <di:waypoint x="620" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_03" bpmnElement="Flow_03">
+        <di:waypoint x="855" y="507" />
+        <di:waypoint x="977" y="507" />
+        <di:waypoint x="977" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_04" bpmnElement="Flow_04">
+        <di:waypoint x="1055" y="313" />
+        <di:waypoint x="1110" y="313" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_08_MsgReq" bpmnElement="MsgFlow_RequestSpecOrMock">
+        <di:waypoint x="248" y="150" />
+        <di:waypoint x="248" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_MsgErr" bpmnElement="MsgFlow_ResponseMockError">
+        <di:waypoint x="620" y="222" />
+        <di:waypoint x="620" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08_MsgOk" bpmnElement="MsgFlow_ResponseSpecOrMock">
+        <di:waypoint x="1128" y="295" />
+        <di:waypoint x="1128" y="150" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

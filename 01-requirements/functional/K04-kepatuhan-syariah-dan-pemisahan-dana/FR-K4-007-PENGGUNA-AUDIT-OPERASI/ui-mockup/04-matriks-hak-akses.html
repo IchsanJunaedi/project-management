@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matriks hak akses — BMTZ Kepatuhan Syariah</title><link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="matrix">
+<main id="main">
+  <div class="page-h"><div><h1>Matriks hak akses</h1><p class="muted">Pemetaan fungsi ke peran. Hanya-baca. US-SEC-002 · SEC-02.</p></div></div>
+  <div class="alert a-warn"><div><b>Rancangan awal.</b> Matriks ini wajib divalidasi oleh BMTZ. Pemisahan tugas diterapkan agar administrator teknis tidak otomatis menjadi penyetuju transaksi keuangan.</div></div>
+  <div class="card">
+    <div class="tw"><table class="mx" id="mx"></table></div>
+    <div class="legend">
+      <span><i style="background:#e0f3e7"></i>Penuh</span><span><i style="background:#fff2d9"></i>Bersyarat / sesuai penugasan atau kewenangan</span>
+      <span><i style="background:#e3eef9"></i>Baca</span><span><i style="background:#f2f3f3"></i>Tidak</span>
+      <span><i style="background:#fff;border:2px solid #12624a"></i>Peran Anda saat ini</span>
+    </div>
+    <p class="hint" style="margin-top:10px">Perubahan matriks dilakukan melalui pengendalian perubahan, bukan dari layar ini. Baris "Memantau status layanan &amp; integrasi" adalah usulan (perlu konfirmasi).</p>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+const cols=['staf','penyetuju','dps','admin','auditor'];
+const H=['Staf keuangan','Pejabat penyetuju','Perwakilan DPS','Administrator','Auditor / pimpinan'];
+const R=[
+ ['Melihat referensi peruntukan dan aturan','Ya','Ya','Ya','Ya','Ya'],
+ ['Mencatat posisi/sumber perubahan saldo','Ya','Sesuai penugasan','Tidak','Tidak otomatis','Baca'],
+ ['Mencatat hak amil','Ya','Review sesuai kewenangan','Menetapkan dasar/keputusan','Tidak otomatis','Baca'],
+ ['Mengajukan penggunaan/perpindahan dana','Ya','Sesuai kewenangan','Tidak','Tidak otomatis','Baca'],
+ ['Menyetujui/menolak transaksi','Tidak','Ya','Sesuai keputusan DPS bila relevan','Tidak otomatis','Baca'],
+ ['Mengelola keputusan DPS','Tidak','Tidak','Ya','Administrasi teknis terbatas','Baca'],
+ ['Mengelola akun/peran','Tidak','Tidak','Tidak','Ya','Baca sesuai kewenangan'],
+ ['Melihat audit trail','Terbatas sesuai hak','Sesuai kewenangan','Sesuai kewenangan','Operasional','Ya'],
+ ['Memantau status layanan & integrasi (usulan)','Tidak','Tidak','Tidak','Ya','Baca']
+];
+const cls=v=>/^(Tidak|Tidak otomatis)$/.test(v)?'none':(v==='Ya'||v.startsWith('Menetapkan'))?'full':v.startsWith('Baca')?'read':'cond';
+let h='<thead><tr><th>Fungsi</th>'+H.map((x,i)=>`<th class="${cols[i]===APP.role?'me':''}">${x}</th>`).join('')+'</tr></thead><tbody>';
+h+=R.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((v,i)=>`<td class="${cls(v)} ${cols[i]===APP.role?'me':''}">${v}${r[0].startsWith('Menyetujui')&&cols[i]==='admin'?' 🔒':''}</td>`).join('')}</tr>`).join('');
+h+='<tr><td>Menerima data posisi dana</td><td colspan="5" class="none" style="text-align:center">Sistem penerima melalui integrasi (bukan login staf)</td></tr></tbody>';
+document.getElementById('mx').innerHTML=h;
+</script>
+</body></html>

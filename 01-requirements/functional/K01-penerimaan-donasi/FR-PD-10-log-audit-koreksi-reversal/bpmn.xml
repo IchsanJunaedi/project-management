@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_PD_10"
+                  targetNamespace="http://baitulmaltazkia.org/bpmn/k1/fr-pd-10">
+
+  <bpmn:collaboration id="Collab_FR_PD_10">
+    <bpmn:participant id="Pool_Auditor_Keuangan" name="Auditor Keuangan / Staf Otorisator" />
+    <bpmn:participant id="Pool_K1_AuditReversal" name="Subsistem K1: Log Audit &amp; Koreksi Reversal" processRef="Process_K1_FR_PD_10" />
+    <bpmn:messageFlow id="MsgFlow_SearchTx" name="Cari Original Reference ID (UUID v7)" sourceRef="Pool_Auditor_Keuangan" targetRef="StartEvent_ReversalInitiated" />
+    <bpmn:messageFlow id="MsgFlow_SubmitReversal" name="Kirim Formulir Koreksi Reversal &amp; Berita Acara" sourceRef="Pool_Auditor_Keuangan" targetRef="Task_PD10_02_ValidateReversalRequest" />
+    <bpmn:messageFlow id="MsgFlow_ReversalSuccess" name="Konfirmasi Reversal Sukses &amp; Reversal ID (HTTP 200)" sourceRef="EndEvent_ReversalProcessed" targetRef="Pool_Auditor_Keuangan" />
+    <bpmn:messageFlow id="MsgFlow_ReversalError" name="Tolak Koreksi / Validasi Gagal (HTTP 400/403/404/409)" sourceRef="EndEvent_ReversalRejected" targetRef="Pool_Auditor_Keuangan" />
+    <bpmn:messageFlow id="MsgFlow_AuditLogRequest" name="Permintaan Cari / Filter / Ekspor Log Audit" sourceRef="Pool_Auditor_Keuangan" targetRef="StartEvent_AuditLogRequest" />
+    <bpmn:messageFlow id="MsgFlow_AuditLogResponse" name="Tampilkan / Ekspor Log Audit (Read-only)" sourceRef="EndEvent_AuditLogReturned" targetRef="Pool_Auditor_Keuangan" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_K1_FR_PD_10" name="Log Audit &amp; Koreksi Reversal" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_K1_10">
+      <bpmn:lane id="Lane_AuditController" name="Audit &amp; Validation Controller">
+        <bpmn:flowNodeRef>StartEvent_ReversalInitiated</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD10_01_CheckOriginalTx</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_TxValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD10_02_ValidateReversalRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ReversalValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ReversalRejected</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_AccountingService" name="Ledger Service &amp; Immutable Audit Log">
+        <bpmn:flowNodeRef>Task_PD10_03_MarkOriginalReversed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD10_04_GenerateReversalRecord</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD10_05_WriteImmutableAuditLog</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ReversalProcessed</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_AuditLogRead" name="Audit Log Query &amp; Read-only Export">
+        <bpmn:flowNodeRef>StartEvent_AuditLogRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD10_06_QueryAuditLog</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD10_07_DisplayOrExportAuditLog</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AuditLogReturned</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_ReversalInitiated" name="Permintaan Koreksi Reversal Diajukan">
+      <bpmn:outgoing>Flow_10_01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgEventDef_Start_10" />
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_PD10_01_CheckOriginalTx" name="Verifikasi Keberadaan &amp; Status Transaksi Asal (CONFIRMED &amp; Belum Direversal)">
+      <bpmn:incoming>Flow_10_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="Gateway_TxValid" name="Transaksi Asal Valid?">
+      <bpmn:incoming>Flow_10_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tx_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tx_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_PD10_02_ValidateReversalRequest" name="Validasi Alasan, Nomor BA, dan Otorisasi Auditor">
+      <bpmn:incoming>Flow_Tx_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_03</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_ReversalValid" name="Pengajuan Reversal Sah?">
+      <bpmn:incoming>Flow_10_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_Rev_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Rev_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="EndEvent_ReversalRejected" name="Koreksi Ditolak (HTTP 400/403/404/409)">
+      <bpmn:incoming>Flow_Tx_No</bpmn:incoming>
+      <bpmn:incoming>Flow_Rev_No</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_Err_10" />
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_PD10_03_MarkOriginalReversed" name="Update Transaksi Asal: is_reversed = true &amp; Simpan Link Reversal ID">
+      <bpmn:incoming>Flow_Rev_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_PD10_04_GenerateReversalRecord" name="Terbitkan Transaksi Reversal Baru (Nominal Negatif / Kontra-Entri)">
+      <bpmn:incoming>Flow_10_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_05</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_PD10_05_WriteImmutableAuditLog" name="Catat Entri ke Log Audit Tidak Terhapus (Immutable Audit Trail)">
+      <bpmn:incoming>Flow_10_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_06</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_ReversalProcessed" name="Koreksi Reversal Tercatat &amp; Didistribusikan ke Hilir">
+      <bpmn:incoming>Flow_10_06</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_Ok_10" />
+    </bpmn:endEvent>
+
+    <bpmn:startEvent id="StartEvent_AuditLogRequest" name="Permintaan Pencarian Log Audit atau Ekspor Diterima">
+      <bpmn:outgoing>Flow_10_07</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgEventDef_AuditLogRequest" />
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_PD10_06_QueryAuditLog" name="Cari &amp; Filter Log Audit (Reference ID, Pengguna, Dokumen, Tanggal)">
+      <bpmn:incoming>Flow_10_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_08</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_PD10_07_DisplayOrExportAuditLog" name="Tampilkan atau Ekspor Log CSV/PDF (Read-only)">
+      <bpmn:incoming>Flow_10_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_09</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_AuditLogReturned" name="Log Audit Ditampilkan / Diekspor Tanpa Perubahan">
+      <bpmn:incoming>Flow_10_09</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_AuditLogReturned" />
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_10_01" sourceRef="StartEvent_ReversalInitiated" targetRef="Task_PD10_01_CheckOriginalTx" />
+    <bpmn:sequenceFlow id="Flow_10_02" sourceRef="Task_PD10_01_CheckOriginalTx" targetRef="Gateway_TxValid" />
+    <bpmn:sequenceFlow id="Flow_Tx_Yes" name="Ya" sourceRef="Gateway_TxValid" targetRef="Task_PD10_02_ValidateReversalRequest" />
+    <bpmn:sequenceFlow id="Flow_Tx_No" name="Tidak" sourceRef="Gateway_TxValid" targetRef="EndEvent_ReversalRejected" />
+    <bpmn:sequenceFlow id="Flow_10_03" sourceRef="Task_PD10_02_ValidateReversalRequest" targetRef="Gateway_ReversalValid" />
+    <bpmn:sequenceFlow id="Flow_Rev_Yes" name="Ya" sourceRef="Gateway_ReversalValid" targetRef="Task_PD10_03_MarkOriginalReversed" />
+    <bpmn:sequenceFlow id="Flow_Rev_No" name="Tidak" sourceRef="Gateway_ReversalValid" targetRef="EndEvent_ReversalRejected" />
+    <bpmn:sequenceFlow id="Flow_10_04" sourceRef="Task_PD10_03_MarkOriginalReversed" targetRef="Task_PD10_04_GenerateReversalRecord" />
+    <bpmn:sequenceFlow id="Flow_10_05" sourceRef="Task_PD10_04_GenerateReversalRecord" targetRef="Task_PD10_05_WriteImmutableAuditLog" />
+    <bpmn:sequenceFlow id="Flow_10_06" sourceRef="Task_PD10_05_WriteImmutableAuditLog" targetRef="EndEvent_ReversalProcessed" />
+    <bpmn:sequenceFlow id="Flow_10_07" sourceRef="StartEvent_AuditLogRequest" targetRef="Task_PD10_06_QueryAuditLog" />
+    <bpmn:sequenceFlow id="Flow_10_08" sourceRef="Task_PD10_06_QueryAuditLog" targetRef="Task_PD10_07_DisplayOrExportAuditLog" />
+    <bpmn:sequenceFlow id="Flow_10_09" sourceRef="Task_PD10_07_DisplayOrExportAuditLog" targetRef="EndEvent_AuditLogReturned" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_PD_10">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_PD_10" bpmnElement="Collab_FR_PD_10">
+      <bpmndi:BPMNShape id="Shape_Pool_Auditor_10" bpmnElement="Pool_Auditor_Keuangan" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="1120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Pool_K1_10" bpmnElement="Pool_K1_AuditReversal" isHorizontal="true">
+        <dc:Bounds x="160" y="210" width="1120" height="580" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Ctrl_10" bpmnElement="Lane_AuditController" isHorizontal="true">
+        <dc:Bounds x="190" y="210" width="1090" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Acc_10" bpmnElement="Lane_AccountingService" isHorizontal="true">
+        <dc:Bounds x="190" y="410" width="1090" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_AuditLogRead_10" bpmnElement="Lane_AuditLogRead" isHorizontal="true">
+        <dc:Bounds x="190" y="610" width="1090" height="180" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_10" bpmnElement="StartEvent_ReversalInitiated">
+        <dc:Bounds x="235" y="295" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_10_01" bpmnElement="Task_PD10_01_CheckOriginalTx">
+        <dc:Bounds x="310" y="275" width="155" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gw_Tx_10" bpmnElement="Gateway_TxValid" isMarkerVisible="true">
+        <dc:Bounds x="500" y="288" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_10_02" bpmnElement="Task_PD10_02_ValidateReversalRequest">
+        <dc:Bounds x="590" y="275" width="160" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gw_Rev_10" bpmnElement="Gateway_ReversalValid" isMarkerVisible="true">
+        <dc:Bounds x="785" y="288" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Err_10" bpmnElement="EndEvent_ReversalRejected">
+        <dc:Bounds x="507" y="222" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_10_03" bpmnElement="Task_PD10_03_MarkOriginalReversed">
+        <dc:Bounds x="640" y="465" width="165" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_10_04" bpmnElement="Task_PD10_04_GenerateReversalRecord">
+        <dc:Bounds x="840" y="465" width="165" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_10_05" bpmnElement="Task_PD10_05_WriteImmutableAuditLog">
+        <dc:Bounds x="1035" y="465" width="155" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Ok_10" bpmnElement="EndEvent_ReversalProcessed">
+        <dc:Bounds x="1222" y="485" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_AuditLogRequest_10" bpmnElement="StartEvent_AuditLogRequest">
+        <dc:Bounds x="235" y="682" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_QueryAuditLog_10" bpmnElement="Task_PD10_06_QueryAuditLog">
+        <dc:Bounds x="320" y="662" width="190" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_DisplayOrExportAuditLog_10" bpmnElement="Task_PD10_07_DisplayOrExportAuditLog">
+        <dc:Bounds x="560" y="662" width="190" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_AuditLogReturned_10" bpmnElement="EndEvent_AuditLogReturned">
+        <dc:Bounds x="820" y="682" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_10_01" bpmnElement="Flow_10_01">
+        <di:waypoint x="271" y="313" />
+        <di:waypoint x="310" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_02" bpmnElement="Flow_10_02">
+        <di:waypoint x="465" y="313" />
+        <di:waypoint x="500" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_TxYes" bpmnElement="Flow_Tx_Yes">
+        <di:waypoint x="550" y="313" />
+        <di:waypoint x="590" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_TxNo" bpmnElement="Flow_Tx_No">
+        <di:waypoint x="525" y="288" />
+        <di:waypoint x="525" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_03" bpmnElement="Flow_10_03">
+        <di:waypoint x="750" y="313" />
+        <di:waypoint x="785" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_RevYes" bpmnElement="Flow_Rev_Yes">
+        <di:waypoint x="810" y="338" />
+        <di:waypoint x="810" y="440" />
+        <di:waypoint x="722" y="440" />
+        <di:waypoint x="722" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_RevNo" bpmnElement="Flow_Rev_No">
+        <di:waypoint x="810" y="288" />
+        <di:waypoint x="810" y="240" />
+        <di:waypoint x="543" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_04" bpmnElement="Flow_10_04">
+        <di:waypoint x="805" y="502" />
+        <di:waypoint x="840" y="502" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_05" bpmnElement="Flow_10_05">
+        <di:waypoint x="1005" y="502" />
+        <di:waypoint x="1035" y="502" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_06" bpmnElement="Flow_10_06">
+        <di:waypoint x="1190" y="503" />
+        <di:waypoint x="1222" y="503" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_07" bpmnElement="Flow_10_07">
+        <di:waypoint x="271" y="700" />
+        <di:waypoint x="320" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_08" bpmnElement="Flow_10_08">
+        <di:waypoint x="510" y="700" />
+        <di:waypoint x="560" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_09" bpmnElement="Flow_10_09">
+        <di:waypoint x="750" y="700" />
+        <di:waypoint x="820" y="700" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_10_MsgSearch" bpmnElement="MsgFlow_SearchTx">
+        <di:waypoint x="253" y="150" />
+        <di:waypoint x="253" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_MsgSub" bpmnElement="MsgFlow_SubmitReversal">
+        <di:waypoint x="670" y="150" />
+        <di:waypoint x="670" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_MsgErr" bpmnElement="MsgFlow_ReversalError">
+        <di:waypoint x="525" y="222" />
+        <di:waypoint x="525" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_MsgSuccess" bpmnElement="MsgFlow_ReversalSuccess">
+        <di:waypoint x="1240" y="485" />
+        <di:waypoint x="1240" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_MsgAuditLogRequest" bpmnElement="MsgFlow_AuditLogRequest">
+        <di:waypoint x="253" y="150" />
+        <di:waypoint x="253" y="682" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10_MsgAuditLogResponse" bpmnElement="MsgFlow_AuditLogResponse">
+        <di:waypoint x="838" y="682" />
+        <di:waypoint x="838" y="150" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

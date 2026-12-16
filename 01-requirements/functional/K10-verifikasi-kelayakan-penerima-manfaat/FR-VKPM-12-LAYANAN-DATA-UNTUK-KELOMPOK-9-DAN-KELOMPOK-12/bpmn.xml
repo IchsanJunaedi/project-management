@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FRK8021" targetNamespace="http://bmtz.example/bpmn/fr-k8-021">
+  <bpmn:collaboration id="Collaboration_FRK8021">
+    <bpmn:participant id="Participant_Kel9" name="Kelompok 9" processRef="Process_Kel9"/>
+    <bpmn:participant id="Participant_Kel10" name="Kelompok 10" processRef="Process_Kel10"/>
+    <bpmn:participant id="Participant_Kel12" name="Kelompok 12" processRef="Process_Kel12"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Kel9" isExecutable="false">
+    <bpmn:startEvent id="Start_Kel9" name="Data pemohon atau permintaan status diterima"/>
+    <bpmn:serviceTask id="Task_PanggilStatus" name="Panggil API status Kelompok 9"/>
+    <bpmn:endEvent id="End_Kel9" name="Status diterima"/>
+    <bpmn:sequenceFlow id="Flow_Kel9_1" sourceRef="Start_Kel9" targetRef="Task_PanggilStatus"/>
+    <bpmn:sequenceFlow id="Flow_Kel9_2" sourceRef="Task_PanggilStatus" targetRef="End_Kel9"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Kel10" isExecutable="false">
+    <bpmn:exclusiveGateway id="Gateway_Kredensial" name="Kredensial sah?"/>
+    <bpmn:endEvent id="End_Unauth" name="401 atau 403"/>
+    <bpmn:serviceTask id="Task_ValidasiRequest" name="Validasi parameter"/>
+    <bpmn:exclusiveGateway id="Gateway_Param" name="Parameter valid?"/>
+    <bpmn:endEvent id="End_BadRequest" name="400"/>
+    <bpmn:serviceTask id="Task_Status" name="Siapkan status dan masa berlaku"/>
+    <bpmn:serviceTask id="Task_Rekap" name="Siapkan rekap anonim"/>
+    <bpmn:endEvent id="End_Response" name="Respons dikirim"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Kel12" isExecutable="false">
+    <bpmn:startEvent id="Start_Kel12" name="Rekap dibutuhkan"/>
+    <bpmn:serviceTask id="Task_PanggilRekap" name="Panggil API rekap Kelompok 12"/>
+    <bpmn:endEvent id="End_Kel12" name="Rekap diterima"/>
+    <bpmn:sequenceFlow id="Flow_Kel12_1" sourceRef="Start_Kel12" targetRef="Task_PanggilRekap"/>
+    <bpmn:sequenceFlow id="Flow_Kel12_2" sourceRef="Task_PanggilRekap" targetRef="End_Kel12"/>
+  </bpmn:process>
+</bpmn:definitions>

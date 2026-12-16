@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FRK8020" targetNamespace="http://bmtz.example/bpmn/fr-k8-020">
+  <bpmn:collaboration id="Collaboration_FRK8020">
+    <bpmn:participant id="Participant_FRK8020" name="FR-K8-020 Peran, hak akses, dan catatan akses" processRef="Process_FRK8020"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FRK8020" isExecutable="false">
+    <bpmn:startEvent id="Start_Login" name="Pengguna melakukan login"/>
+    <bpmn:exclusiveGateway id="Gateway_Akun" name="Akun aktif dan valid?"/>
+    <bpmn:endEvent id="End_Ditolak" name="Login ditolak"/>
+    <bpmn:userTask id="Task_Totp" name="Verifikasi TOTP bagi staf"/>
+    <bpmn:exclusiveGateway id="Gateway_Akses" name="Akses sesuai peran dan wilayah?"/>
+    <bpmn:endEvent id="End_403" name="Akses ditolak 403"/>
+    <bpmn:serviceTask id="Task_Catat" name="Catat pembukaan data penerima"/>
+    <bpmn:serviceTask id="Task_Tampil" name="Tampilkan data sesuai hak akses"/>
+    <bpmn:endEvent id="End_Berhasil" name="Data dibuka"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Login" targetRef="Gateway_Akun"/>
+    <bpmn:sequenceFlow id="Flow_AkunValid" name="Ya" sourceRef="Gateway_Akun" targetRef="Task_Totp"/>
+    <bpmn:sequenceFlow id="Flow_AkunInvalid" name="Tidak" sourceRef="Gateway_Akun" targetRef="End_Ditolak"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Totp" targetRef="Gateway_Akses"/>
+    <bpmn:sequenceFlow id="Flow_AksesValid" name="Ya" sourceRef="Gateway_Akses" targetRef="Task_Catat"/>
+    <bpmn:sequenceFlow id="Flow_AksesInvalid" name="Tidak" sourceRef="Gateway_Akses" targetRef="End_403"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Catat" targetRef="Task_Tampil"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Tampil" targetRef="End_Berhasil"/>
+  </bpmn:process>
+</bpmn:definitions>
