@@ -1,0 +1,59 @@
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_HIDDEN_FR" targetNamespace="https://baitulmal.tazkia.ac.id/bpmn/hidden-annual-zakat-summary">
+<bpmn:collaboration id="Collaboration_Hidden">
+<bpmn:participant id="Participant_DonorSystem" name="Sistem Akun Donatur dan Bukti Donasi" processRef="Process_Hidden"/>
+<bpmn:participant id="Participant_DonationAPI" name="Subsistem Penerimaan Donasi (API sumber)"/>
+</bpmn:collaboration>
+<bpmn:process id="Process_Hidden" name="HIDDEN-FR Rekapitulasi Tahunan Bukti Setor Zakat (Kandidat, belum disahkan)" isExecutable="false">
+<bpmn:laneSet id="LaneSet_Hidden">
+<bpmn:lane id="Lane_Donor" name="Donatur">
+<bpmn:flowNodeRef>StartEvent_H</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_OpenAnnual</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_SelectYear</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_RequestDownload</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>EndEvent_Done</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="Lane_App" name="Sistem Akun Donatur">
+<bpmn:flowNodeRef>Task_ValidateYear</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Gateway_YearValid</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_CallAPI</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Gateway_APIResult</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_FilterSuccess</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_Calculate</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_Display</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_GenerateFile</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_ShowError</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>EndEvent_Failed</bpmn:flowNodeRef>
+</bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="StartEvent_H" name="Donatur telah login"/>
+<bpmn:userTask id="Task_OpenAnnual" name="Buka Rekapitulasi Tahunan"/>
+<bpmn:userTask id="Task_SelectYear" name="Pilih tahun kalender"/>
+<bpmn:serviceTask id="Task_ValidateYear" name="Validasi tahun dan identitas akun"/>
+<bpmn:exclusiveGateway id="Gateway_YearValid" name="Tahun valid?"/>
+<bpmn:serviceTask id="Task_CallAPI" name="Ambil catatan terkini melalui kontrak API Penerimaan Donasi"/>
+<bpmn:exclusiveGateway id="Gateway_APIResult" name="Respons API lengkap dan valid?"/>
+<bpmn:serviceTask id="Task_FilterSuccess" name="Saring transaksi berstatus Berhasil dan unik"/>
+<bpmn:serviceTask id="Task_Calculate" name="Hitung jumlah transaksi dan total nominal"/>
+<bpmn:serviceTask id="Task_Display" name="Tampilkan ringkasan dan rincian; beri label bukan bukti potong pajak"/>
+<bpmn:userTask id="Task_RequestDownload" name="Minta unduh rekapitulasi"/>
+<bpmn:serviceTask id="Task_GenerateFile" name="Buat file rekapitulasi dari hasil tervalidasi"/>
+<bpmn:serviceTask id="Task_ShowError" name="Tampilkan pesan tahun/API/data tidak valid"/>
+<bpmn:endEvent id="EndEvent_Done" name="Rekapitulasi ditampilkan / diunduh"/>
+<bpmn:endEvent id="EndEvent_Failed" name="Rekapitulasi tidak dibuat"/>
+<bpmn:sequenceFlow id="H1" sourceRef="StartEvent_H" targetRef="Task_OpenAnnual"/>
+<bpmn:sequenceFlow id="H2" sourceRef="Task_OpenAnnual" targetRef="Task_SelectYear"/>
+<bpmn:sequenceFlow id="H3" sourceRef="Task_SelectYear" targetRef="Task_ValidateYear"/>
+<bpmn:sequenceFlow id="H4" sourceRef="Task_ValidateYear" targetRef="Gateway_YearValid"/>
+<bpmn:sequenceFlow id="H5_yes" name="Ya" sourceRef="Gateway_YearValid" targetRef="Task_CallAPI"/>
+<bpmn:sequenceFlow id="H5_no" name="Tidak" sourceRef="Gateway_YearValid" targetRef="Task_ShowError"/>
+<bpmn:sequenceFlow id="H6" sourceRef="Task_CallAPI" targetRef="Gateway_APIResult"/>
+<bpmn:sequenceFlow id="H7_yes" name="Valid" sourceRef="Gateway_APIResult" targetRef="Task_FilterSuccess"/>
+<bpmn:sequenceFlow id="H7_no" name="Gagal / tidak lengkap" sourceRef="Gateway_APIResult" targetRef="Task_ShowError"/>
+<bpmn:sequenceFlow id="H8" sourceRef="Task_FilterSuccess" targetRef="Task_Calculate"/>
+<bpmn:sequenceFlow id="H9" sourceRef="Task_Calculate" targetRef="Task_Display"/>
+<bpmn:sequenceFlow id="H10" sourceRef="Task_Display" targetRef="Task_RequestDownload"/>
+<bpmn:sequenceFlow id="H11" sourceRef="Task_RequestDownload" targetRef="Task_GenerateFile"/>
+<bpmn:sequenceFlow id="H12" sourceRef="Task_GenerateFile" targetRef="EndEvent_Done"/>
+<bpmn:sequenceFlow id="H13" sourceRef="Task_ShowError" targetRef="EndEvent_Failed"/>
+</bpmn:process>
+</bpmn:definitions>
