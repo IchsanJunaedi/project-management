@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FR003" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_FR003">
+    <bpmn:participant id="Participant_FR003" name="Sistem Donasi Berulang - Mengatur Nominal, Jadwal, dan Peruntukan (FR-003)" processRef="Process_FR003" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR003" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_3">
+      <bpmn:lane id="Lane_Donatur3" name="Calon Donatur / Donatur">
+        <bpmn:flowNodeRef>StartEvent_FR003</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IsiForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_LanjutFR004</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem3" name="Sistem">
+        <bpmn:flowNodeRef>Task_TampilForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ValidasiInput</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_DataValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TampilPesanError</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_FR003" name="Opsi Berulang Dipilih (FR-002)">
+      <bpmn:outgoing>Flow3_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_TampilForm" name="Tampilkan Bidang Nominal, Jadwal/Periode, dan Peruntukan">
+      <bpmn:incoming>Flow3_1</bpmn:incoming>
+      <bpmn:outgoing>Flow3_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_IsiForm" name="Isi / Pilih Nominal, Jadwal, dan Peruntukan">
+      <bpmn:incoming>Flow3_2</bpmn:incoming>
+      <bpmn:incoming>Flow3_Perbaiki</bpmn:incoming>
+      <bpmn:outgoing>Flow3_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ValidasiInput" name="Validasi Kelengkapan &amp; Format Isian">
+      <bpmn:incoming>Flow3_3</bpmn:incoming>
+      <bpmn:outgoing>Flow3_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_DataValid" name="Data Lengkap &amp; Format Valid?">
+      <bpmn:incoming>Flow3_4</bpmn:incoming>
+      <bpmn:outgoing>Flow3_TidakValid</bpmn:outgoing>
+      <bpmn:outgoing>Flow3_Valid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_TampilPesanError" name="Tolak Kelanjutan &amp; Tampilkan Pesan Perbaikan">
+      <bpmn:incoming>Flow3_TidakValid</bpmn:incoming>
+      <bpmn:outgoing>Flow3_Perbaiki</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_LanjutFR004" name="Teruskan Data ke Penyimpanan Kesediaan (FR-004)">
+      <bpmn:incoming>Flow3_Valid</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow3_1" sourceRef="StartEvent_FR003" targetRef="Task_TampilForm" />
+    <bpmn:sequenceFlow id="Flow3_2" sourceRef="Task_TampilForm" targetRef="Task_IsiForm" />
+    <bpmn:sequenceFlow id="Flow3_3" sourceRef="Task_IsiForm" targetRef="Task_ValidasiInput" />
+    <bpmn:sequenceFlow id="Flow3_4" sourceRef="Task_ValidasiInput" targetRef="Gateway_DataValid" />
+    <bpmn:sequenceFlow id="Flow3_TidakValid" name="Tidak" sourceRef="Gateway_DataValid" targetRef="Task_TampilPesanError" />
+    <bpmn:sequenceFlow id="Flow3_Perbaiki" sourceRef="Task_TampilPesanError" targetRef="Task_IsiForm" />
+    <bpmn:sequenceFlow id="Flow3_Valid" name="Ya" sourceRef="Gateway_DataValid" targetRef="EndEvent_LanjutFR004" />
+  </bpmn:process>
+</bpmn:definitions>

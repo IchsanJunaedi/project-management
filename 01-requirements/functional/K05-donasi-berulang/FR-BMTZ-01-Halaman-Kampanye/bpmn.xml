@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FR001" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_FR001">
+    <bpmn:participant id="Participant_SistemDonasi" name="Sistem Donasi Berulang - Halaman Kampanye (FR-001)" processRef="Process_FR001" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR001" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Staf" name="Staf Internal">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_InputKampanye</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Donatur" name="Calon Donatur">
+        <bpmn:flowNodeRef>Task_BukaTautan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BacaInfo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_KlikLanjut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_LanjutFR002</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem">
+        <bpmn:flowNodeRef>Gateway_ValidasiTautan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TampilkanError</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Gagal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TampilkanKampanye</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_1" name="Mulai">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_InputKampanye" name="Input / Perbarui Informasi Kampanye">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_BukaTautan" name="Buka Tautan Kampanye">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_ValidasiTautan" name="Tautan Valid &amp; Kampanye Aktif?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tidak</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Ya</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_TampilkanError" name="Tampilkan Halaman Tidak Tersedia / Error">
+      <bpmn:incoming>Flow_Tidak</bpmn:incoming>
+      <bpmn:outgoing>Flow_ErrEnd</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_Gagal" name="Selesai (Gagal Akses)">
+      <bpmn:incoming>Flow_ErrEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_TampilkanKampanye" name="Tampilkan Informasi Kampanye">
+      <bpmn:incoming>Flow_Ya</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_BacaInfo" name="Baca Informasi Kampanye">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_KlikLanjut" name="Pilih Lanjutkan Donasi">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_LanjutFR002" name="Masuk ke Pemilihan Donasi (FR-002)">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_InputKampanye" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_InputKampanye" targetRef="Task_BukaTautan" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_BukaTautan" targetRef="Gateway_ValidasiTautan" />
+    <bpmn:sequenceFlow id="Flow_Tidak" name="Tidak" sourceRef="Gateway_ValidasiTautan" targetRef="Task_TampilkanError" />
+    <bpmn:sequenceFlow id="Flow_ErrEnd" sourceRef="Task_TampilkanError" targetRef="EndEvent_Gagal" />
+    <bpmn:sequenceFlow id="Flow_Ya" name="Ya" sourceRef="Gateway_ValidasiTautan" targetRef="Task_TampilkanKampanye" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_TampilkanKampanye" targetRef="Task_BacaInfo" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_BacaInfo" targetRef="Task_KlikLanjut" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_KlikLanjut" targetRef="EndEvent_LanjutFR002" />
+  </bpmn:process>
+</bpmn:definitions>
