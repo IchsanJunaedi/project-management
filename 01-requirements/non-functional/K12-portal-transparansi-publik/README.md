@@ -78,17 +78,3 @@ Prompt mengusulkan arsitektur **Single Application (Layered Modular Monolith)** 
 | NFR-U1 | NFR-U1, IF-01, IF-02 | |
 | NFR-U2 | NFR-S7, IF-05 | **ID berbeda:** NFR-U2 di SRS adalah aksesibilitas dan pesan galat |
 
-## Konflik dan Hal yang Perlu Dikonfirmasi
-
-1. **Kelompok:** prompt menyebut Kelompok 12, SRS dan FR menyebut Kelompok 10.
-2. **Login:** prompt mensyaratkan Google OAuth2. SRS mengeluarkan login dari lingkup (modul M1 dikerjakan kelompok lain, AS-11).
-3. **Stack dan hosting:** prompt menetapkan Java/Spring Boot/PostgreSQL 17. SRS belum menetapkan (DC-07, Q-14, AS-09).
-4. **Ketersediaan:** prompt ≥ 99,5%; SRS 99%.
-5. **Browser:** prompt dua versi stabil terakhir; SRS versi terbaru.
-6. **Fitur di luar SRS:** pengelompokan 8 asnaf, kode wilayah Kemendagri, proyeksi lima tahun, RPO/RTO, dan tanggal penyusunan pada PDF belum ada di SRS. Dicatat sebagai usulan atau menunggu data, bukan sebagai kebutuhan.
-7. **Diagram alur:** diagram menampilkan registrasi email dan kata sandi, verifikasi email, login, serta alur "Pelaporan Publik" di mana pengguna mengirim laporan kepada pengelola. Ini berbeda dengan SRS: area publik tanpa login, data hanya masuk lewat staf internal, dan satu-satunya masukan publik adalah pengaduan tentatif (FR-013, Could Have). Diagram perlu diperbarui atau disepakati ulang sebelum dijadikan acuan NFR-S1.
-8. **Verifikasi dan persetujuan:** SRS (AS-06) mensyaratkan satu tingkat persetujuan Pihak Berwenang. Prompt menyebut persetujuan sekretariat; istilah dan jumlah tingkatnya perlu disamakan.
-
-## Catatan Format
-
-Setiap file memuat: ID dan judul, status, deskripsi spesifikasi, tabel metrik, referensi SRS/FR, dan skenario pengujian. Metode verifikasi mengikuti SRS: T = uji, I = inspeksi, D = demonstrasi, A = analisis.
