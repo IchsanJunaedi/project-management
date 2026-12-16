@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengguna &amp; peran — BMTZ Kepatuhan Syariah</title><link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="users">
+<main id="main">
+  <div class="page-h">
+    <div><h1>Pengguna &amp; peran</h1><p class="muted">Pemetaan akun Google staf ke peran (tabel peran lokal). US-SEC-002.</p></div>
+    <button class="btn pri" id="add" type="button">+ Tambah pengguna</button>
+  </div>
+  <div class="alert a-info" id="ro" style="display:none"><div>Anda memiliki akses <b>baca</b>. Menambah atau mengubah pengguna hanya dapat dilakukan Administrator. <span class="muted small">(SEC-02)</span></div></div>
+  <div class="alert a-warn"><div><b>Pemisahan tugas.</b> Peran Administrator tidak otomatis berhak menyetujui transaksi keuangan. <span class="muted small">(SEC-03)</span></div></div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div style="flex:2;min-width:200px"><label for="s">Cari</label><input id="s" placeholder="Nama atau email"></div>
+      <div style="flex:1;min-width:160px"><label for="fr">Peran</label><select id="fr"><option value="">Semua peran</option></select></div>
+      <div style="flex:1;min-width:140px"><label for="fs">Status</label><select id="fs"><option value="">Semua</option><option>Aktif</option><option>Nonaktif</option></select></div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Pengguna</th><th>Peran</th><th>Status</th><th>Login terakhir</th><th id="actH">Aksi</th></tr></thead>
+      <tbody id="tb"></tbody></table></div>
+    <div class="empty" id="empty" style="display:none">Tidak ada pengguna yang sesuai filter.</div>
+  </div>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <form class="modal" id="f" novalidate>
+    <h2 id="mt">Tambah pengguna</h2>
+    <div class="fld" id="fe"><label class="req" for="email">Email Google</label><input id="email" type="email" autocomplete="off" placeholder="nama@domain.com"><div class="err"></div><div class="hint" id="emh"></div></div>
+    <div class="fld" id="fn"><label class="req" for="nama">Nama lengkap</label><input id="nama" placeholder="3–100 karakter"><div class="err"></div></div>
+    <div class="fld" id="fr2"><label class="req" for="role">Peran</label><select id="role"><option value="">— Pilih peran —</option></select><div class="err"></div><div class="hint" id="rh"></div></div>
+    <div class="fld"><label for="st">Status</label><select id="st"><option>Aktif</option><option>Nonaktif</option></select><div class="err" id="sterr"></div></div>
+    <div class="fld" id="fa"><label for="alasan" id="alL">Alasan perubahan</label><textarea id="alasan" rows="2" placeholder="Min. 10 karakter — wajib saat mengubah peran / menonaktifkan"></textarea><div class="err"></div></div>
+    <div class="alert a-info" style="font-size:12px"><div>Aktivitas dicatat untuk kebutuhan audit. <span class="muted">(AUD-01)</span></div></div>
+    <div class="act"><button type="button" class="btn" id="cancel">Batal</button><button class="btn pri" type="submit">Simpan</button></div>
+  </form>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+const ME = APP.ROLES[APP.role].email, CAN = APP.role === 'admin';
+const RL = { staf:'Staf keuangan', penyetuju:'Pejabat penyetuju', dps:'Perwakilan DPS', admin:'Administrator subsistem', auditor:'Auditor / pimpinan' };
+const RH = { staf:'Mencatat posisi dana, hak amil, dan mengajukan penggunaan/perpindahan dana.', penyetuju:'Meninjau serta menyetujui atau menolak transaksi sesuai kewenangan.', dps:'Menetapkan dan mengelola keputusan syariah sesuai mandat DPS.', admin:'Mengelola akun, peran, dan konfigurasi. TIDAK berhak menyetujui transaksi (SEC-03).', auditor:'Akses baca untuk posisi dana, keputusan, transaksi, dan audit trail.' };
+let U = [
+ {nama:'Rina Wulandari', email:'rina.admin@bmtz.example', role:'admin', st:'Aktif', last:'12 Des 2026, 09:10'},
+ {nama:'Siti Rahma', email:'siti.rahma@bmtz.example', role:'staf', st:'Aktif', last:'12 Des 2026, 08:55'},
+ {nama:'Ahmad Fauzi', email:'ahmad.fauzi@bmtz.example', role:'penyetuju', st:'Aktif', last:'11 Des 2026, 16:20'},
+ {nama:'Ust. Hasan', email:'hasan.dps@bmtz.example', role:'dps', st:'Aktif', last:'10 Des 2026, 13:02'},
+ {nama:'Dedi Kurniawan', email:'dedi.auditor@bmtz.example', role:'auditor', st:'Aktif', last:'12 Des 2026, 07:48'},
+ {nama:'Maya Putri', email:'maya.putri@bmtz.example', role:'staf', st:'Aktif', last:'09 Des 2026, 10:31'},
+ {nama:'Joko Prasetyo', email:'joko.p@bmtz.example', role:'staf', st:'Nonaktif', last:'02 Nov 2026, 15:12'}
+];
+const $ = id => document.getElementById(id);
+Object.entries(RL).forEach(([k,v]) => { $('fr').add(new Option(v,v)); $('role').add(new Option(v,k)); });
+if (!CAN) { $('add').style.display='none'; $('ro').style.display='flex'; $('actH').style.display='none'; }
+
+function draw(){
+  const s=$('s').value.toLowerCase(), r=$('fr').value, t=$('fs').value;
+  const rows=U.filter(u=>(!s||(u.nama+u.email).toLowerCase().includes(s))&&(!r||RL[u.role]===r)&&(!t||u.st===t));
+  $('tb').innerHTML=rows.map(u=>`<tr><td><b>${APP.esc(u.nama)}</b><br><span class="muted small">${APP.esc(u.email)}</span></td>
+   <td><span class="badge b-info">${RL[u.role]}</span></td>
+   <td><span class="badge ${u.st==='Aktif'?'b-ok':'b-mut'}">${u.st}</span></td><td>${u.last}</td>
+   ${CAN?`<td><button class="btn sm" data-e="${u.email}">Ubah</button></td>`:''}</tr>`).join('');
+  $('empty').style.display=rows.length?'none':'block';
+}
+['s','fr','fs'].forEach(i=>$(i).addEventListener('input',draw)); draw();
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-e]'); if(b) openF(U.find(u=>u.email===b.dataset.e));});
+$('add').onclick=()=>openF(null);
+$('cancel').onclick=()=>$('ov').classList.remove('open');
+
+let editing=null;
+function openF(u){
+  editing=u; $('f').reset(); document.querySelectorAll('.fld').forEach(x=>x.classList.remove('bad'));
+  $('mt').textContent=u?'Ubah pengguna':'Tambah pengguna';
+  $('email').disabled=!!u; $('emh').textContent=u?'Email tidak dapat diubah setelah dibuat.':'';
+  $('alL').className=u?'req':''; $('alasan').placeholder=u?'Wajib — min. 10 karakter':'Opsional untuk pengguna baru';
+  if(u){ $('email').value=u.email; $('nama').value=u.nama; $('role').value=u.role; $('st').value=u.st; }
+  const self=u&&u.email===ME; $('role').disabled=self; $('st').disabled=self;
+  $('rh').textContent=self?'Anda tidak dapat mengubah peran atau menonaktifkan akun sendiri. (UM-01)':(RH[$('role').value]||'');
+  $('ov').classList.add('open'); (u?$('nama'):$('email')).focus();
+}
+$('role').onchange=()=>$('rh').textContent=RH[$('role').value]||'';
+const bad=(id,m)=>{const f=$(id);f.classList.add('bad');f.querySelector('.err').textContent=m;return false};
+$('f').addEventListener('submit',ev=>{
+  ev.preventDefault(); document.querySelectorAll('.fld').forEach(x=>x.classList.remove('bad')); $('sterr').textContent='';
+  let ok=true; const em=$('email').value.trim(), nm=$('nama').value.trim(), rl=$('role').value, st=$('st').value, al=$('alasan').value.trim();
+  if(!editing){
+    if(!em) ok=bad('fe','Email wajib diisi.');
+    else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)||em.length>254) ok=bad('fe','Format email tidak valid.');
+    else if(U.some(u=>u.email.toLowerCase()===em.toLowerCase())) ok=bad('fe','Email sudah terdaftar.');
+  }
+  if(nm.length<3||nm.length>100) ok=bad('fn','Nama wajib diisi (3–100 karakter).');
+  if(!rl) ok=bad('fr2','Peran wajib ditetapkan.');
+  if(editing){
+    const changed=editing.role!==rl||editing.st!==st;
+    if(editing.email===ME&&changed){ ok=false; APP.toast('Anda tidak dapat mengubah peran atau menonaktifkan akun sendiri.'); }
+    else if(editing.role==='admin'&&editing.st==='Aktif'&&(rl!=='admin'||st==='Nonaktif')&&U.filter(u=>u.role==='admin'&&u.st==='Aktif').length<2){ ok=false; APP.toast('Minimal satu Administrator aktif harus tersedia.'); }
+    if(changed&&al.length<10) ok=bad('fa','Alasan perubahan wajib diisi (min. 10 karakter).');
+  }
+  if(!ok) return;
+  if(editing){ Object.assign(editing,{nama:nm,role:rl,st}); }
+  else U.unshift({nama:nm,email:em,role:rl,st,last:'—'});
+  $('ov').classList.remove('open'); draw();
+  APP.toast('Perubahan disimpan. Aktivitas dicatat untuk kebutuhan audit.');
+});
+</script>
+</body></html>

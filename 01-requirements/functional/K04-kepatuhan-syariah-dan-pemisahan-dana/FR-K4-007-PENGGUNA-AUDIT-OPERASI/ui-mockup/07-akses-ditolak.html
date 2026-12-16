@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akses ditolak — BMTZ Kepatuhan Syariah</title><link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="denied">
+<main id="main">
+  <div class="card err403">
+    <div class="big">403</div>
+    <h1 style="margin-top:10px">Akses ditolak</h1>
+    <p><b>Anda tidak memiliki hak akses untuk tindakan ini.</b> <span class="muted small">(SEC-02)</span></p>
+    <dl class="kv" style="text-align:left;margin:16px auto;max-width:360px">
+      <dt>Halaman diminta</dt><dd id="from">—</dd>
+      <dt>Peran Anda</dt><dd id="role"></dd>
+    </dl>
+    <div class="alert a-info" style="text-align:left"><div>Percobaan ini dicatat untuk kebutuhan audit. <span class="muted small">(AKSES_DITOLAK)</span><br>
+    <span class="small">Catatan: persetujuan transaksi hanya dapat dilakukan oleh pejabat berwenang (SEC-03). Administrator tidak otomatis berhak menyetujui.</span></div></div>
+    <a class="btn pri" id="back" href="02-beranda.html">Kembali ke Beranda</a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById('from').textContent = q.get('from') || 'Fungsi terbatas';
+document.getElementById('role').textContent = APP.ROLES[APP.role].label;
+document.getElementById('back').href = APP.withRole('02-beranda.html');
+</script>
+</body></html>
