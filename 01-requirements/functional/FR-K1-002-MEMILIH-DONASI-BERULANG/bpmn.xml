@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_FR002" targetNamespace="https://baitulmal.tazkia/requirements">
+  <bpmn:process id="Process_FR002" name="FR-002 Memilih Donasi Berulang" isExecutable="false">
+    <bpmn:startEvent id="StartEvent" name="Donatur berada di halaman kampanye"/>
+    <bpmn:task id="Task_Check" name="Sistem memeriksa dukungan dan aktivasi opsi"/>
+    <bpmn:exclusiveGateway id="Gateway_Supported" name="Donasi berulang didukung dan aktif?"/>
+    <bpmn:task id="Task_Show" name="Menampilkan pilihan donasi berulang"/>
+    <bpmn:task id="Task_Select" name="Donatur memilih donasi berulang"/>
+    <bpmn:task id="Task_Explain" name="Menampilkan penjelasan opsi tidak tersedia"/>
+    <bpmn:task id="Task_Next" name="Melanjutkan ke pengaturan donasi FR-003"/>
+    <bpmn:endEvent id="EndEvent" name="FR-002 selesai"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="StartEvent" targetRef="Task_Check"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_Check" targetRef="Gateway_Supported"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Gateway_Supported" targetRef="Task_Show" name="Ya"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="Task_Show" targetRef="Task_Select"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="Task_Select" targetRef="Task_Next"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="Gateway_Supported" targetRef="Task_Explain" name="Tidak"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="Task_Explain" targetRef="EndEvent"/>
+    <bpmn:sequenceFlow id="F8" sourceRef="Task_Next" targetRef="EndEvent"/>
+  </bpmn:process>
+</bpmn:definitions>

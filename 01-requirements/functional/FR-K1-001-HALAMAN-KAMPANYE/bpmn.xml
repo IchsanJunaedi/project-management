@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_FR001" targetNamespace="https://baitulmal.tazkia/requirements">
+  <bpmn:process id="Process_FR001" name="FR-001 Halaman Kampanye" isExecutable="false">
+    <bpmn:startEvent id="StartEvent" name="Donatur menerima tautan kampanye"/>
+    <bpmn:task id="Task_Open" name="Membuka tautan kampanye"/>
+    <bpmn:task id="Task_Display" name="Sistem menampilkan informasi kampanye"/>
+    <bpmn:task id="Task_Read" name="Donatur membaca informasi kampanye"/>
+    <bpmn:exclusiveGateway id="Gateway_Continue" name="Melanjutkan donasi?"/>
+    <bpmn:task id="Task_Next" name="Menuju proses donasi berulang"/>
+    <bpmn:endEvent id="EndEvent" name="FR-001 selesai"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="StartEvent" targetRef="Task_Open"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_Open" targetRef="Task_Display"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Task_Display" targetRef="Task_Read"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="Task_Read" targetRef="Gateway_Continue"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="Gateway_Continue" targetRef="Task_Next" name="Ya"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="Task_Next" targetRef="EndEvent"/>
+  </bpmn:process>
+</bpmn:definitions>
