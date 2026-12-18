@@ -3,8 +3,8 @@
 ## Diagram Alur & Transisi Status (Preview di GitHub)
 > Catatan: Fitur ini menangani pembaruan status transaksi donasi berdasarkan konfirmasi dari kanal pembayaran / gateway (webhook, callback, atau rekonsiliasi manual). File `bpmn.xml` dapat dibuka menggunakan *editor* BPMN 2.0 (seperti `demo.bpmn.io`).
 
-![Diagram Status Pembayaran](ui-mockup/ui-mockup.png)
-
+![State Machine Status Pembayaran](ui-mockup/ui-mockup-state-machine-status-pembayaran.png)
+![Monitor Status dan Riwayat Webhook](ui-mockup/ui-mockup-monitor-status-dan-riwayat-webhook.png)
 ## Ringkasan Fitur
 - **ID FR:** FR-PD-04
 - **Nama Folder:** `FR-PD-04-manajemen-status-pembayaran`
