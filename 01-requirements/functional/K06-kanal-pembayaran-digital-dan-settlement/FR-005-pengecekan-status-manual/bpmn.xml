@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FR005" targetNamespace="http://bmtz.example/bpmn/fr-005">
+  <bpmn:collaboration id="Collaboration_FR005">
+    <bpmn:participant id="Participant_Gateway" name="Payment Gateway Artivisi" processRef="Process_Gateway" />
+    <bpmn:participant id="Participant_BMTZ" name="Sistem Pengelolaan Donasi BMTZ" processRef="Process_BMTZ" />
+    <bpmn:messageFlow id="MF_Permintaan" name="Permintaan inquiry (ID transaksi)" sourceRef="Task_Inquiry" targetRef="Start_Gateway" />
+    <bpmn:messageFlow id="MF_Respons" name="Status terbaru transaksi" sourceRef="End_Gateway" targetRef="Task_Inquiry" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Gateway" isExecutable="false">
+    <bpmn:startEvent id="Start_Gateway" name="Permintaan inquiry diterima">
+      <bpmn:outgoing>SF_G1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Start_Gateway" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_ProsesInquiry" name="Cari transaksi dan tentukan status terbaru">
+      <bpmn:incoming>SF_G1</bpmn:incoming>
+      <bpmn:outgoing>SF_G2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Gateway" name="Status terbaru dikirim">
+      <bpmn:incoming>SF_G2</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MED_End_Gateway" />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SF_G1" sourceRef="Start_Gateway" targetRef="Task_ProsesInquiry" />
+    <bpmn:sequenceFlow id="SF_G2" sourceRef="Task_ProsesInquiry" targetRef="End_Gateway" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_BMTZ" isExecutable="false">
+    <bpmn:documentation>FR-005 Pengecekan Status Transaksi Manual (Inquiry API). Prioritas: Should have.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_BMTZ">
+      <bpmn:lane id="Lane_Staf" name="Staf Keuangan BMTZ">
+        <bpmn:flowNodeRef>Start_Staf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BukaDetail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_KlikCek</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem BMTZ">
+        <bpmn:flowNodeRef>Task_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Galat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Inquiry</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_10Detik</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Timeout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Timeout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UpdateStatus</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Berhasil</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Staf" name="Transaksi berstatus Menunggu akibat gangguan jaringan">
+      <bpmn:outgoing>SF_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_BukaDetail" name="Buka detail transaksi berstatus Menunggu">
+      <bpmn:incoming>SF_1</bpmn:incoming>
+      <bpmn:outgoing>SF_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_KlikCek" name="Tekan tombol Cek Status ke Gateway">
+      <bpmn:incoming>SF_2</bpmn:incoming>
+      <bpmn:outgoing>SF_3</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:serviceTask id="Task_Validasi" name="Validasi transaksi (PENDING) dan peran pengguna">
+      <bpmn:incoming>SF_3</bpmn:incoming>
+      <bpmn:outgoing>SF_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Valid" name="Valid?">
+      <bpmn:incoming>SF_4</bpmn:incoming>
+      <bpmn:outgoing>SF_Tidak</bpmn:outgoing>
+      <bpmn:outgoing>SF_Ya</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Galat" name="Pesan galat ditampilkan, status tidak berubah">
+      <bpmn:incoming>SF_Tidak</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_Inquiry" name="Panggil API inquiry Artivisi berdasarkan ID transaksi">
+      <bpmn:incoming>SF_Ya</bpmn:incoming>
+      <bpmn:outgoing>SF_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Timer_10Detik" name="10 detik tanpa respons" attachedToRef="Task_Inquiry">
+      <bpmn:outgoing>SF_Timeout</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TED_10s">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">PT10S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+
+    <bpmn:task id="Task_Timeout" name="Tampilkan pesan batas waktu (timeout)">
+      <bpmn:incoming>SF_Timeout</bpmn:incoming>
+      <bpmn:outgoing>SF_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Timeout" name="Status data tetap seperti semula">
+      <bpmn:incoming>SF_6</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_UpdateStatus" name="Perbarui status lokal sesuai respons terbaru">
+      <bpmn:incoming>SF_5</bpmn:incoming>
+      <bpmn:outgoing>SF_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Berhasil" name="Status terbaru ditampilkan kepada staf">
+      <bpmn:incoming>SF_7</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="SF_1" sourceRef="Start_Staf" targetRef="Task_BukaDetail" />
+    <bpmn:sequenceFlow id="SF_2" sourceRef="Task_BukaDetail" targetRef="Task_KlikCek" />
+    <bpmn:sequenceFlow id="SF_3" sourceRef="Task_KlikCek" targetRef="Task_Validasi" />
+    <bpmn:sequenceFlow id="SF_4" sourceRef="Task_Validasi" targetRef="GW_Valid" />
+    <bpmn:sequenceFlow id="SF_Tidak" name="Tidak" sourceRef="GW_Valid" targetRef="End_Galat" />
+    <bpmn:sequenceFlow id="SF_Ya" name="Ya" sourceRef="GW_Valid" targetRef="Task_Inquiry" />
+    <bpmn:sequenceFlow id="SF_5" sourceRef="Task_Inquiry" targetRef="Task_UpdateStatus" />
+    <bpmn:sequenceFlow id="SF_Timeout" sourceRef="Timer_10Detik" targetRef="Task_Timeout" />
+    <bpmn:sequenceFlow id="SF_6" sourceRef="Task_Timeout" targetRef="End_Timeout" />
+    <bpmn:sequenceFlow id="SF_7" sourceRef="Task_UpdateStatus" targetRef="End_Berhasil" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_FR005">
+    <bpmndi:BPMNPlane id="Plane_FR005" bpmnElement="Collaboration_FR005">
+      <bpmndi:BPMNShape id="Shape_Participant_Gateway" bpmnElement="Participant_Gateway" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1100" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_BMTZ" bpmnElement="Participant_BMTZ" isHorizontal="true">
+        <dc:Bounds x="160" y="280" width="1100" height="480" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Staf" bpmnElement="Lane_Staf" isHorizontal="true">
+        <dc:Bounds x="190" y="280" width="1070" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Sistem" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="190" y="440" width="1070" height="320" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_Gateway" bpmnElement="Start_Gateway">
+        <dc:Bounds x="782" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="730" y="185" width="140" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ProsesInquiry" bpmnElement="Task_ProsesInquiry">
+        <dc:Bounds x="860" y="120" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Gateway" bpmnElement="End_Gateway">
+        <dc:Bounds x="1010" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="985" y="185" width="86" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_Staf" bpmnElement="Start_Staf">
+        <dc:Bounds x="250" y="342" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="228" y="385" width="80" height="53" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_BukaDetail" bpmnElement="Task_BukaDetail">
+        <dc:Bounds x="330" y="320" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_KlikCek" bpmnElement="Task_KlikCek">
+        <dc:Bounds x="490" y="320" width="110" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Task_Validasi" bpmnElement="Task_Validasi">
+        <dc:Bounds x="490" y="490" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Valid" bpmnElement="GW_Valid" isMarkerVisible="true">
+        <dc:Bounds x="660" y="505" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="668" y="480" width="34" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Galat" bpmnElement="End_Galat">
+        <dc:Bounds x="667" y="650" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="630" y="693" width="110" height="53" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Inquiry" bpmnElement="Task_Inquiry">
+        <dc:Bounds x="770" y="490" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Timer_10Detik" bpmnElement="Timer_10Detik">
+        <dc:Bounds x="807" y="552" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="850" y="592" width="80" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Timeout" bpmnElement="Task_Timeout">
+        <dc:Bounds x="770" y="630" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Timeout" bpmnElement="End_Timeout">
+        <dc:Bounds x="940" y="652" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="905" y="695" width="106" height="40" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_UpdateStatus" bpmnElement="Task_UpdateStatus">
+        <dc:Bounds x="930" y="490" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Berhasil" bpmnElement="End_Berhasil">
+        <dc:Bounds x="1100" y="512" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1070" y="555" width="96" height="53" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_SF_G1" bpmnElement="SF_G1"><di:waypoint x="818" y="160" /><di:waypoint x="860" y="160" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_G2" bpmnElement="SF_G2"><di:waypoint x="970" y="160" /><di:waypoint x="1010" y="160" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_1" bpmnElement="SF_1"><di:waypoint x="286" y="360" /><di:waypoint x="330" y="360" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2" bpmnElement="SF_2"><di:waypoint x="440" y="360" /><di:waypoint x="490" y="360" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3" bpmnElement="SF_3"><di:waypoint x="545" y="400" /><di:waypoint x="545" y="490" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_4" bpmnElement="SF_4"><di:waypoint x="600" y="530" /><di:waypoint x="660" y="530" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Tidak" bpmnElement="SF_Tidak">
+        <di:waypoint x="685" y="555" /><di:waypoint x="685" y="650" />
+        <bpmndi:BPMNLabel><dc:Bounds x="692" y="598" width="30" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Ya" bpmnElement="SF_Ya">
+        <di:waypoint x="710" y="530" /><di:waypoint x="770" y="530" />
+        <bpmndi:BPMNLabel><dc:Bounds x="733" y="512" width="14" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5" bpmnElement="SF_5"><di:waypoint x="880" y="530" /><di:waypoint x="930" y="530" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Timeout" bpmnElement="SF_Timeout"><di:waypoint x="825" y="588" /><di:waypoint x="825" y="630" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_6" bpmnElement="SF_6"><di:waypoint x="880" y="670" /><di:waypoint x="940" y="670" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_7" bpmnElement="SF_7"><di:waypoint x="1040" y="530" /><di:waypoint x="1100" y="530" /></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_MF_Permintaan" bpmnElement="MF_Permintaan">
+        <di:waypoint x="800" y="490" /><di:waypoint x="800" y="178" />
+        <bpmndi:BPMNLabel><dc:Bounds x="650" y="300" width="140" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Respons" bpmnElement="MF_Respons">
+        <di:waypoint x="1028" y="178" /><di:waypoint x="1028" y="420" /><di:waypoint x="850" y="420" /><di:waypoint x="850" y="490" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1036" y="300" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FR006" targetNamespace="http://bmtz.example/bpmn/fr-006">
+  <bpmn:collaboration id="Collaboration_FR006">
+    <bpmn:participant id="Participant_Gateway" name="Payment Gateway Artivisi" processRef="Process_Gateway" />
+    <bpmn:participant id="Participant_BMTZ" name="Sistem Pengelolaan Donasi BMTZ" processRef="Process_BMTZ" />
+    <bpmn:messageFlow id="MF_Notifikasi" name="Notifikasi webhook atau respons API" sourceRef="Task_Kirim" targetRef="Start_Terima" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Gateway" isExecutable="false">
+    <bpmn:startEvent id="Start_A" name="Status transaksi berubah atau permintaan API dijawab">
+      <bpmn:outgoing>SF_A1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sendTask id="Task_Kirim" name="Kirim notifikasi webhook atau respons API">
+      <bpmn:incoming>SF_A1</bpmn:incoming>
+      <bpmn:outgoing>SF_A2</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="End_A" name="Pesan terkirim">
+      <bpmn:incoming>SF_A2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SF_A1" sourceRef="Start_A" targetRef="Task_Kirim" />
+    <bpmn:sequenceFlow id="SF_A2" sourceRef="Task_Kirim" targetRef="End_A" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_BMTZ" isExecutable="false">
+    <bpmn:documentation>FR-006 Pencatatan Log Audit Notifikasi Pembayaran. Prioritas: Must have.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_BMTZ">
+      <bpmn:lane id="Lane_Sistem" name="Sistem BMTZ">
+        <bpmn:flowNodeRef>Start_Terima</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Simpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Simpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Tersimpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_GagalSimpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Pendek</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Cari</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Ditemukan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Tampil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Tampil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Kosong</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Staf" name="Staf Keuangan / Auditor Internal">
+        <bpmn:flowNodeRef>Start_Staf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_InputKode</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Terima" name="Notifikasi webhook atau respons API diterima">
+      <bpmn:outgoing>SF_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Terima" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_Simpan" name="Simpan payload lengkap, stempel waktu, kode status HTTP, dan IP pengirim sebagai log (append-only)">
+      <bpmn:incoming>SF_1</bpmn:incoming>
+      <bpmn:outgoing>SF_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Simpan" name="Log tersimpan?">
+      <bpmn:incoming>SF_2</bpmn:incoming>
+      <bpmn:outgoing>SF_Ya1</bpmn:outgoing>
+      <bpmn:outgoing>SF_Tidak1</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Tersimpan" name="Log tersimpan dan tidak dapat diubah atau dihapus">
+      <bpmn:incoming>SF_Ya1</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="End_GagalSimpan" name="Galat: Gagal menyimpan log audit sistem">
+      <bpmn:incoming>SF_Tidak1</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:startEvent id="Start_Staf" name="Perlu menelusuri sengketa pembayaran">
+      <bpmn:outgoing>SF_S1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_InputKode" name="Masukkan kode rujukan transaksi dan tekan Cari">
+      <bpmn:incoming>SF_S1</bpmn:incoming>
+      <bpmn:outgoing>SF_S2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Validasi" name="Validasi kode rujukan (minimal 4 karakter alfanumerik) dan hak akses">
+      <bpmn:incoming>SF_S2</bpmn:incoming>
+      <bpmn:outgoing>SF_S3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Valid" name="Valid?">
+      <bpmn:incoming>SF_S3</bpmn:incoming>
+      <bpmn:outgoing>SF_Tidak2</bpmn:outgoing>
+      <bpmn:outgoing>SF_Ya2</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Pendek" name="Pesan galat: Masukkan minimal 4 karakter kode rujukan">
+      <bpmn:incoming>SF_Tidak2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_Cari" name="Cari log berdasarkan kode rujukan transaksi">
+      <bpmn:incoming>SF_Ya2</bpmn:incoming>
+      <bpmn:outgoing>SF_S4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Ditemukan" name="Log ditemukan?">
+      <bpmn:incoming>SF_S4</bpmn:incoming>
+      <bpmn:outgoing>SF_Ya3</bpmn:outgoing>
+      <bpmn:outgoing>SF_Tidak3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Tampil" name="Tampilkan daftar log (hanya lihat, tanpa ubah atau hapus)">
+      <bpmn:incoming>SF_Ya3</bpmn:incoming>
+      <bpmn:outgoing>SF_S5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Tampil" name="Log ditampilkan kepada staf berwenang">
+      <bpmn:incoming>SF_S5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="End_Kosong" name="Keadaan kosong: Tidak ada log yang cocok">
+      <bpmn:incoming>SF_Tidak3</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="SF_1" sourceRef="Start_Terima" targetRef="Task_Simpan" />
+    <bpmn:sequenceFlow id="SF_2" sourceRef="Task_Simpan" targetRef="GW_Simpan" />
+    <bpmn:sequenceFlow id="SF_Ya1" name="Ya" sourceRef="GW_Simpan" targetRef="End_Tersimpan" />
+    <bpmn:sequenceFlow id="SF_Tidak1" name="Tidak" sourceRef="GW_Simpan" targetRef="End_GagalSimpan" />
+    <bpmn:sequenceFlow id="SF_S1" sourceRef="Start_Staf" targetRef="Task_InputKode" />
+    <bpmn:sequenceFlow id="SF_S2" sourceRef="Task_InputKode" targetRef="Task_Validasi" />
+    <bpmn:sequenceFlow id="SF_S3" sourceRef="Task_Validasi" targetRef="GW_Valid" />
+    <bpmn:sequenceFlow id="SF_Tidak2" name="Tidak" sourceRef="GW_Valid" targetRef="End_Pendek" />
+    <bpmn:sequenceFlow id="SF_Ya2" name="Ya" sourceRef="GW_Valid" targetRef="Task_Cari" />
+    <bpmn:sequenceFlow id="SF_S4" sourceRef="Task_Cari" targetRef="GW_Ditemukan" />
+    <bpmn:sequenceFlow id="SF_Ya3" name="Ya" sourceRef="GW_Ditemukan" targetRef="Task_Tampil" />
+    <bpmn:sequenceFlow id="SF_Tidak3" name="Tidak" sourceRef="GW_Ditemukan" targetRef="End_Kosong" />
+    <bpmn:sequenceFlow id="SF_S5" sourceRef="Task_Tampil" targetRef="End_Tampil" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_FR006">
+    <bpmndi:BPMNPlane id="Plane_FR006" bpmnElement="Collaboration_FR006">
+      <bpmndi:BPMNShape id="Shape_Participant_Gateway" bpmnElement="Participant_Gateway" isHorizontal="true"><dc:Bounds x="160" y="80" width="1200" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_BMTZ" bpmnElement="Participant_BMTZ" isHorizontal="true"><dc:Bounds x="160" y="260" width="1200" height="560" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Sistem" bpmnElement="Lane_Sistem" isHorizontal="true"><dc:Bounds x="190" y="260" width="1170" height="400" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Staf" bpmnElement="Lane_Staf" isHorizontal="true"><dc:Bounds x="190" y="660" width="1170" height="160" /></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_A" bpmnElement="Start_A"><dc:Bounds x="262" y="132" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="232" y="172" width="96" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Kirim" bpmnElement="Task_Kirim"><dc:Bounds x="340" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_A" bpmnElement="End_A"><dc:Bounds x="522" y="132" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="502" y="172" width="76" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_Terima" bpmnElement="Start_Terima"><dc:Bounds x="382" y="312" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="330" y="352" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Simpan" bpmnElement="Task_Simpan"><dc:Bounds x="480" y="285" width="150" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Simpan" bpmnElement="GW_Simpan" isMarkerVisible="true"><dc:Bounds x="690" y="305" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="665" y="285" width="100" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Tersimpan" bpmnElement="End_Tersimpan"><dc:Bounds x="842" y="312" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="800" y="352" width="120" height="53" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_GagalSimpan" bpmnElement="End_GagalSimpan"><dc:Bounds x="697" y="412" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="745" y="414" width="150" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_Staf" bpmnElement="Start_Staf"><dc:Bounds x="262" y="722" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="222" y="762" width="116" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_InputKode" bpmnElement="Task_InputKode"><dc:Bounds x="340" y="700" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Validasi" bpmnElement="Task_Validasi"><dc:Bounds x="520" y="500" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Valid" bpmnElement="GW_Valid" isMarkerVisible="true"><dc:Bounds x="710" y="515" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="718" y="495" width="34" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Pendek" bpmnElement="End_Pendek"><dc:Bounds x="717" y="597" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="560" y="618" width="150" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Cari" bpmnElement="Task_Cari"><dc:Bounds x="800" y="500" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Ditemukan" bpmnElement="GW_Ditemukan" isMarkerVisible="true"><dc:Bounds x="990" y="515" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="965" y="495" width="100" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Tampil" bpmnElement="Task_Tampil"><dc:Bounds x="1100" y="500" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Tampil" bpmnElement="End_Tampil"><dc:Bounds x="1272" y="522" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1240" y="562" width="100" height="53" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Kosong" bpmnElement="End_Kosong"><dc:Bounds x="997" y="597" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1040" y="599" width="150" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_SF_A1" bpmnElement="SF_A1"><di:waypoint x="298" y="150" /><di:waypoint x="340" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_A2" bpmnElement="SF_A2"><di:waypoint x="460" y="150" /><di:waypoint x="522" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Notifikasi" bpmnElement="MF_Notifikasi"><di:waypoint x="400" y="190" /><di:waypoint x="400" y="312" /><bpmndi:BPMNLabel><dc:Bounds x="410" y="228" width="150" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_1" bpmnElement="SF_1"><di:waypoint x="418" y="330" /><di:waypoint x="480" y="330" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2" bpmnElement="SF_2"><di:waypoint x="630" y="330" /><di:waypoint x="690" y="330" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Ya1" bpmnElement="SF_Ya1"><di:waypoint x="740" y="330" /><di:waypoint x="842" y="330" /><bpmndi:BPMNLabel><dc:Bounds x="783" y="312" width="14" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Tidak1" bpmnElement="SF_Tidak1"><di:waypoint x="715" y="355" /><di:waypoint x="715" y="412" /><bpmndi:BPMNLabel><dc:Bounds x="672" y="376" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_S1" bpmnElement="SF_S1"><di:waypoint x="298" y="740" /><di:waypoint x="340" y="740" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_S2" bpmnElement="SF_S2"><di:waypoint x="405" y="700" /><di:waypoint x="405" y="540" /><di:waypoint x="520" y="540" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_S3" bpmnElement="SF_S3"><di:waypoint x="650" y="540" /><di:waypoint x="710" y="540" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Tidak2" bpmnElement="SF_Tidak2"><di:waypoint x="735" y="565" /><di:waypoint x="735" y="597" /><bpmndi:BPMNLabel><dc:Bounds x="742" y="572" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Ya2" bpmnElement="SF_Ya2"><di:waypoint x="760" y="540" /><di:waypoint x="800" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="773" y="522" width="14" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_S4" bpmnElement="SF_S4"><di:waypoint x="930" y="540" /><di:waypoint x="990" y="540" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Ya3" bpmnElement="SF_Ya3"><di:waypoint x="1040" y="540" /><di:waypoint x="1100" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="1063" y="522" width="14" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Tidak3" bpmnElement="SF_Tidak3"><di:waypoint x="1015" y="565" /><di:waypoint x="1015" y="597" /><bpmndi:BPMNLabel><dc:Bounds x="1022" y="572" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_S5" bpmnElement="SF_S5"><di:waypoint x="1230" y="540" /><di:waypoint x="1272" y="540" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
