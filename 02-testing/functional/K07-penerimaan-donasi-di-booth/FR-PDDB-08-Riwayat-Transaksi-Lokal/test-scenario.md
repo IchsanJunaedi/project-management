@@ -1,8 +1,8 @@
-# Test Scenario — FR-PDDB-08 [USULAN] Riwayat Transaksi Lokal dan Cetak Ulang Tanda Terima
+# Test Scenario — FR-PDDB-08  Riwayat Transaksi Lokal dan Cetak Ulang Tanda Terima
 
 | Informasi | Keterangan |
 |---|---|
-| Requirement | FR-PDDB-08 [USULAN] |
+| Requirement | FR-PDDB-08  |
 | Modul | M2 / M5 |
 | Prioritas | Should |
 | Metode | T (Test), I (Inspection) |

@@ -1,6 +1,6 @@
-# Field Validation — FR-PDDB-07 [USULAN] Pengambilan dan Penyimpanan Cache Daftar Program
+# Field Validation — FR-PDDB-07 Pengambilan dan Penyimpanan Cache Daftar Program
 
-Dokumen ini mengikuti Konvensi Bersama v1.1: nama field `snake_case` berprefiks `id_`, tabel 7 kolom baku, dan enum internal dipisahkan dari label tampilan. Nilai bertanda *(usulan)* belum ditetapkan di dokumen requirement.
+Dokumen ini mengikuti Konvensi Bersama v1.1: nama field `snake_case` berprefiks `id_`, tabel 7 kolom baku, dan enum internal dipisahkan dari label tampilan. Nilai bertanda belum ditetapkan di dokumen requirement.
 
 Keterangan kolom **Wajib**: Ya, Tidak, atau Kondisional.
 
@@ -20,7 +20,7 @@ Setiap entri program yang disimpan di IndexedDB dan ditampilkan pada form pencat
 |---|---|---|---|---|---|---|
 | `sumber_data` | Sumber Daftar | Enum | Ya | Nilai valid: `API_PUSAT` atau `LOCAL_CACHE`. | Sumber daftar program tidak dikenali. | Read-only metadata untuk indikator kesiapan offline. |
 | `waktu_pembaruan_cache` | Terakhir Diperbarui | DateTime | Kondisional | Format ISO 8601; wajib terisi apabila `status_cache = TERSEDIA`. | Waktu pembaruan cache tidak valid. | Ditampilkan sebagai info pembaruan terakhir kepada petugas (format tampilan `DD/MM/YYYY HH:mm WIB`). |
-| `status_cache` | Status Cache | Enum | Ya | Nilai valid: `TERSEDIA` atau `KOSONG` *(usulan)*. | Status cache lokal tidak valid. | Menentukan apakah form dapat memakai cache saat offline. |
+| `status_cache` | Status Cache | Enum | Ya | Nilai valid: `TERSEDIA` atau `KOSONG`. | Status cache lokal tidak valid. | Menentukan apakah form dapat memakai cache saat offline. |
 
 ## 3. Kontrol Layar
 
@@ -36,8 +36,8 @@ Validasi sisi aplikasi booth sebelum respons disimpan ke cache. Kontrak final me
 |---|---|---|---|---|---|---|
 | `daftar_program[]` | — | Array | Ya | Minimal 1 item; tiap item memuat `id_program`, `nama_program`, `status_program`. | Daftar program dari sistem pusat tidak valid. | Jika tidak valid, cache lama tidak ditimpa. |
 | `id_program` | — | String | Ya | Tidak kosong; unik dalam satu respons. | Data program tidak valid. | Item dengan `id_program` ganda dilewati dan dicatat sebagai galat. |
-| `waktu_respons` | — | DateTime | Tidak | Format ISO 8601 bila ada. | — | Dipakai sebagai dasar `waktu_pembaruan_cache`; bila kosong dipakai jam perangkat. *(usulan)* |
-| `batas_waktu_permintaan` | — | Integer (detik) | Ya | 1–60; nilai awal 10 *(usulan)*. | — | Melewati batas dianggap gagal/timeout (AC-07-04). |
+| `waktu_respons` | — | DateTime | Tidak | Format ISO 8601 bila ada. | — | Dipakai sebagai dasar `waktu_pembaruan_cache`; bila kosong dipakai jam perangkat. |
+| `batas_waktu_permintaan` | — | Integer (detik) | Ya | 1–60; nilai awal 10. | — | Melewati batas dianggap gagal/timeout (AC-07-04). |
 
 ## 5. Tabel Transisi `status_cache`
 
@@ -48,7 +48,7 @@ Validasi sisi aplikasi booth sebelum respons disimpan ke cache. Kontrak final me
 | `TERSEDIA` | Penyegaran gagal / timeout / respons tidak valid | `TERSEDIA` | Cache lama dipertahankan; `sumber_data = LOCAL_CACHE` |
 | `KOSONG` | Penyegaran gagal / offline | `KOSONG` | Peringatan daftar program belum tersedia (AC-07-03) |
 
-Status `TERSEDIA` tidak kembali ke `KOSONG` kecuali data lokal dihapus (misalnya pembersihan data peramban) *(usulan)*.
+Status `TERSEDIA` tidak kembali ke `KOSONG` kecuali data lokal dihapus (misalnya pembersihan data peramban).
 
 ## 6. Pesan Layar
 

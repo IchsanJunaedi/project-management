@@ -1,8 +1,8 @@
-# Test Scenario — FR-PDDB-07 [USULAN] Pengambilan dan Penyimpanan Cache Daftar Program
+# Test Scenario — FR-PDDB-07  Pengambilan dan Penyimpanan Cache Daftar Program
 
 | Informasi | Keterangan |
 |---|---|
-| Requirement | FR-PDDB-07 [USULAN] |
+| Requirement | FR-PDDB-07  |
 | Modul | M2 / M3 |
 | Prioritas | Must |
 | Metode | T (Test), D (Demonstration) |

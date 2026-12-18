@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_FR_PDDB_07" targetNamespace="http://bmtz.example/bpmn/FR_PDDB_07" exporter="Claude" exporterVersion="1.0">
   <bpmn:collaboration id="Collaboration_FR_PDDB_07">
-    <bpmn:participant id="Participant_FR_PDDB_07" name="FR-PDDB-07 [USULAN] Pengambilan dan Penyimpanan Cache Daftar Program" processRef="Process_FR_PDDB_07" />
+    <bpmn:participant id="Participant_FR_PDDB_07" name="FR-PDDB-07  Pengambilan dan Penyimpanan Cache Daftar Program" processRef="Process_FR_PDDB_07" />
   </bpmn:collaboration>
-  <bpmn:process id="Process_FR_PDDB_07" name="FR-PDDB-07 [USULAN] Pengambilan dan Penyimpanan Cache Daftar Program" isExecutable="false">
+  <bpmn:process id="Process_FR_PDDB_07" name="FR-PDDB-07  Pengambilan dan Penyimpanan Cache Daftar Program" isExecutable="false">
     <bpmn:laneSet id="LaneSet_FR_PDDB_07">
       <bpmn:lane id="Lane_Petugas" name="Petugas Booth">
         <bpmn:flowNodeRef>S2</bpmn:flowNodeRef>

@@ -1,4 +1,4 @@
-# Field Validation — FR-PDDB-08 [USULAN] Pelihat Riwayat Transaksi Lokal dan Cetak Ulang Tanda Terima
+# Field Validation — FR-PDDB-08 Pelihat Riwayat Transaksi Lokal dan Cetak Ulang Tanda Terima
 
 Dokumen ini mengikuti Konvensi Bersama v1.1: nama field `snake_case` berprefiks `id_`, tabel 7 kolom baku, dan enum internal dipisahkan dari label tampilan. Nilai bertanda *(usulan)* belum ditetapkan di dokumen requirement.
 
@@ -18,7 +18,7 @@ Keterangan kolom **Wajib**: Ya, Tidak, atau Kondisional.
 | `tampil_anonim` | Tampil Anonim | Boolean | Ya | Read-only; nilai `true` atau `false` (bawaan `false`). | — | Menentukan nama yang tampil pada daftar dan tanda terima. |
 | `nominal` | Nominal | Integer (rupiah) | Ya | Read-only; bilangan bulat > 0. Tampilan `Rp` dengan pemisah ribuan. | Nominal transaksi tidak valid. | Nilai asli saat transaksi dicatat; sama persis pada cetak ulang. |
 | `metode_pembayaran` | Metode Bayar | Enum | Ya | Salah satu dari: `CASH`, `QRIS`, `CARD_EDC` (label layar: Tunai, QRIS, EDC/Kartu). | Metode pembayaran tidak dikenali. | Read-only. |
-| `ref_eksternal` | Ref. Eksternal | String | Kondisional | Read-only; 6–64 karakter alfanumerik dan tanda hubung `-`; terisi hanya untuk `QRIS` atau `CARD_EDC`. | — | Tampil pada tanda terima bila ada. *(usulan)* |
+| `ref_eksternal` | Ref. Eksternal | String | Kondisional | Read-only; 6–64 karakter alfanumerik dan tanda hubung `-`; terisi hanya untuk `QRIS` atau `CARD_EDC`. | — | Tampil pada tanda terima bila ada. |
 | `status_sinkron` | Status Sinkronisasi | Enum | Ya | Enum internal: `PENDING`, `SENDING`, `SYNCED`, `FAILED`, `CONFLICT`, `DUPLICATE`, `REJECTED`. | Status sinkronisasi tidak valid. | Ditampilkan ke petugas menggunakan label UI yang ramah pengguna (bagian 4). |
 
 ## 2. Filter dan Aksi pada Layar Riwayat

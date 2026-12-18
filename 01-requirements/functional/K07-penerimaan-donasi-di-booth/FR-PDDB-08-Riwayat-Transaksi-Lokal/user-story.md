@@ -1,13 +1,13 @@
-# FR-PDDB-08 [USULAN] — Pelihat Riwayat Transaksi Lokal dan Cetak Ulang Tanda Terima
+# FR-PDDB-08 — Pelihat Riwayat Transaksi Lokal dan Cetak Ulang Tanda Terima
 
 | Informasi | Keterangan |
 |---|---|
-| ID Requirement | FR-PDDB-08 [USULAN] (di dokumen requirement: FR-008) |
+| ID Requirement | FR-PDDB-08 (di dokumen requirement: FR-008) |
 | Subsistem | Penerimaan Donasi Luring di Booth (Modul K6 — Kelompok 7) — Baitulmaal Tazkia (BMTZ) |
 | Referensi | BMTZ-SRS-BOOTH-001 v2.0.0; Konvensi Bersama v1.1 (10 Desember 2026); UC-05; FR-PDDB-05 Alur Alternatif A2 |
 | Modul | M2 / M5 |
 | Prioritas | Should |
-| Status | Draft [USULAN] |
+| Status | Draft |
 
 ## 1. Deskripsi
 
@@ -54,7 +54,7 @@ Metode pembayaran hanya `CASH`, `QRIS`, `CARD_EDC` (label layar: Tunai, QRIS, ED
 **Kriteria penerimaan**
 1. **Diberikan** ada satu atau lebih transaksi di IndexedDB, **ketika** petugas membuka menu "Riwayat Transaksi Lokal", **maka** daftar tampil dengan `nomor_rujukan`, nama donatur, nominal, `metode_pembayaran`, dan label status sinkronisasi.
 2. Nama donatur tampil "Hamba Allah" bila `tampil_anonim = true` atau nama kosong.
-3. Daftar diurutkan dari transaksi terbaru berdasarkan `waktu_catat` *(usulan)*.
+3. Daftar diurutkan dari transaksi terbaru berdasarkan `waktu_catat`.
 4. Daftar mencakup transaksi sesi `OPEN` maupun `CLOSED` yang masih ada di perangkat, dan dapat dikelompokkan per `id_sesi`.
 5. Waktu tampil dengan format `DD/MM/YYYY HH:mm WIB`.
 
@@ -96,7 +96,7 @@ Metode pembayaran hanya `CASH`, `QRIS`, `CARD_EDC` (label layar: Tunai, QRIS, ED
 2. `id_donasi`, `id_sesi`, `nomor_rujukan`, `waktu_catat`, `metode_pembayaran`, dan `status_sinkron` tampil sebagai data baca-saja.
 3. Membuka riwayat atau mencetak ulang tidak mengubah `status_sinkron` maupun antrean sinkronisasi.
 
-## 6. Aturan Bisnis (usulan)
+## 6. Aturan Bisnis
 
 | ID | Aturan |
 |---|---|
@@ -143,6 +143,6 @@ Metode pembayaran hanya `CASH`, `QRIS`, `CARD_EDC` (label layar: Tunai, QRIS, ED
 
 | Req ID | Kebutuhan | Prioritas | Tujuan Bisnis | Use Case | Modul | Metode | Test Case |
 |---|---|---|---|---|---|---|---|
-| FR-PDDB-08 [USULAN] | Riwayat transaksi lokal dan cetak ulang tanda terima sementara | Should | BG-01, BG-03 | UC-05 | M2 / M5 | T, I | TC-RWT-01 |
+| FR-PDDB-08 | Riwayat transaksi lokal dan cetak ulang tanda terima sementara | Should | BG-01, BG-03 | UC-05 | M2 / M5 | T, I | TC-RWT-01 |
 
 Metode verifikasi: T = Test, I = Inspection.

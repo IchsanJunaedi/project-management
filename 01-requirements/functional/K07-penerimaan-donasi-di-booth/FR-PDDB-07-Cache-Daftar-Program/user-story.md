@@ -1,13 +1,13 @@
-# FR-PDDB-07 [USULAN] — Pengambilan dan Penyimpanan Cache Daftar Program
+# FR-PDDB-07 — Pengambilan dan Penyimpanan Cache Daftar Program
 
 | Informasi | Keterangan |
 |---|---|
-| ID Requirement | FR-PDDB-07 [USULAN] (di dokumen requirement: FR-007) |
+| ID Requirement | FR-PDDB-07 (di dokumen requirement: FR-007) |
 | Subsistem | Penerimaan Donasi Luring di Booth (Modul K6 — Kelompok 7) — Baitulmaal Tazkia (BMTZ) |
 | Referensi | BMTZ-SRS-BOOTH-001 v2.0.0; Konvensi Bersama v1.1 (10 Desember 2026); UC-02; antarmuka IF-01 (Kelompok 1) |
 | Modul | M2 / M3 |
 | Prioritas | Must |
-| Status | Draft [USULAN] |
+| Status | Draft |
 
 ## 1. Deskripsi
 
@@ -34,7 +34,7 @@ FR ini hanya **membaca dan menyimpan salinan** daftar program. Kepemilikan maste
 | Field | Nilai | Arti |
 |---|---|---|
 | `status_cache` | `TERSEDIA` | Ada salinan daftar program di perangkat dan `waktu_pembaruan_cache` terisi |
-| `status_cache` | `KOSONG` | Belum pernah ada salinan di perangkat *(usulan)* |
+| `status_cache` | `KOSONG` | Belum pernah ada salinan di perangkat |
 | `sumber_data` | `API_PUSAT` | Daftar yang tampil baru saja diambil dari Kelompok 1 |
 | `sumber_data` | `LOCAL_CACHE` | Daftar yang tampil berasal dari cache lokal |
 | `status_program` | `AKTIF` | Program boleh dipilih untuk transaksi baru |
@@ -80,7 +80,7 @@ FR ini hanya **membaca dan menyimpan salinan** daftar program. Kepemilikan maste
 1. **Diberikan** perangkat online tetapi permintaan ke Kelompok 1 gagal atau timeout, **ketika** cache lokal sebelumnya tersedia, **maka** sistem memakai cache tersebut dan menampilkan waktu pembaruan terakhir.
 2. Alur pencatatan donasi tidak dihentikan dan cache lama tidak ditimpa atau dihapus.
 3. **Diberikan** permintaan gagal dan cache `KOSONG`, **maka** berlaku peringatan pada US-PDDB-07-03.
-4. Batas waktu permintaan ditetapkan *(usulan: 10 detik)*.
+4. Batas waktu permintaan ditetapkan *(10 detik)*.
 
 ### US-PDDB-07-05 — Mengetahui kesiapan offline
 
@@ -91,7 +91,7 @@ FR ini hanya **membaca dan menyimpan salinan** daftar program. Kepemilikan maste
 2. Tombol "Segarkan daftar program" hanya aktif saat perangkat online.
 3. Setelah penyegaran berhasil, program yang berubah menjadi `NONAKTIF` tidak lagi tampil untuk transaksi baru.
 
-## 6. Aturan Bisnis (usulan)
+## 6. Aturan Bisnis
 
 | ID | Aturan |
 |---|---|
@@ -127,12 +127,12 @@ FR ini hanya **membaca dan menyimpan salinan** daftar program. Kepemilikan maste
 2. Apakah `id_program` wajib untuk semua peruntukan atau hanya sebagian (field `Kondisional`).
 3. Batas waktu permintaan dan interval penyegaran otomatis, bila ada.
 4. Masa berlaku cache: apakah cache yang sangat lama tetap boleh dipakai atau perlu peringatan.
-5. Apakah nilai `KOSONG` pada `status_cache` disetujui sebagai enum baku (saat ini usulan).
+5. Apakah nilai `KOSONG` pada `status_cache` disetujui sebagai enum baku.
 
 ## 10. Pemetaan RTM
 
 | Req ID | Kebutuhan | Prioritas | Tujuan Bisnis | Use Case | Modul | Metode | Test Case |
 |---|---|---|---|---|---|---|---|
-| FR-PDDB-07 [USULAN] | Cache daftar program aktif untuk pencatatan donasi offline | Must | BG-01, BG-04 | UC-02 | M2 / M3 | T, D | TC-PRG-01 |
+| FR-PDDB-07 | Cache daftar program aktif untuk pencatatan donasi offline | Must | BG-01, BG-04 | UC-02 | M2 / M3 | T, D | TC-PRG-01 |
 
 Metode verifikasi: T = Test, D = Demonstration.
