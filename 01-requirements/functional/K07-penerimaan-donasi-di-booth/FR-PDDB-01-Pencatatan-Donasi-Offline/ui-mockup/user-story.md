@@ -1,108 +1,85 @@
 # FR-PDDB-01 — Pencatatan Donasi Secara Offline
 
-## Diagram (preview di GitHub)
-
-File `bpmn.xml` adalah BPMN 2.0 standar (bukan format khusus Edge). GitHub **tidak** merender XML sebagai gambar; buka `bpmn.xml` di [demo.bpmn.io](https://demo.bpmn.io) (Chrome/Firefox) dengan drag-and-drop. Di bawah ini diagram yang **otomatis tampil** saat membuka file ini di GitHub:
-
-```mermaid
-flowchart LR
-  A([Buka Catat Donasi]) --> B{Sesi aktif?}
-  B -->|Tidak| C[Arahkan buka sesi booth]
-  B -->|Ya| D[Isi form donasi]
-  D --> E[Validasi field]
-  E --> F{Valid?}
-  F -->|Tidak| G[Perbaiki input]
-  G --> D
-  F -->|Ya| H[Generate no. rujukan lokal]
-  H --> I[Simpan ke DB lokal]
-  I --> J[Tampilkan nomor rujukan]
-  J --> K([Donasi tersimpan])
-```
-
 | Item | Keterangan |
 |------|------------|
-| ID Dokumen | FR-001 (map repo: FR-PDDB-01) |
-| Subsistem | Penerimaan Donasi Luring — BMTZ |
-| Modul | Pencatatan Donasi Booth |
-| Aktor utama | Petugas Booth |
-| Prioritas | Tinggi |
-| Referensi | SRS BMTZ-SRS-OFFLINE-001 v1.1.0; SRS Master FR-001 s/d FR-004 (form, validasi, referensi QRIS/EDC) |
+| ID repo | FR-PDDB-01 |
+| Padanan SRS | **FR-001** — Modul M2, UC-02 |
+| Kontributor | Naishyra Mazeela Putri Yusman |
+| Acuan | SRS Penerimaan Donasi di Booth Kelompok 7 **v2.1.0** |
+| Status | Siap commit repo — revisi 17 Des 2026 |
+
+## Diagram (preview di GitHub)
+
+Buka `bpmn.xml` di [demo.bpmn.io](https://demo.bpmn.io). Mockup layar: folder `ui mockup/` (PNG).
+
+## Narasi
+
+Petugas booth mencatat donasi **tunai (`CASH`), QRIS, dan kartu/EDC (`CARD_EDC`)** pada perangkat **tanpa bergantung internet saat simpan**. Transaksi terikat satu sesi **`OPEN`** (FR-PDDB-02), disimpan lokal dengan status sinkron **`PENDING`**, **nomor rujukan**, dan metadata audit. Dropdown program memakai **cache** program Kelompok 1 (FR-PDDB-07). Tanpa **TRANSFER** dan **COD** (lingkup PDDB K7).
 
 ## User story
 
 **Sebagai** petugas booth,  
-**saya ingin** mencatat donasi dari donatur pada perangkat ketika tidak ada koneksi internet,  
-**agar** transaksi tetap tercatat dengan nomor rujukan donasi dan dapat disinkronkan ke sistem pusat saat online (FR-003) tanpa kehilangan data.
+**saya ingin** mengisi form donasi dengan validasi yang jelas saat offline,  
+**agar** setiap donasi tercatat aman, dapat ditelusuri, dan siap disinkronkan ke pusat.
+
+## Acceptance criteria
+
+| ID | Kriteria |
+|----|----------|
+| AC-01 | Given sesi `OPEN` dan perangkat offline, When simpan donasi `CASH` Rp 100.000 dengan `id_program` valid, Then rekaman `PENDING` dengan `id_donasi` (UUID v7) dan `nomor_rujukan` ditampilkan. |
+| AC-02 | Given metode `QRIS` atau `CARD_EDC`, When `ref_eksternal` kosong, Then simpan ditolak (BR-08). |
+| AC-03 | Given nominal < 1.000 atau > 100.000.000, When simpan, Then ditolak dengan pesan rentang SRS. |
+| AC-04 | Given tidak ada sesi `OPEN`, When buka Catat Donasi, Then layar tanpa sesi + arahan ke FR-PDDB-02. |
+| AC-05 | Given cache program kosong, When buka form, Then galat terkontrol + arahan refresh cache (FR-PDDB-07). |
+| AC-06 | Given `ref_eksternal` sudah dipakai dalam sesi yang sama, When simpan lagi, Then ditolak duplikat. |
+| AC-07 | Given `nama_donatur` kosong, When simpan, Then tersimpan dan tampilan donatur memakai **Hamba Allah** (SRS §3.1.1.2). |
+| AC-08 | Given `nama_donatur` terisi dan `tampil_anonim` = true, When simpan, Then nama asli tetap di rekaman internal; **tanda terima** (FR-005) menampilkan **Hamba Allah** **[ekstensi kelompok — selaras aturan Hamba Allah SRS]**. |
 
 ## Prakondisi
 
-1. Petugas telah login (akun Google + peran petugas booth).
-2. Terdapat **sesi booth berstatus Aktif** (FR-PDDB-02).
-3. Daftar peruntukan/program tersedia di cache lokal (disinkronkan terakhir kali online — TBD kebijakan stale data).
+1. Petugas sudah login Google dengan peran booth (bagian FR-PDDB-02 / M1).  
+2. Ada sesi booth berstatus **`OPEN`**.  
+3. Cache program/peruntukan tersedia di perangkat (atau galat terkontrol).
 
 ## Alur utama
 
-1. Petugas membuka menu **Catat Donasi** dari layar utama (indikator sesi aktif terlihat).
-2. Sistem menampilkan form pencatatan donasi.
-3. Petugas mengisi data donatur (nama, opsional nomor telepon), nominal, peruntukan/program, metode pembayaran (tunai, transfer, QRIS, EDC — sesuai kebijakan BMTZ), dan keterangan opsional.
-4. Jika metode QRIS/EDC, petugas mengisi **ID referensi eksternal** transaksi (SRS Master FR-004).
-5. Petugas menekan **Simpan**.
-6. Sistem memvalidasi seluruh field wajib.
-7. Sistem menghasilkan **nomor rujukan donasi lokal** (format unik per perangkat + antrian; akan dipetakan ke nomor pusat saat sync).
-8. Sistem menyimpan donasi ke penyimpanan lokal dengan status **Tersimpan (belum sinkron)** dan menautkan ke `id_sesi_booth` aktif.
-9. Sistem menampilkan notifikasi sukses beserta nomor rujukan; opsional: tawarkan cetak/tampilkan **tanda terima sementara** (FR-005, boleh dipicu dari sini tanpa implementasi penuh di FR ini).
-10. Form direset atau petugas dapat mencatat donasi berikutnya.
+1. Dari sesi aktif, petugas membuka **Catat Donasi**.  
+2. Sistem menampilkan identitas sesi, badge **offline/online**, dan form.  
+3. Petugas mengisi nominal, metode, program wajib, nama donatur opsional, centang **Sembunyikan nama di tanda terima** jika perlu, serta `ref_eksternal` untuk QRIS/EDC.  
+4. Petugas menekan **Simpan** → validasi field → tulis IndexedDB → konfirmasi sukses + nomor rujukan.  
+5. Opsional: cetak/tampilkan tanda terima sementara (FR-005).
 
 ## Alur alternatif
 
-**ALT-1 — Simpan dan tambah lagi**  
-Setelah sukses, petugas memilih **Catat Donasi Lagi**; form kosong, sesi tetap sama.
+**ALT-01 — Pilihan cepat nominal:** tombol 10rb / 25rb / 50rb / 100rb mengisi field nominal.
 
-**ALT-2 — Donatur anonim**  
-Petugas mencentang **Donatur tidak ingin disebutkan**; field nama disembunyikan atau diisi placeholder sesuai kebijakan privasi (integrasi akun donatur di subsistem lain).
+**ALT-02 — Donatur (tiga keadaan, selaras konvensi kelompok):**
 
-**ALT-3 — Koreksi sebelum sinkron**  
-Donasi belum disinkron; petugas membuka riwayat sesi dan mengoreksi field non-kunci (TBD apakah koreksi diizinkan atau hanya pembatalan).
+| Keadaan | `nama_donatur` | `tampil_anonim` | Rekaman internal | Tanda terima |
+|---------|----------------|-----------------|------------------|--------------|
+| A | Terisi | true | Nama asli | Hamba Allah |
+| B | Kosong | — | Hamba Allah | Hamba Allah |
+| C | Terisi | false | Nama asli | Nama asli |
+
+**ALT-03 — Field kondisional metode:** `ref_eksternal` wajib jika metode `QRIS` atau `CARD_EDC`.
 
 ## Alur pengecualian
 
-**EXC-1 — Tidak ada sesi aktif**  
-Sistem menolak akses form dan mengarahkan petugas untuk membuka sesi (FR-002).
+**EXC-01:** Sesi bukan `OPEN` → blokir simpan.  
+**EXC-02:** Validasi gagal → tampilkan pesan per field (lihat `field-validation.md`).  
+**EXC-03:** Kegagalan penyimpanan lokal → pesan retry; data tidak hilang dari form.
 
-**EXC-2 — Validasi gagal**  
-Field wajib kosong atau nominal ≤ 0. Sistem menampilkan error per field; data tidak disimpan.
+## Integrasi FR lain
 
-**EXC-3 — Penyimpanan lokal gagal**  
-Sistem menampilkan error kritis; petugas diminta ulangi. Donasi tidak boleh hilang tanpa konfirmasi (TBD backup).
+| FR | Hubungan |
+|----|----------|
+| FR-PDDB-02 | Menyediakan `id_sesi` status `OPEN`. |
+| FR-PDDB-07 | Menyediakan cache `id_program`. |
+| FR-003 | Antrean `PENDING` disinkron saat online. |
+| FR-005 | Aturan tampilan nama/Hamba Allah pada tanda terima. |
 
-**EXC-4 — Sesi ditutup saat mengisi form**  
-Sistem mendeteksi sesi tidak lagi aktif saat submit; simpan ditolak.
+## Lampiran
 
-## Aturan bisnis
-
-1. Setiap donasi **wajib** memiliki peruntukan (zakat/infak/sedekah/program).
-2. Nominal donasi > 0; mata uang IDR (TBD multi-currency).
-3. Nomor rujukan donasi lokal unik per perangkat sampai proses idempotency FR-004 pada sync.
-4. Bukti donasi **resmi** bukan tanggung jawab subsistem ini.
-
-## Kriteria penerimaan
-
-1. Donasi dapat disimpan tanpa koneksi internet.
-2. Setiap donasi terikat sesi aktif dan memiliki nomor rujukan lokal.
-3. Validasi field wajib berjalan sebelum simpan.
-4. Metode pembayaran dan referensi eksternal (jika QRIS/EDC) tercatat.
-
-## Skenario uji (ringkas)
-
-| No | Skenario | Hasil yang diharapkan |
-|----|----------|----------------------|
-| U-01-01 | Simpan donasi tunai valid offline | Tersimpan, nomor rujukan tampil |
-| U-01-02 | Nominal 0 | Ditolak EXC-2 |
-| U-01-03 | Tanpa sesi aktif | Ditolak EXC-1 |
-| U-01-04 | QRIS tanpa ID referensi | Ditolak jika field wajib |
-
-## Catatan / TBD
-
-- Daftar peruntukan/program: sumber cache dan masa kedaluwarsa.
-- Apakah pembatalan donasi offline diizinkan sebelum sync.
-- Format final nomor rujukan donasi dari kontrak API Kelompok 1 (K1).
+- Field & validasi: `field-validation.md`  
+- Mockup: `ui mockup/layar-01-catat-donasi.png`, `layar-02-tanpa-sesi.png`, `layar-03-konfirmasi-simpan.png`  
+- Uji: `../../02-testing/functional/FR-PDDB-01-Pencatatan-Donasi-Offline/test-scenario.md`

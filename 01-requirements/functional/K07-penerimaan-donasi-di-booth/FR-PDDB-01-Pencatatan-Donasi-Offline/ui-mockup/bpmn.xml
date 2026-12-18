@@ -1,163 +1,109 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
-                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
-                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
-                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
-                  id="Definitions_FR001"
-                  targetNamespace="http://bmtz.local/fr001"
-                  exporter="BMTZ"
-                  exporterVersion="1.0">
-  <bpmn:process id="FR001_PencatatanDonasiOffline" name="FR-001 Pencatatan Donasi Secara Offline" isExecutable="false">
-    <bpmn:startEvent id="start" name="Petugas buka pencatatan">
-      <bpmn:outgoing>flow1</bpmn:outgoing>
-    </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="gw_sesi" name="Sesi aktif?">
-      <bpmn:incoming>flow1</bpmn:incoming>
-      <bpmn:outgoing>flow2</bpmn:outgoing>
-      <bpmn:outgoing>flow4</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:task id="t_tolak_sesi" name="Tolak: tanpa sesi aktif (EX-01)">
-      <bpmn:incoming>flow2</bpmn:incoming>
-      <bpmn:outgoing>flow3</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:endEvent id="end_tolak" name="Selesai gagal">
-      <bpmn:incoming>flow3</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:task id="t_form" name="Tampilkan form + sesi_id">
-      <bpmn:incoming>flow4</bpmn:incoming>
-      <bpmn:outgoing>flow5</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="t_isi" name="Petugas isi data donasi">
-      <bpmn:incoming>flow5</bpmn:incoming>
-      <bpmn:incoming>flow9</bpmn:incoming>
-      <bpmn:outgoing>flow6</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="t_valid" name="Validasi KP-01">
-      <bpmn:incoming>flow6</bpmn:incoming>
-      <bpmn:outgoing>flow7</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:exclusiveGateway id="gw_valid" name="Valid?">
-      <bpmn:incoming>flow7</bpmn:incoming>
-      <bpmn:outgoing>flow8</bpmn:outgoing>
-      <bpmn:outgoing>flow9</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:task id="t_simpan" name="Simpan lokal + nomor rujukan">
-      <bpmn:incoming>flow8</bpmn:incoming>
-      <bpmn:outgoing>flow10</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="t_konfirm" name="Konfirmasi sukses">
-      <bpmn:incoming>flow10</bpmn:incoming>
-      <bpmn:outgoing>flow11</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:endEvent id="end_ok" name="Siap sinkron FR-003">
-      <bpmn:incoming>flow11</bpmn:incoming>
-    </bpmn:endEvent>
-
-    <bpmn:sequenceFlow id="flow1" sourceRef="start" targetRef="gw_sesi" />
-    <bpmn:sequenceFlow id="flow2" sourceRef="gw_sesi" targetRef="t_tolak_sesi" name="Tidak">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Tidak</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="flow3" sourceRef="t_tolak_sesi" targetRef="end_tolak" />
-    <bpmn:sequenceFlow id="flow4" sourceRef="gw_sesi" targetRef="t_form" name="Ya">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Ya</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="flow5" sourceRef="t_form" targetRef="t_isi" />
-    <bpmn:sequenceFlow id="flow6" sourceRef="t_isi" targetRef="t_valid" />
-    <bpmn:sequenceFlow id="flow7" sourceRef="t_valid" targetRef="gw_valid" />
-    <bpmn:sequenceFlow id="flow8" sourceRef="gw_valid" targetRef="t_simpan" name="Ya">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Ya</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="flow9" sourceRef="gw_valid" targetRef="t_isi" name="Tidak">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Tidak</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="flow10" sourceRef="t_simpan" targetRef="t_konfirm" />
-    <bpmn:sequenceFlow id="flow11" sourceRef="t_konfirm" targetRef="end_ok" />
-  </bpmn:process>
-
-  <bpmndi:BPMNDiagram id="Diagram_FR001">
-    <bpmndi:BPMNPlane id="Plane_FR001" bpmnElement="FR001_PencatatanDonasiOffline">
-      <bpmndi:BPMNShape id="Shape_start" bpmnElement="start">
-        <dc:Bounds x="100" y="202" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_gw_sesi" bpmnElement="gw_sesi" isMarkerVisible="true">
-        <dc:Bounds x="180" y="195" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_t_tolak_sesi" bpmnElement="t_tolak_sesi">
-        <dc:Bounds x="280" y="40" width="110" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_end_tolak" bpmnElement="end_tolak">
-        <dc:Bounds x="460" y="62" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_t_form" bpmnElement="t_form">
-        <dc:Bounds x="280" y="180" width="110" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_t_isi" bpmnElement="t_isi">
-        <dc:Bounds x="430" y="180" width="110" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_t_valid" bpmnElement="t_valid">
-        <dc:Bounds x="580" y="180" width="110" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_gw_valid" bpmnElement="gw_valid" isMarkerVisible="true">
-        <dc:Bounds x="730" y="195" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_t_simpan" bpmnElement="t_simpan">
-        <dc:Bounds x="830" y="180" width="110" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_t_konfirm" bpmnElement="t_konfirm">
-        <dc:Bounds x="980" y="180" width="110" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_end_ok" bpmnElement="end_ok">
-        <dc:Bounds x="1130" y="202" width="36" height="36" />
-      </bpmndi:BPMNShape>
-
-      <bpmndi:BPMNEdge id="Edge_flow1" bpmnElement="flow1">
-        <di:waypoint x="136" y="220" />
-        <di:waypoint x="180" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow2" bpmnElement="flow2">
-        <di:waypoint x="205" y="195" />
-        <di:waypoint x="205" y="80" />
-        <di:waypoint x="280" y="80" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow3" bpmnElement="flow3">
-        <di:waypoint x="390" y="80" />
-        <di:waypoint x="460" y="80" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow4" bpmnElement="flow4">
-        <di:waypoint x="230" y="220" />
-        <di:waypoint x="280" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow5" bpmnElement="flow5">
-        <di:waypoint x="390" y="220" />
-        <di:waypoint x="430" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow6" bpmnElement="flow6">
-        <di:waypoint x="540" y="220" />
-        <di:waypoint x="580" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow7" bpmnElement="flow7">
-        <di:waypoint x="690" y="220" />
-        <di:waypoint x="730" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow8" bpmnElement="flow8">
-        <di:waypoint x="780" y="220" />
-        <di:waypoint x="830" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow9" bpmnElement="flow9">
-        <di:waypoint x="755" y="195" />
-        <di:waypoint x="755" y="145" />
-        <di:waypoint x="485" y="145" />
-        <di:waypoint x="485" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow10" bpmnElement="flow10">
-        <di:waypoint x="940" y="220" />
-        <di:waypoint x="980" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_flow11" bpmnElement="flow11">
-        <di:waypoint x="1090" y="220" />
-        <di:waypoint x="1130" y="220" />
-      </bpmndi:BPMNEdge>
-    </bpmndi:BPMNPlane>
-  </bpmndi:BPMNDiagram>
-</bpmn:definitions>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FR_PDDB_01" targetNamespace="https://bmtz.local/functional/FR-PDDB-01" exporter="BMTZ PDDB" exporterVersion="1.0">
+<process id="Process_PencatatanDonasiOffline" name="Pencatatan Donasi Secara Offline" isExecutable="false">
+<documentation>FR-PDDB-01 — Buka di https://demo.bpmn.io (drag file ini). Bukan format khusus Edge.</documentation>
+<startEvent id="StartEvent_BukaForm" name="Buka Catat Donasi"/>
+<exclusiveGateway id="Gateway_SesiAktif" name="Sesi OPEN?"/>
+<userTask id="Task_ArahkanBukaSesi" name="Arahkan buka sesi booth"/>
+<userTask id="Task_IsiFormDonasi" name="Isi form donasi"/>
+<serviceTask id="Task_ValidasiInput" name="Validasi field"/>
+<exclusiveGateway id="Gateway_Valid" name="Valid?"/>
+<userTask id="Task_PerbaikiInput" name="Perbaiki input"/>
+<serviceTask id="Task_GenerateRujukan" name="Generate no. rujukan lokal"/>
+<serviceTask id="Task_SimpanLokal" name="Simpan ke DB lokal"/>
+<userTask id="Task_TampilkanSukses" name="Tampilkan nomor rujukan"/>
+<endEvent id="EndEvent_Tersimpan" name="Donasi tersimpan"/>
+<sequenceFlow id="Flow_01" sourceRef="StartEvent_BukaForm" targetRef="Gateway_SesiAktif"/>
+<sequenceFlow id="Flow_02" name="Tidak" sourceRef="Gateway_SesiAktif" targetRef="Task_ArahkanBukaSesi"/>
+<sequenceFlow id="Flow_03" name="Ya" sourceRef="Gateway_SesiAktif" targetRef="Task_IsiFormDonasi"/>
+<sequenceFlow id="Flow_04" sourceRef="Task_IsiFormDonasi" targetRef="Task_ValidasiInput"/>
+<sequenceFlow id="Flow_05" sourceRef="Task_ValidasiInput" targetRef="Gateway_Valid"/>
+<sequenceFlow id="Flow_06" name="Tidak" sourceRef="Gateway_Valid" targetRef="Task_PerbaikiInput"/>
+<sequenceFlow id="Flow_07" sourceRef="Task_PerbaikiInput" targetRef="Task_IsiFormDonasi"/>
+<sequenceFlow id="Flow_08" name="Ya" sourceRef="Gateway_Valid" targetRef="Task_GenerateRujukan"/>
+<sequenceFlow id="Flow_09" sourceRef="Task_GenerateRujukan" targetRef="Task_SimpanLokal"/>
+<sequenceFlow id="Flow_10" sourceRef="Task_SimpanLokal" targetRef="Task_TampilkanSukses"/>
+<sequenceFlow id="Flow_11" sourceRef="Task_TampilkanSukses" targetRef="EndEvent_Tersimpan"/>
+</process>
+<bpmndi:BPMNDiagram id="BPMNDiagram_FR_PDDB_01">
+<bpmndi:BPMNPlane id="BPMNPlane_FR_PDDB_01" bpmnElement="Process_PencatatanDonasiOffline">
+<bpmndi:BPMNShape id="StartEvent_BukaForm_di" bpmnElement="StartEvent_BukaForm">
+<dc:Bounds x="160" y="232" width="36" height="36"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Gateway_SesiAktif_di" bpmnElement="Gateway_SesiAktif" isMarkerVisible="true">
+<dc:Bounds x="245" y="225" width="50" height="50"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_ArahkanBukaSesi_di" bpmnElement="Task_ArahkanBukaSesi">
+<dc:Bounds x="220" y="80" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_IsiFormDonasi_di" bpmnElement="Task_IsiFormDonasi">
+<dc:Bounds x="340" y="210" width="120" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_ValidasiInput_di" bpmnElement="Task_ValidasiInput">
+<dc:Bounds x="500" y="210" width="120" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Gateway_Valid_di" bpmnElement="Gateway_Valid" isMarkerVisible="true">
+<dc:Bounds x="665" y="225" width="50" height="50"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_PerbaikiInput_di" bpmnElement="Task_PerbaikiInput">
+<dc:Bounds x="640" y="80" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_GenerateRujukan_di" bpmnElement="Task_GenerateRujukan">
+<dc:Bounds x="760" y="210" width="130" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_SimpanLokal_di" bpmnElement="Task_SimpanLokal">
+<dc:Bounds x="930" y="210" width="120" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_TampilkanSukses_di" bpmnElement="Task_TampilkanSukses">
+<dc:Bounds x="1090" y="210" width="120" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="EndEvent_Tersimpan_di" bpmnElement="EndEvent_Tersimpan">
+<dc:Bounds x="1252" y="232" width="36" height="36"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+<di:waypoint x="196" y="250"/>
+<di:waypoint x="245" y="250"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+<di:waypoint x="270" y="225"/>
+<di:waypoint x="270" y="160"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+<di:waypoint x="295" y="250"/>
+<di:waypoint x="340" y="250"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+<di:waypoint x="460" y="250"/>
+<di:waypoint x="500" y="250"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+<di:waypoint x="620" y="250"/>
+<di:waypoint x="665" y="250"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+<di:waypoint x="690" y="225"/>
+<di:waypoint x="690" y="160"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+<di:waypoint x="640" y="120"/>
+<di:waypoint x="400" y="120"/>
+<di:waypoint x="400" y="210"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+<di:waypoint x="715" y="250"/>
+<di:waypoint x="760" y="250"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+<di:waypoint x="890" y="250"/>
+<di:waypoint x="930" y="250"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+<di:waypoint x="1050" y="250"/>
+<di:waypoint x="1090" y="250"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+<di:waypoint x="1210" y="250"/>
+<di:waypoint x="1252" y="250"/>
+</bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane>
+</bpmndi:BPMNDiagram>
+</definitions>
