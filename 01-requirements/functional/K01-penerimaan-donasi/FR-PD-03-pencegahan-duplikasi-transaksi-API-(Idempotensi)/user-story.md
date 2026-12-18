@@ -1,9 +1,10 @@
 # FR-PD-03 — Pencegahan Duplikasi Transaksi API (Idempotensi)
 
-## Diagram Alur Request & Response (Preview di GitHub)
-> Catatan: Fitur ini bersifat *API-only / backend* (tidak memiliki layar antarmuka pengguna langsung), sehingga `ui-mockup/ui-mockup.png` dan `ui-mockup/ui-mockup.pencil` merepresentasikan alur *request-response* dan pengecekan *Idempotency-Key*. File `bpmn.xml` dapat dibuka menggunakan *editor* BPMN 2.0 (seperti `demo.bpmn.io`).
+## Diagram Alur & Transisi Status (Preview di GitHub)
+> Catatan: Fitur ini menangani pencegahan duplikasi transaksi API melalui validasi `Idempotency-Key` dan *replay* respons tersimpan. File `bpmn.xml` dapat dibuka menggunakan *editor* BPMN 2.0 (seperti `demo.bpmn.io`).
 
-![Diagram Alur Idempotensi](ui-mockup/ui-mockup.png)
+![Alur Validasi Idempotensi API](ui-mockup/ui-mockup-alur-validasi-idempotensi-api.png)
+![Monitor Idempotency-Key dan Konflik](ui-mockup/ui-mockup-monitor-idempotency-key-dan-konflik.png)
 
 ## Ringkasan Fitur
 - **ID FR:** FR-PD-03
