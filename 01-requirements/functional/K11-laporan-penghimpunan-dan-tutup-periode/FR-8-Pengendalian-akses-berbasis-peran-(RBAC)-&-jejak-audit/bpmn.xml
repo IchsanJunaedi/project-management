@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR08"
+                  targetNamespace="http://baitulmaltazkia.org/bpmn/fr08"
+                  exporter="Camunda Modeler"
+                  exporterVersion="5.20.0">
+
+  <bpmn:collaboration id="Collaboration_FR08">
+    <bpmn:participant id="Participant_FR08" name="FR-08: Pengendalian Akses Berbasis Peran (RBAC) &amp; Jejak Audit" processRef="Process_FR08" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_FR08" name="RBAC dan Jejak Audit Tutup Periode" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR08">
+      <bpmn:lane id="Lane_Pengguna" name="Pengguna / Pengawas / Admin">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AksesAksi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TerimaTolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Tolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TinjauLogAudit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Sukses</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem (RBAC Guard &amp; Audit Trail Immutable)">
+        <bpmn:flowNodeRef>Task_CekRBAC</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AksesSah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BlokirCatatPelanggaran</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EksekusiCatatAudit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TampilRiwayatAudit</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Akses Fitur / Jalankan Aksi Tutup Periode">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:userTask id="Task_AksesAksi" name="Ajukan Akses Halaman atau Eksekusi Aksi Penting">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:serviceTask id="Task_CekRBAC" name="Verifikasi Sesi &amp; Cocokkan Matriks Izin Peran (RBAC)">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="Gateway_AksesSah" name="Sesi Aktif &amp; Peran Berwenang?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tolak</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Sah</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="Task_BlokirCatatPelanggaran" name="Blokir Permintaan &amp; Catat Upaya Akses Tidak Sah">
+      <bpmn:incoming>Flow_Tolak</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:userTask id="Task_TerimaTolak" name="Terima Halaman 401/403 Akses Ditolak">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:endEvent id="EndEvent_Tolak" name="Akses Ditolak &amp; Tercatat">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_EksekusiCatatAudit" name="Jalankan Fitur &amp; Simpan Log Audit Append-Only (Immutable)">
+      <bpmn:incoming>Flow_Sah</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:userTask id="Task_TinjauLogAudit" name="Pengawas/Admin Memfilter &amp; Memeriksa Log Jejak Audit">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:serviceTask id="Task_TampilRiwayatAudit" name="Tampilkan Kronologi Log Audit &amp; Detail Snapshot">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_Sukses" name="Akses Terkendali &amp; Audit Terverifikasi">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_AksesAksi" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_AksesAksi" targetRef="Task_CekRBAC" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CekRBAC" targetRef="Gateway_AksesSah" />
+    <bpmn:sequenceFlow id="Flow_Tolak" name="Tidak" sourceRef="Gateway_AksesSah" targetRef="Task_BlokirCatatPelanggaran" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_BlokirCatatPelanggaran" targetRef="Task_TerimaTolak" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_TerimaTolak" targetRef="EndEvent_Tolak" />
+    <bpmn:sequenceFlow id="Flow_Sah" name="Ya" sourceRef="Gateway_AksesSah" targetRef="Task_EksekusiCatatAudit" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_EksekusiCatatAudit" targetRef="Task_TinjauLogAudit" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_TinjauLogAudit" targetRef="Task_TampilRiwayatAudit" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_TampilRiwayatAudit" targetRef="EndEvent_Sukses" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR08">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR08" bpmnElement="Collaboration_FR08">
+      <bpmndi:BPMNShape id="Participant_FR08_di" bpmnElement="Participant_FR08" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1220" height="450" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Pengguna_di" bpmnElement="Lane_Pengguna" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1190" height="210" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_di" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="190" y="290" width="1190" height="240" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="242" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="217" y="205" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AksesAksi_di" bpmnElement="Task_AksesAksi">
+        <dc:Bounds x="330" y="140" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CekRBAC_di" bpmnElement="Task_CekRBAC">
+        <dc:Bounds x="330" y="360" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AksesSah_di" bpmnElement="Gateway_AksesSah" isMarkerVisible="true">
+        <dc:Bounds x="515" y="375" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="498" y="432" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BlokirCatatPelanggaran_di" bpmnElement="Task_BlokirCatatPelanggaran">
+        <dc:Bounds x="630" y="305" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TerimaTolak_di" bpmnElement="Task_TerimaTolak">
+        <dc:Bounds x="630" y="140" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Tolak_di" bpmnElement="EndEvent_Tolak">
+        <dc:Bounds x="802" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="783" y="205" width="75" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EksekusiCatatAudit_di" bpmnElement="Task_EksekusiCatatAudit">
+        <dc:Bounds x="810" y="395" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TinjauLogAudit_di" bpmnElement="Task_TinjauLogAudit">
+        <dc:Bounds x="980" y="140" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TampilRiwayatAudit_di" bpmnElement="Task_TampilRiwayatAudit">
+        <dc:Bounds x="1150" y="395" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Sukses_di" bpmnElement="EndEvent_Sukses">
+        <dc:Bounds x="1312" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1290" y="205" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="278" y="180" />
+        <di:waypoint x="330" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="390" y="220" />
+        <di:waypoint x="390" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="450" y="400" />
+        <di:waypoint x="515" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tolak_di" bpmnElement="Flow_Tolak">
+        <di:waypoint x="540" y="375" />
+        <di:waypoint x="540" y="340" />
+        <di:waypoint x="630" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="566" y="322" width="28" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="690" y="305" />
+        <di:waypoint x="690" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="750" y="180" />
+        <di:waypoint x="802" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sah_di" bpmnElement="Flow_Sah">
+        <di:waypoint x="565" y="400" />
+        <di:waypoint x="687" y="400" />
+        <di:waypoint x="687" y="435" />
+        <di:waypoint x="810" y="435" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="615" y="382" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="940" y="435" />
+        <di:waypoint x="1045" y="435" />
+        <di:waypoint x="1045" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="1110" y="180" />
+        <di:waypoint x="1215" y="180" />
+        <di:waypoint x="1215" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="1280" y="435" />
+        <di:waypoint x="1330" y="435" />
+        <di:waypoint x="1330" y="198" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
