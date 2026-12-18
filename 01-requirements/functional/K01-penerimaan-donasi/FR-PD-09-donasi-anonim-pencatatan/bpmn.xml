@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_PD_09"
+                  targetNamespace="http://baitulmaltazkia.org/bpmn/k1/fr-pd-09">
+
+  <bpmn:collaboration id="Collab_FR_PD_09">
+    <bpmn:participant id="Pool_Donatur_Staf" name="Donatur / Staf Penerimaan Donasi" />
+    <bpmn:participant id="Pool_K1_DonasiAnonim" name="Subsistem K1: Pencatatan Donasi Anonim" processRef="Process_K1_FR_PD_09" />
+    <bpmn:messageFlow id="MsgFlow_SubmitAnonDonation" name="Kirim Form Pencatatan Donasi Anonim (is_anonymous = true)" sourceRef="Pool_Donatur_Staf" targetRef="StartEvent_AnonDonationInput" />
+    <bpmn:messageFlow id="MsgFlow_ReturnAnonReceipt" name="Konfirmasi Pencatatan, Nama 'Hamba Allah' &amp; Reference ID (UUID v7)" sourceRef="EndEvent_AnonSaved" targetRef="Pool_Donatur_Staf" />
+    <bpmn:messageFlow id="MsgFlow_ReturnAnonError" name="Pesan Kesalahan Validasi Input (HTTP 400)" sourceRef="EndEvent_AnonValidationError" targetRef="Pool_Donatur_Staf" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_K1_FR_PD_09" name="Donasi Anonim — Pencatatan" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_K1_09">
+      <bpmn:lane id="Lane_InputController" name="Form &amp; Validation Controller">
+        <bpmn:flowNodeRef>StartEvent_AnonDonationInput</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD09_01_ValidateAnonFields</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AnonFieldsValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AnonValidationError</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DonationService" name="Anonymous Donation Service &amp; Repository">
+        <bpmn:flowNodeRef>Task_PD09_02_ApplyAnonymousPolicy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PD09_03_PersistDonationRecord</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AnonSaved</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_AnonDonationInput" name="Pengajuan Pencatatan Donasi Anonim Diterima">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgEventDef_Start_09" />
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_PD09_01_ValidateAnonFields" name="Validasi Nominal, Kategori, Program, Kanal &amp; Mode Anonim">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="Gateway_AnonFieldsValid" name="Data Input Valid?">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Valid_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="EndEvent_AnonValidationError" name="Tolak Input (HTTP 400)">
+      <bpmn:incoming>Flow_Valid_No</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_Err_09" />
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_PD09_02_ApplyAnonymousPolicy" name="Tetapkan is_anonymous = true, Tampilan 'Hamba Allah' &amp; Sembunyikan PII (UU PDP)">
+      <bpmn:incoming>Flow_Valid_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_PD09_03_PersistDonationRecord" name="Simpan Transaksi Donasi Anonim + Reference ID (UUID v7)">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_AnonSaved" name="Donasi Anonim Berhasil Dicatat">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgEventDef_Ok_09" />
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_AnonDonationInput" targetRef="Task_PD09_01_ValidateAnonFields" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_PD09_01_ValidateAnonFields" targetRef="Gateway_AnonFieldsValid" />
+    <bpmn:sequenceFlow id="Flow_Valid_Yes" name="Ya" sourceRef="Gateway_AnonFieldsValid" targetRef="Task_PD09_02_ApplyAnonymousPolicy" />
+    <bpmn:sequenceFlow id="Flow_Valid_No" name="Tidak" sourceRef="Gateway_AnonFieldsValid" targetRef="EndEvent_AnonValidationError" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Task_PD09_02_ApplyAnonymousPolicy" targetRef="Task_PD09_03_PersistDonationRecord" />
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_PD09_03_PersistDonationRecord" targetRef="EndEvent_AnonSaved" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_PD_09">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_PD_09" bpmnElement="Collab_FR_PD_09">
+      <bpmndi:BPMNShape id="Shape_Pool_Actor_09" bpmnElement="Pool_Donatur_Staf" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="1040" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Pool_K1_09" bpmnElement="Pool_K1_DonasiAnonim" isHorizontal="true">
+        <dc:Bounds x="160" y="210" width="1040" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Ctrl_09" bpmnElement="Lane_InputController" isHorizontal="true">
+        <dc:Bounds x="190" y="210" width="1010" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Svc_09" bpmnElement="Lane_DonationService" isHorizontal="true">
+        <dc:Bounds x="190" y="400" width="1010" height="190" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_09" bpmnElement="StartEvent_AnonDonationInput">
+        <dc:Bounds x="235" y="288" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_09_01" bpmnElement="Task_PD09_01_ValidateAnonFields">
+        <dc:Bounds x="320" y="268" width="155" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gw_Valid_09" bpmnElement="Gateway_AnonFieldsValid" isMarkerVisible="true">
+        <dc:Bounds x="520" y="281" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Err_09" bpmnElement="EndEvent_AnonValidationError">
+        <dc:Bounds x="527" y="218" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_09_02" bpmnElement="Task_PD09_02_ApplyAnonymousPolicy">
+        <dc:Bounds x="630" y="455" width="170" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_09_03" bpmnElement="Task_PD09_03_PersistDonationRecord">
+        <dc:Bounds x="845" y="455" width="170" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Ok_09" bpmnElement="EndEvent_AnonSaved">
+        <dc:Bounds x="1080" y="475" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_09_01" bpmnElement="Flow_01">
+        <di:waypoint x="271" y="306" />
+        <di:waypoint x="320" y="306" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_09_02" bpmnElement="Flow_02">
+        <di:waypoint x="475" y="306" />
+        <di:waypoint x="520" y="306" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_09_ValidNo" bpmnElement="Flow_Valid_No">
+        <di:waypoint x="545" y="281" />
+        <di:waypoint x="545" y="254" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_09_ValidYes" bpmnElement="Flow_Valid_Yes">
+        <di:waypoint x="545" y="331" />
+        <di:waypoint x="545" y="493" />
+        <di:waypoint x="630" y="493" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_09_03" bpmnElement="Flow_03">
+        <di:waypoint x="800" y="493" />
+        <di:waypoint x="845" y="493" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_09_04" bpmnElement="Flow_04">
+        <di:waypoint x="1015" y="493" />
+        <di:waypoint x="1080" y="493" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_09_MsgIn" bpmnElement="MsgFlow_SubmitAnonDonation">
+        <di:waypoint x="253" y="150" />
+        <di:waypoint x="253" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_09_MsgErr" bpmnElement="MsgFlow_ReturnAnonError">
+        <di:waypoint x="545" y="218" />
+        <di:waypoint x="545" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_09_MsgOk" bpmnElement="MsgFlow_ReturnAnonReceipt">
+        <di:waypoint x="1098" y="475" />
+        <di:waypoint x="1098" y="150" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

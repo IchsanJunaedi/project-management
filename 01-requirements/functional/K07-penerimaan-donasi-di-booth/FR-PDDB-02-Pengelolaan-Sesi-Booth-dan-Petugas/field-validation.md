@@ -1,61 +1,93 @@
-# FR-PDDB-02 — Field & Validasi (Pengelolaan Sesi Booth)
+# FR-002 — Field & Validasi (Pengelolaan Sesi Booth)
 
-## Form: Buka Sesi Booth
-
-| Field | Label UI | Tipe | Wajib | Validasi | Pesan error (contoh) | Keterangan |
-|-------|----------|------|-------|----------|----------------------|------------|
-| `id_booth` | Lokasi Booth | Select / lookup | Ya | Harus dipilih dari daftar booth yang diizinkan untuk petugas | Pilih lokasi booth. | Single booth boleh auto-fill & readonly (TBD). |
-| `tanggal_operasional` | Tanggal Operasional | Date | Ya | Format `YYYY-MM-DD`; tidak boleh tanggal > hari ini + 1 (TBD kebijakan) | Tanggal tidak valid. | Default: hari ini. |
-| `waktu_buka` | Waktu Buka | DateTime (auto) | Ya | Diisi sistem saat konfirmasi | — | Read-only. |
-| `petugas_utama` | Petugas Utama | Text / user ref | Ya | Harus sama dengan user login atau staf terdaftar | Petugas tidak valid. | Default: akun login. |
-| `petugas_tambahan` | Petugas Tambahan | Multi-select | Tidak | Maks. 5 orang; harus staf terdaftar | Maksimal 5 petugas tambahan. | Opsional. |
-| `catatan_buka` | Catatan | Textarea | Tidak | Maks. 500 karakter | Maksimal 500 karakter. | Opsional. |
-
-### Aksi tombol
-
-| Tombol | Validasi sebelum submit |
-|--------|-------------------------|
-| Mulai Sesi | Semua field wajib terisi; tidak ada sesi aktif lain (EXC-1). |
-| Batal | Tidak ada. |
+| Item | Nilai |
+|------|--------|
+| ID SRS | FR-002 |
+| Acuan | SRS **v2.1.0** — M1, UC-01, §3.1.1.2 (form sesi), §3.5 (`booth_sessions`), BR-02, BR-07, KP-07 |
+| Modul | M1 Sesi booth (termasuk **login Google** dan peran) |
+| Kontributor | Naishyra Mazeela Putri Yusman |
 
 ---
 
-## Form: Tutup Sesi Booth
+## 1. Login (bagian FR-002, bukan FR terpisah)
 
-| Field | Label UI | Tipe | Wajib | Validasi | Pesan error | Keterangan |
-|-------|----------|------|-------|----------|-------------|------------|
-| `id_sesi` | ID Sesi | UUID (hidden) | Ya | Sesi harus status Aktif | Sesi tidak ditemukan atau sudah ditutup. | Dari konteks sesi aktif. |
-| `waktu_tutup` | Waktu Tutup | DateTime (auto) | Ya | ≥ `waktu_buka` | — | Read-only. |
-| `petugas_penutup` | Petugas Penutup | User ref | Ya | User login | — | Auto. |
-| `konfirmasi_tutup` | Saya yakin menutup sesi | Checkbox | Ya | Harus dicentang | Centang konfirmasi untuk melanjutkan. | Mencegah tutup tidak sengaja. |
-| `alasan_tutup` | Alasan (jika tutup dini) | Textarea | Kondisional | Wajib jika tutup sebelum jam operasional standar (TBD) | Isi alasan penutupan dini. | Opsional di MVP. |
-
-### Ringkasan read-only (sebelum tutup)
-
-| Field | Sumber |
-|-------|--------|
-| `jumlah_donasi` | Hitung donasi lokal pada `id_sesi` |
-| `durasi_sesi` | `waktu_tutup` − `waktu_buka` |
-| `total_nominal` | Agregasi nominal (preview) |
+| Field / langkah | Validasi |
+|-----------------|----------|
+| Akun Google (OpenID Connect) | ID token divalidasi server (issuer, audience, tanda tangan, masa berlaku). |
+| Tabel peran | Email harus ada dengan peran `PETUGAS_BOOTH`, `KOORDINATOR_BOOTH`, atau `ADMIN_SUBSISTEM`. |
+| Gagal | Halaman tanpa menu operasional (rubrik autentikasi). |
 
 ---
 
-## Output data (entitas Sesi Booth)
+## 2. Form buka sesi — Layar 1
 
-| Atribut | Tipe | Keterangan |
-|---------|------|------------|
-| `id_sesi` | UUID | Primary key lokal |
-| `id_booth` | String/UUID | Referensi booth |
-| `status` | Enum | `AKTIF`, `DITUTUP` |
-| `waktu_buka` | DateTime | ISO 8601 |
-| `waktu_tutup` | DateTime | Nullable sampai tutup |
-| `petugas_ids` | Array | Daftar petugas sesi |
-| `sync_status` | Enum | `PENDING`, `SYNCED` (untuk FR-003) |
+| Field kanonik | Label UI | Tipe | Wajib | Validasi | Pesan galat | Padanan SRS |
+|---------------|----------|------|-------|----------|-------------|-------------|
+| `id_sesi` | (sistem) | UUID v7 | Otomatis | Unik saat buka | — | `session_id` |
+| `nama_booth` | Nama Booth | Teks | Ya | Maks. 100; tidak kosong | Nama booth wajib diisi | `booth_name` |
+| `acara_lokasi` | Acara / Lokasi | Teks | Ya | Maks. 150; tidak kosong | Acara/lokasi wajib diisi | `event_name` |
+| `ids_petugas_bertugas` | Petugas Bertugas | Multi-pilih | Ya | Min. 1; staf aktif | Petugas tidak terdaftar | **[USULAN]** banyak petugas; SRS kolom tunggal `assigned_officer_id` |
+| `waktu_buka` | (sistem) | DateTime | Otomatis | Saat buka sukses | — | `opened_at` |
+| `status_sesi` | (sistem) | Enum | Otomatis | Nilai awal **`OPEN`** | — | `session_status` |
+| `id_petugas_pembuka` | (sistem) | UUID | Otomatis | Akun login | — | (audit) |
+
+**RB-02-01:** Satu perangkat hanya boleh memiliki **satu** sesi `OPEN`.
 
 ---
 
-## Aturan validasi lintas field
+## 3. Layar sesi aktif
 
-1. **RB-02-01:** `status = AKTIF` → maksimal satu rekaman per `id_booth` pada perangkat (kecuali multi-booth TBD).
-2. **RB-02-02:** Setelah `DITUTUP`, `id_sesi` immutable (tidak boleh dibuka ulang; sesi baru = UUID baru).
-3. **RB-02-03:** Field `petugas_utama` harus memiliki peran `PETUGAS_BOOTH` di subsistem (validasi saat online; offline: cache role TBD).
+| Elemen | Isi |
+|--------|-----|
+| Identitas | `nama_booth`, `acara_lokasi`, daftar petugas, `waktu_buka` |
+| Status | Badge **OPEN** |
+| Aksi | **Catat Donasi** (FR-001), **Tutup Sesi** |
+
+---
+
+## 4. Form tutup sesi — Layar 2
+
+| Field kanonik | Tipe | Validasi | Padanan SRS |
+|---------------|------|----------|-------------|
+| `waktu_tutup` | DateTime | ≥ `waktu_buka` | `closed_at` |
+| `status_sesi` | Enum | Berubah ke **`CLOSED`** | `session_status` |
+| `id_petugas_penutup` | UUID | Akun login | (audit) |
+| `konfirmasi_tutup` | Checkbox | Harus dicentang | — |
+
+Ringkasan per metode (`CASH`, `QRIS`, `CARD_EDC`) ditampilkan read-only; perhitungan detail pada **FR-006**. Peringatan jika antrean `PENDING` masih ada (FR-003).
+
+---
+
+## 5. Output sesi (`booth_sessions`)
+
+| Field kanonik | Padanan SRS | Keterangan |
+|---------------|-------------|------------|
+| `id_sesi` | `session_id` | PK UUID v7 |
+| `nama_booth` | `booth_name` | |
+| `acara_lokasi` | `event_name` | |
+| `status_sesi` | `session_status` | OPEN / CLOSED |
+| `waktu_buka` | `opened_at` | |
+| `waktu_tutup` | `closed_at` | Nullable |
+| `ids_petugas_bertugas` | `assigned_officer_id` | Usulan jamak → konfirmasi PIC |
+
+---
+
+## 6. Aturan bisnis
+
+| ID | Aturan |
+|----|--------|
+| RB-02-01 | Tidak boleh buka sesi baru jika sudah ada sesi `OPEN` pada perangkat. |
+| RB-02-02 | Tutup sesi hanya untuk status `OPEN`. |
+| RB-02-03 | Setelah `CLOSED`, FR-001 menolak pencatatan baru (BR-02). |
+| RB-02-04 | `id_sesi` disampaikan ke FR-001 selama `OPEN`. |
+| RB-02-05 | `waktu_tutup` ≥ `waktu_buka`. |
+
+---
+
+## 7. Integrasi FR lain
+
+| FR | Hubungan |
+|----|----------|
+| FR-001 | Mencatat donasi hanya saat `OPEN`; menerima `id_sesi`. |
+| FR-003 | Peringatan antrean saat tutup sesi. |
+| FR-006 | Ringkasan penutupan / serah terima. |

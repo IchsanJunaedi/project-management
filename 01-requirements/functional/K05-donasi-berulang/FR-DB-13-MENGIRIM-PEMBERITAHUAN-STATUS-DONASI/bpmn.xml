@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_FR_DB_13_Notifikasi_Status"
+  targetNamespace="http://baitulmaltazkia.or.id/schema/bpmn/k05">
+  <bpmn:collaboration id="Collab_FR_DB_13_Notifikasi_Status">
+    <bpmn:participant id="Participant_FR_DB_13_Notifikasi_Status" name="FR-DB-13 Mengirim Pemberitahuan Status Donasi" processRef="Process_FR_DB_13_Notifikasi_Status" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR_DB_13_Notifikasi_Status" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR_DB_13_Notifikasi_Status">
+      <bpmn:lane id="Lane_Sistem_F4" name="Sistem Fitur 4 (Donasi Berulang)">
+        <bpmn:flowNodeRef>Start_13</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_13_Periksa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_13_Pemicu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_13_Abaikan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_13_Siapkan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_13_Kirim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_13_Hasil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_13_CatatOK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_13_CatatGagal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_13_OK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_13_Gagal</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Kanal" name="Kanal Komunikasi (Disepakati) &amp; Donatur">
+        <bpmn:flowNodeRef>Task_13_Teruskan</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_13" name="Status Donasi/Bayar Berubah">
+      <bpmn:outgoing>F13_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_13_Periksa" name="Periksa Status (Acuan FR-007)">
+      <bpmn:incoming>F13_1</bpmn:incoming>
+      <bpmn:outgoing>F13_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_13_Pemicu" name="Perlu Notifikasi?">
+      <bpmn:incoming>F13_2</bpmn:incoming>
+      <bpmn:outgoing>F13_3</bpmn:outgoing>
+      <bpmn:outgoing>F13_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_13_Abaikan" name="Tidak Dikirim">
+      <bpmn:incoming>F13_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_13_Siapkan" name="Siapkan Isi Pesan Sesuai Status">
+      <bpmn:incoming>F13_4</bpmn:incoming>
+      <bpmn:outgoing>F13_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_13_Kirim" name="Kirim Melalui Kanal Disetujui">
+      <bpmn:incoming>F13_5</bpmn:incoming>
+      <bpmn:outgoing>F13_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_13_Teruskan" name="Sampaikan Pesan ke Donatur">
+      <bpmn:incoming>F13_6</bpmn:incoming>
+      <bpmn:outgoing>F13_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_13_Hasil" name="Terkirim?">
+      <bpmn:incoming>F13_7</bpmn:incoming>
+      <bpmn:outgoing>F13_8</bpmn:outgoing>
+      <bpmn:outgoing>F13_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_13_CatatOK" name="Catat Hasil Berhasil">
+      <bpmn:incoming>F13_8</bpmn:incoming>
+      <bpmn:outgoing>F13_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_13_OK" name="Selesai">
+      <bpmn:incoming>F13_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_13_CatatGagal" name="Catat Kegagalan Pengiriman">
+      <bpmn:incoming>F13_10</bpmn:incoming>
+      <bpmn:outgoing>F13_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_13_Gagal" name="Tercatat Gagal">
+      <bpmn:incoming>F13_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F13_1" sourceRef="Start_13" targetRef="Task_13_Periksa" />
+    <bpmn:sequenceFlow id="F13_2" sourceRef="Task_13_Periksa" targetRef="GW_13_Pemicu" />
+    <bpmn:sequenceFlow id="F13_3" sourceRef="GW_13_Pemicu" targetRef="End_13_Abaikan" name="Tidak" />
+    <bpmn:sequenceFlow id="F13_4" sourceRef="GW_13_Pemicu" targetRef="Task_13_Siapkan" name="Ya" />
+    <bpmn:sequenceFlow id="F13_5" sourceRef="Task_13_Siapkan" targetRef="Task_13_Kirim" />
+    <bpmn:sequenceFlow id="F13_6" sourceRef="Task_13_Kirim" targetRef="Task_13_Teruskan" />
+    <bpmn:sequenceFlow id="F13_7" sourceRef="Task_13_Teruskan" targetRef="GW_13_Hasil" />
+    <bpmn:sequenceFlow id="F13_8" sourceRef="GW_13_Hasil" targetRef="Task_13_CatatOK" name="Ya" />
+    <bpmn:sequenceFlow id="F13_9" sourceRef="Task_13_CatatOK" targetRef="End_13_OK" />
+    <bpmn:sequenceFlow id="F13_10" sourceRef="GW_13_Hasil" targetRef="Task_13_CatatGagal" name="Gagal" />
+    <bpmn:sequenceFlow id="F13_11" sourceRef="Task_13_CatatGagal" targetRef="End_13_Gagal" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_DB_13_Notifikasi_Status">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_DB_13_Notifikasi_Status" bpmnElement="Collab_FR_DB_13_Notifikasi_Status">
+      <bpmndi:BPMNShape id="Participant_FR_DB_13_Notifikasi_Status_di" bpmnElement="Participant_FR_DB_13_Notifikasi_Status" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="1378" height="390" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_F4_di" bpmnElement="Lane_Sistem_F4" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1348" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Kanal_di" bpmnElement="Lane_Kanal" isHorizontal="true">
+        <dc:Bounds x="150" y="340" width="1348" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_13_di" bpmnElement="Start_13">
+        <dc:Bounds x="202" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_13_Periksa_di" bpmnElement="Task_13_Periksa">
+        <dc:Bounds x="305" y="124" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_13_Pemicu_di" bpmnElement="GW_13_Pemicu" isMarkerVisible="true">
+        <dc:Bounds x="505" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_13_Abaikan_di" bpmnElement="End_13_Abaikan">
+        <dc:Bounds x="512" y="267" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_13_Siapkan_di" bpmnElement="Task_13_Siapkan">
+        <dc:Bounds x="635" y="124" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_13_Kirim_di" bpmnElement="Task_13_Kirim">
+        <dc:Bounds x="825" y="124" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_13_Teruskan_di" bpmnElement="Task_13_Teruskan">
+        <dc:Bounds x="825" y="369" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_13_Hasil_di" bpmnElement="GW_13_Hasil" isMarkerVisible="true">
+        <dc:Bounds x="1055" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_13_CatatOK_di" bpmnElement="Task_13_CatatOK">
+        <dc:Bounds x="1175" y="94" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_13_OK_di" bpmnElement="End_13_OK">
+        <dc:Bounds x="1382" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_13_CatatGagal_di" bpmnElement="Task_13_CatatGagal">
+        <dc:Bounds x="1175" y="229" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_13_Gagal_di" bpmnElement="End_13_Gagal">
+        <dc:Bounds x="1382" y="247" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F13_1_di" bpmnElement="F13_1">
+        <di:waypoint x="238" y="160" />
+        <di:waypoint x="305" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_2_di" bpmnElement="F13_2">
+        <di:waypoint x="455" y="160" />
+        <di:waypoint x="505" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_3_di" bpmnElement="F13_3">
+        <di:waypoint x="530" y="185" />
+        <di:waypoint x="530" y="267" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_4_di" bpmnElement="F13_4">
+        <di:waypoint x="555" y="160" />
+        <di:waypoint x="635" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_5_di" bpmnElement="F13_5">
+        <di:waypoint x="785" y="160" />
+        <di:waypoint x="825" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_6_di" bpmnElement="F13_6">
+        <di:waypoint x="900" y="196" />
+        <di:waypoint x="900" y="369" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_7_di" bpmnElement="F13_7">
+        <di:waypoint x="975" y="405" />
+        <di:waypoint x="1080" y="405" />
+        <di:waypoint x="1080" y="185" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_8_di" bpmnElement="F13_8">
+        <di:waypoint x="1105" y="160" />
+        <di:waypoint x="1250" y="160" />
+        <di:waypoint x="1250" y="166" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_9_di" bpmnElement="F13_9">
+        <di:waypoint x="1325" y="130" />
+        <di:waypoint x="1382" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_10_di" bpmnElement="F13_10">
+        <di:waypoint x="1105" y="160" />
+        <di:waypoint x="1250" y="160" />
+        <di:waypoint x="1250" y="229" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_11_di" bpmnElement="F13_11">
+        <di:waypoint x="1325" y="265" />
+        <di:waypoint x="1382" y="265" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

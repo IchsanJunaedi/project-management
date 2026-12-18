@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_FR_DB_11_Menjeda_Donasi"
+  targetNamespace="http://baitulmaltazkia.or.id/schema/bpmn/k05">
+  <bpmn:collaboration id="Collab_FR_DB_11_Menjeda_Donasi">
+    <bpmn:participant id="Participant_FR_DB_11_Menjeda_Donasi" name="FR-DB-11 Menjeda Donasi Berulang" processRef="Process_FR_DB_11_Menjeda_Donasi" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR_DB_11_Menjeda_Donasi" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR_DB_11_Menjeda_Donasi">
+      <bpmn:lane id="Lane_Pengguna" name="Donatur / Pihak Berwenang">
+        <bpmn:flowNodeRef>Start_11</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_11_Pilih</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_11_Konfirmasi</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_F4" name="Sistem Fitur 4 (Donasi Berulang)">
+        <bpmn:flowNodeRef>Task_11_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_11_Sah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_11_Tolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_11_Tolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_11_Simpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_11_Update</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_11_Jadwal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_11_OK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_11_Gagal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_11_Gagal</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_11" name="Ingin Menjeda">
+      <bpmn:outgoing>F11_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_11_Pilih" name="Pilih Kesediaan Donasi Berulang">
+      <bpmn:incoming>F11_1</bpmn:incoming>
+      <bpmn:outgoing>F11_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_11_Validasi" name="Periksa Kesediaan, Status &amp; Hak Akses">
+      <bpmn:incoming>F11_2</bpmn:incoming>
+      <bpmn:outgoing>F11_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_11_Sah" name="Valid &amp; Aktif?">
+      <bpmn:incoming>F11_3</bpmn:incoming>
+      <bpmn:outgoing>F11_4</bpmn:outgoing>
+      <bpmn:outgoing>F11_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_11_Tolak" name="Tolak &amp; Pertahankan Status Lama">
+      <bpmn:incoming>F11_4</bpmn:incoming>
+      <bpmn:outgoing>F11_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_11_Tolak" name="Ditolak">
+      <bpmn:incoming>F11_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_11_Konfirmasi" name="Konfirmasi Permintaan Jeda">
+      <bpmn:incoming>F11_6</bpmn:incoming>
+      <bpmn:outgoing>F11_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_11_Update" name="Perbarui Status Jadi Dijeda &amp; Catat Audit">
+      <bpmn:incoming>F11_7</bpmn:incoming>
+      <bpmn:outgoing>F11_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_11_Simpan" name="Tersimpan?">
+      <bpmn:incoming>F11_8</bpmn:incoming>
+      <bpmn:outgoing>F11_9</bpmn:outgoing>
+      <bpmn:outgoing>F11_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_11_Jadwal" name="Terapkan Aturan Jeda ke Jadwal Berikutnya">
+      <bpmn:incoming>F11_9</bpmn:incoming>
+      <bpmn:outgoing>F11_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_11_OK" name="Status Dijeda">
+      <bpmn:incoming>F11_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_11_Gagal" name="Pertahankan Status &amp; Catat Kegagalan">
+      <bpmn:incoming>F11_11</bpmn:incoming>
+      <bpmn:outgoing>F11_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_11_Gagal" name="Gagal Disimpan">
+      <bpmn:incoming>F11_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F11_1" sourceRef="Start_11" targetRef="Task_11_Pilih" />
+    <bpmn:sequenceFlow id="F11_2" sourceRef="Task_11_Pilih" targetRef="Task_11_Validasi" />
+    <bpmn:sequenceFlow id="F11_3" sourceRef="Task_11_Validasi" targetRef="GW_11_Sah" />
+    <bpmn:sequenceFlow id="F11_4" sourceRef="GW_11_Sah" targetRef="Task_11_Tolak" name="Tidak" />
+    <bpmn:sequenceFlow id="F11_5" sourceRef="Task_11_Tolak" targetRef="End_11_Tolak" />
+    <bpmn:sequenceFlow id="F11_6" sourceRef="GW_11_Sah" targetRef="Task_11_Konfirmasi" name="Ya" />
+    <bpmn:sequenceFlow id="F11_7" sourceRef="Task_11_Konfirmasi" targetRef="Task_11_Update" />
+    <bpmn:sequenceFlow id="F11_8" sourceRef="Task_11_Update" targetRef="GW_11_Simpan" />
+    <bpmn:sequenceFlow id="F11_9" sourceRef="GW_11_Simpan" targetRef="Task_11_Jadwal" name="Ya" />
+    <bpmn:sequenceFlow id="F11_10" sourceRef="Task_11_Jadwal" targetRef="End_11_OK" />
+    <bpmn:sequenceFlow id="F11_11" sourceRef="GW_11_Simpan" targetRef="Task_11_Gagal" name="Tidak" />
+    <bpmn:sequenceFlow id="F11_12" sourceRef="Task_11_Gagal" targetRef="End_11_Gagal" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_DB_11_Menjeda_Donasi">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_DB_11_Menjeda_Donasi" bpmnElement="Collab_FR_DB_11_Menjeda_Donasi">
+      <bpmndi:BPMNShape id="Participant_FR_DB_11_Menjeda_Donasi_di" bpmnElement="Participant_FR_DB_11_Menjeda_Donasi" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="1318" height="420" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Pengguna_di" bpmnElement="Lane_Pengguna" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1288" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_F4_di" bpmnElement="Lane_Sistem_F4" isHorizontal="true">
+        <dc:Bounds x="150" y="220" width="1288" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_11_di" bpmnElement="Start_11">
+        <dc:Bounds x="202" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_11_Pilih_di" bpmnElement="Task_11_Pilih">
+        <dc:Bounds x="305" y="114" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_11_Validasi_di" bpmnElement="Task_11_Validasi">
+        <dc:Bounds x="305" y="264" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_11_Sah_di" bpmnElement="GW_11_Sah" isMarkerVisible="true">
+        <dc:Bounds x="515" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_11_Tolak_di" bpmnElement="Task_11_Tolak">
+        <dc:Bounds x="465" y="394" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_11_Tolak_di" bpmnElement="End_11_Tolak">
+        <dc:Bounds x="672" y="412" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_11_Konfirmasi_di" bpmnElement="Task_11_Konfirmasi">
+        <dc:Bounds x="645" y="114" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_11_Update_di" bpmnElement="Task_11_Update">
+        <dc:Bounds x="765" y="264" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_11_Simpan_di" bpmnElement="GW_11_Simpan" isMarkerVisible="true">
+        <dc:Bounds x="975" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_11_Jadwal_di" bpmnElement="Task_11_Jadwal">
+        <dc:Bounds x="1105" y="264" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_11_OK_di" bpmnElement="End_11_OK">
+        <dc:Bounds x="1322" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_11_Gagal_di" bpmnElement="Task_11_Gagal">
+        <dc:Bounds x="925" y="394" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_11_Gagal_di" bpmnElement="End_11_Gagal">
+        <dc:Bounds x="1162" y="412" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F11_1_di" bpmnElement="F11_1">
+        <di:waypoint x="238" y="150" />
+        <di:waypoint x="305" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_2_di" bpmnElement="F11_2">
+        <di:waypoint x="380" y="186" />
+        <di:waypoint x="380" y="264" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_3_di" bpmnElement="F11_3">
+        <di:waypoint x="455" y="300" />
+        <di:waypoint x="515" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_4_di" bpmnElement="F11_4">
+        <di:waypoint x="540" y="325" />
+        <di:waypoint x="540" y="394" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_5_di" bpmnElement="F11_5">
+        <di:waypoint x="615" y="430" />
+        <di:waypoint x="672" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_6_di" bpmnElement="F11_6">
+        <di:waypoint x="565" y="300" />
+        <di:waypoint x="720" y="300" />
+        <di:waypoint x="720" y="186" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_7_di" bpmnElement="F11_7">
+        <di:waypoint x="795" y="150" />
+        <di:waypoint x="840" y="150" />
+        <di:waypoint x="840" y="264" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_8_di" bpmnElement="F11_8">
+        <di:waypoint x="915" y="300" />
+        <di:waypoint x="975" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_9_di" bpmnElement="F11_9">
+        <di:waypoint x="1025" y="300" />
+        <di:waypoint x="1105" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_10_di" bpmnElement="F11_10">
+        <di:waypoint x="1255" y="300" />
+        <di:waypoint x="1322" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_11_di" bpmnElement="F11_11">
+        <di:waypoint x="1000" y="325" />
+        <di:waypoint x="1000" y="394" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_12_di" bpmnElement="F11_12">
+        <di:waypoint x="1075" y="430" />
+        <di:waypoint x="1162" y="430" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

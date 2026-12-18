@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_FR_DB_10_Rekonsiliasi_Pelaporan"
+  targetNamespace="http://baitulmaltazkia.or.id/schema/bpmn/k05">
+  <bpmn:collaboration id="Collab_FR_DB_10_Rekonsiliasi_Pelaporan">
+    <bpmn:participant id="Participant_FR_DB_10_Rekonsiliasi_Pelaporan" name="FR-DB-10 Menyediakan Data untuk Rekonsiliasi dan Pelaporan" processRef="Process_FR_DB_10_Rekonsiliasi_Pelaporan" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR_DB_10_Rekonsiliasi_Pelaporan" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR_DB_10_Rekonsiliasi_Pelaporan">
+      <bpmn:lane id="Lane_Sistem_F4" name="Sistem Fitur 4 (Donasi Berulang)">
+        <bpmn:flowNodeRef>Start_10</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_10_Deteksi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_10_CekKontrak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_10_Siapkan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_10_Lengkap</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_10_Kirim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_10_Hasil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_10_CatatSukses</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_10_CatatGagal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_10_OK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_10_Retry</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Penerima" name="Rekonsiliasi &amp; Settlement / Modul Pelaporan">
+        <bpmn:flowNodeRef>Task_10_Terima</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_10" name="Transaksi Diverifikasi (FR-007)">
+      <bpmn:outgoing>F10_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_10_Deteksi" name="Kenali Data Hasil Transaksi">
+      <bpmn:incoming>F10_1</bpmn:incoming>
+      <bpmn:outgoing>F10_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_10_CekKontrak" name="Pastikan Tujuan &amp; Kontrak Data">
+      <bpmn:incoming>F10_2</bpmn:incoming>
+      <bpmn:outgoing>F10_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_10_Siapkan" name="Siapkan Referensi, Nominal, Waktu &amp; Status">
+      <bpmn:incoming>F10_3</bpmn:incoming>
+      <bpmn:outgoing>F10_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_10_Lengkap" name="Data Lengkap?">
+      <bpmn:incoming>F10_4</bpmn:incoming>
+      <bpmn:outgoing>F10_5</bpmn:outgoing>
+      <bpmn:outgoing>F10_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_10_Kirim" name="Kirim / Sediakan Data Sesuai Kontrak">
+      <bpmn:incoming>F10_5</bpmn:incoming>
+      <bpmn:outgoing>F10_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_10_Terima" name="Terima Data (Sesuai Jalur Disepakati)">
+      <bpmn:incoming>F10_7</bpmn:incoming>
+      <bpmn:outgoing>F10_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_10_Hasil" name="Terkirim?">
+      <bpmn:incoming>F10_8</bpmn:incoming>
+      <bpmn:outgoing>F10_9</bpmn:outgoing>
+      <bpmn:outgoing>F10_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_10_CatatSukses" name="Catat Status Terkirim">
+      <bpmn:incoming>F10_9</bpmn:incoming>
+      <bpmn:outgoing>F10_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_10_OK" name="Selesai">
+      <bpmn:incoming>F10_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_10_CatatGagal" name="Catat Gagal / Belum Lengkap &amp; Pertahankan Data">
+      <bpmn:incoming>F10_6</bpmn:incoming>
+      <bpmn:incoming>F10_11</bpmn:incoming>
+      <bpmn:outgoing>F10_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_10_Retry" name="Menunggu Sinkronisasi Ulang">
+      <bpmn:incoming>F10_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F10_1" sourceRef="Start_10" targetRef="Task_10_Deteksi" />
+    <bpmn:sequenceFlow id="F10_2" sourceRef="Task_10_Deteksi" targetRef="Task_10_CekKontrak" />
+    <bpmn:sequenceFlow id="F10_3" sourceRef="Task_10_CekKontrak" targetRef="Task_10_Siapkan" />
+    <bpmn:sequenceFlow id="F10_4" sourceRef="Task_10_Siapkan" targetRef="GW_10_Lengkap" />
+    <bpmn:sequenceFlow id="F10_5" sourceRef="GW_10_Lengkap" targetRef="Task_10_Kirim" name="Ya" />
+    <bpmn:sequenceFlow id="F10_6" sourceRef="GW_10_Lengkap" targetRef="Task_10_CatatGagal" name="Belum lengkap" />
+    <bpmn:sequenceFlow id="F10_7" sourceRef="Task_10_Kirim" targetRef="Task_10_Terima" />
+    <bpmn:sequenceFlow id="F10_8" sourceRef="Task_10_Terima" targetRef="GW_10_Hasil" />
+    <bpmn:sequenceFlow id="F10_9" sourceRef="GW_10_Hasil" targetRef="Task_10_CatatSukses" name="Berhasil" />
+    <bpmn:sequenceFlow id="F10_10" sourceRef="Task_10_CatatSukses" targetRef="End_10_OK" />
+    <bpmn:sequenceFlow id="F10_11" sourceRef="GW_10_Hasil" targetRef="Task_10_CatatGagal" name="Gagal" />
+    <bpmn:sequenceFlow id="F10_12" sourceRef="Task_10_CatatGagal" targetRef="End_10_Retry" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_DB_10_Rekonsiliasi_Pelaporan">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_DB_10_Rekonsiliasi_Pelaporan" bpmnElement="Collab_FR_DB_10_Rekonsiliasi_Pelaporan">
+      <bpmndi:BPMNShape id="Participant_FR_DB_10_Rekonsiliasi_Pelaporan_di" bpmnElement="Participant_FR_DB_10_Rekonsiliasi_Pelaporan" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="1488" height="400" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_F4_di" bpmnElement="Lane_Sistem_F4" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1458" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Penerima_di" bpmnElement="Lane_Penerima" isHorizontal="true">
+        <dc:Bounds x="150" y="340" width="1458" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_10_di" bpmnElement="Start_10">
+        <dc:Bounds x="202" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10_Deteksi_di" bpmnElement="Task_10_Deteksi">
+        <dc:Bounds x="285" y="124" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10_CekKontrak_di" bpmnElement="Task_10_CekKontrak">
+        <dc:Bounds x="475" y="124" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10_Siapkan_di" bpmnElement="Task_10_Siapkan">
+        <dc:Bounds x="665" y="124" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_10_Lengkap_di" bpmnElement="GW_10_Lengkap" isMarkerVisible="true">
+        <dc:Bounds x="855" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10_Kirim_di" bpmnElement="Task_10_Kirim">
+        <dc:Bounds x="965" y="124" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10_Terima_di" bpmnElement="Task_10_Terima">
+        <dc:Bounds x="965" y="374" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_10_Hasil_di" bpmnElement="GW_10_Hasil" isMarkerVisible="true">
+        <dc:Bounds x="1175" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10_CatatSukses_di" bpmnElement="Task_10_CatatSukses">
+        <dc:Bounds x="1295" y="94" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_10_OK_di" bpmnElement="End_10_OK">
+        <dc:Bounds x="1492" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10_CatatGagal_di" bpmnElement="Task_10_CatatGagal">
+        <dc:Bounds x="1125" y="244" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_10_Retry_di" bpmnElement="End_10_Retry">
+        <dc:Bounds x="1352" y="262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F10_1_di" bpmnElement="F10_1">
+        <di:waypoint x="238" y="160" />
+        <di:waypoint x="285" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_2_di" bpmnElement="F10_2">
+        <di:waypoint x="435" y="160" />
+        <di:waypoint x="475" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_3_di" bpmnElement="F10_3">
+        <di:waypoint x="625" y="160" />
+        <di:waypoint x="665" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_4_di" bpmnElement="F10_4">
+        <di:waypoint x="815" y="160" />
+        <di:waypoint x="855" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_5_di" bpmnElement="F10_5">
+        <di:waypoint x="905" y="160" />
+        <di:waypoint x="965" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_6_di" bpmnElement="F10_6">
+        <di:waypoint x="905" y="160" />
+        <di:waypoint x="1200" y="160" />
+        <di:waypoint x="1200" y="244" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_7_di" bpmnElement="F10_7">
+        <di:waypoint x="1040" y="196" />
+        <di:waypoint x="1040" y="374" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_8_di" bpmnElement="F10_8">
+        <di:waypoint x="1115" y="410" />
+        <di:waypoint x="1200" y="410" />
+        <di:waypoint x="1200" y="185" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_9_di" bpmnElement="F10_9">
+        <di:waypoint x="1225" y="160" />
+        <di:waypoint x="1370" y="160" />
+        <di:waypoint x="1370" y="166" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_10_di" bpmnElement="F10_10">
+        <di:waypoint x="1445" y="130" />
+        <di:waypoint x="1492" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_11_di" bpmnElement="F10_11">
+        <di:waypoint x="1200" y="185" />
+        <di:waypoint x="1200" y="244" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_12_di" bpmnElement="F10_12">
+        <di:waypoint x="1275" y="280" />
+        <di:waypoint x="1352" y="280" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
