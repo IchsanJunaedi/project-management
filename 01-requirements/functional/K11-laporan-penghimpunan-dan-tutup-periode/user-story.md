@@ -1,51 +1,103 @@
-# User Story — Laporan Penghimpunan dan Tutup Periode
-**Peran:** Tech Writer | **Bagian:** Orang 2 (FR-06 s.d. FR-10)
+# User Story — K11
+## Laporan Penghimpunan dan Tutup Periode
 
-## FR-06 — Peninjauan dan validasi pra-tutup periode
-Sebagai **Petugas/Admin Penghimpunan**, saya ingin meninjau kelengkapan dan validitas data sebelum periode ditutup, agar kesalahan dapat diperbaiki sebelum pengajuan tutup periode.
+**Peran dokumentasi:** Technical Writer  
+**Ruang lingkup:** FR-03, FR-04, dan FR-05  
+**Aktor utama:** Admin Keuangan dan Supervisor/Approver
 
-**Kriteria penerimaan**
-- Sistem menampilkan data dan status pemeriksaan.
-- Data kosong/tidak valid diberi penanda.
-- Pengajuan tidak dapat dilanjutkan jika masalah wajib belum diselesaikan.
-- Hasil pemeriksaan dapat dilihat kembali.
+> Catatan analisis: aturan nominal, toleransi selisih rekonsiliasi, daftar peruntukan, dan kewajiban bukti setoran perlu dikonfirmasi kepada Product Owner/pemilik proses sebelum menjadi aturan produksi.
 
-## FR-07 — Pernyataan setoran tunai booth dan pencatatan selisih
-Sebagai **Petugas Booth/Keuangan**, saya ingin mencatat nominal setoran tunai booth dan nominal aktual, agar selisih dapat diketahui dan ditelusuri.
+---
 
-**Kriteria penerimaan**
-- Pengguna memilih booth dan periode.
-- Pengguna mengisi nominal yang seharusnya disetor dan nominal aktual.
-- Sistem menghitung selisih secara otomatis.
-- Keterangan/bukti selisih dapat dicatat sesuai kebijakan.
-- Waktu pencatatan dan identitas pencatat tersimpan.
+## FR-03 — Penyajian posisi dana per peruntukan
 
-## FR-08 — Pengesahan atau penolakan tutup periode bulanan
-Sebagai **Penanggung Jawab Keuangan**, saya ingin mengesahkan atau menolak pengajuan tutup periode, agar laporan final telah melalui pemeriksaan.
+### US-03.1 — Melihat posisi dana
+Sebagai **Admin Keuangan**, saya ingin melihat posisi dana yang dikelompokkan berdasarkan peruntukan agar saya dapat mengetahui jumlah dana yang dihimpun, dialokasikan/digunakan, dan saldo setiap peruntukan pada periode tertentu.
 
-**Kriteria penerimaan**
-- Ringkasan pengajuan dan hasil validasi dapat ditinjau.
-- Pengesahan hanya dapat dilakukan oleh pengguna berwenang.
-- Penolakan wajib disertai alasan.
-- Status dan keputusan tersimpan beserta pelaku dan waktunya.
+**Acceptance Criteria**
+1. Pengguna dapat memilih periode laporan yang tersedia dan berhak diakses.
+2. Sistem menampilkan daftar peruntukan yang memiliki data pada periode terpilih.
+3. Setiap baris peruntukan menampilkan total penghimpunan, total alokasi/penggunaan, dan saldo.
+4. Sistem menampilkan total keseluruhan berdasarkan rincian yang ditampilkan.
+5. Nilai ditampilkan dalam format mata uang yang konsisten.
+6. Data ringkasan dan rincian menggunakan periode serta sumber transaksi yang sama.
+7. Jika tidak terdapat transaksi, sistem menampilkan keadaan kosong dan nilai nol; sistem tidak membuat data contoh seolah-olah data aktual.
+8. Pengguna hanya dapat melihat data sesuai hak aksesnya.
 
-## FR-09 — Pembuatan dan perlindungan snapshot saat pengesahan
-Sebagai **Penanggung Jawab Keuangan**, saya ingin sistem membuat snapshot ketika periode disahkan, agar kondisi data saat pengesahan tetap terjaga.
+### US-03.2 — Meninjau rincian posisi dana
+Sebagai **Admin Keuangan**, saya ingin meninjau rincian pembentuk nilai posisi dana agar saya dapat menelusuri asal angka pada laporan.
 
-**Kriteria penerimaan**
-- Snapshot dibuat setelah pengesahan berhasil.
-- Snapshot memuat periode, ringkasan data, waktu, dan pihak yang mengesahkan.
-- Snapshot tidak dapat diedit melalui proses perubahan data biasa.
-- Koreksi dilakukan melalui pencatatan penyesuaian, bukan menimpa snapshot.
+**Acceptance Criteria**
+1. Pengguna dapat membuka rincian transaksi dari peruntukan yang dipilih, jika fitur drill-down tersedia.
+2. Rincian menampilkan informasi transaksi yang relevan, seperti tanggal, nomor referensi, jenis transaksi, dan nominal.
+3. Total rincian konsisten dengan nilai ringkasan sesuai aturan pembukuan yang ditetapkan.
+4. Transaksi yang dibatalkan/tidak valid tidak ikut dihitung sesuai aturan status transaksi.
 
-## FR-10 — Pencatatan koreksi pasca-tutup sebagai penyesuaian periode berjalan
-Sebagai **Petugas Keuangan**, saya ingin mencatat koreksi transaksi dari periode yang telah ditutup sebagai penyesuaian periode berjalan, agar riwayat periode asal tetap terjaga.
+---
 
-**Kriteria penerimaan**
-- Pengguna memilih periode/transaksi asal.
-- Nominal, alasan, dan bukti pendukung dicatat sesuai kebijakan.
-- Koreksi masuk ke periode berjalan.
-- Koreksi memiliki referensi ke data asal.
-- Snapshot periode asal tidak berubah.
+## FR-04 — Validasi pra-tutup periode & pernyataan setoran booth
 
-**Catatan:** Role, kewajiban bukti, aturan nominal, dan hak persetujuan perlu dikonfirmasi kepada PIC.
+### US-04.1 — Menjalankan validasi pra-tutup
+Sebagai **Admin Keuangan**, saya ingin menjalankan validasi pra-tutup periode agar kekurangan atau ketidaksesuaian data dapat diperbaiki sebelum permohonan tutup periode diajukan.
+
+**Acceptance Criteria**
+1. Sistem menyediakan aksi **Periksa Pra-Tutup** untuk periode yang dipilih.
+2. Sistem memeriksa kelengkapan data transaksi dan atribut wajib.
+3. Sistem memeriksa kesesuaian klasifikasi peruntukan.
+4. Sistem memeriksa status rekonsiliasi berdasarkan aturan yang telah ditetapkan.
+5. Sistem memeriksa kelengkapan pernyataan setoran booth yang diwajibkan.
+6. Hasil validasi menampilkan status keseluruhan serta daftar pemeriksaan yang lulus dan perlu perbaikan.
+7. Setiap temuan menjelaskan masalah dan data/aksi yang perlu diperbaiki.
+8. Permohonan tutup periode tidak dapat diajukan jika masih ada temuan yang bersifat memblokir.
+9. Setelah perbaikan, Admin dapat menjalankan validasi ulang.
+
+### US-04.2 — Mencatat pernyataan setoran booth
+Sebagai **Petugas Booth/Admin yang berwenang**, saya ingin mengisi pernyataan setoran booth agar setoran booth pada periode tersebut tercatat dan dapat diverifikasi sebelum tutup periode.
+
+**Acceptance Criteria**
+1. Form menyediakan pilihan booth dan periode.
+2. Form memuat nominal setoran, tanggal setoran, dan keterangan.
+3. Sistem memvalidasi field wajib, format nominal, dan format tanggal.
+4. Nomor referensi dan bukti setoran dapat diminta sesuai kebijakan proses.
+5. Pernyataan tersimpan dengan identitas pengguna dan waktu pencatatan.
+6. Status pernyataan dapat dilihat oleh Admin Keuangan pada pemeriksaan pra-tutup.
+7. Pengguna mendapat konfirmasi berhasil atau pesan kesalahan yang dapat ditindaklanjuti.
+
+---
+
+## FR-05 — Pengesahan tutup periode & perlindungan snapshot
+
+### US-05.1 — Meninjau dan mengesahkan tutup periode
+Sebagai **Supervisor/Approver**, saya ingin meninjau pengajuan tutup periode dan memberikan keputusan agar hanya periode yang memenuhi persyaratan yang disahkan sebagai final.
+
+**Acceptance Criteria**
+1. Approver dapat melihat identitas periode dan ringkasan posisi dana.
+2. Approver dapat melihat hasil validasi pra-tutup dan pernyataan setoran booth.
+3. Approver dapat memilih keputusan Setujui atau Tolak.
+4. Penolakan wajib disertai alasan.
+5. Keputusan mencatat identitas approver dan waktu keputusan secara otomatis.
+6. Pengajuan yang ditolak kembali ke proses perbaikan dan validasi ulang.
+7. Snapshot hanya dibuat setelah pengesahan berhasil.
+
+### US-05.2 — Melindungi snapshot periode
+Sebagai **Admin Keuangan/Auditor**, saya ingin snapshot periode yang telah disahkan terlindungi dari perubahan agar laporan final tetap konsisten dan dapat ditelusuri.
+
+**Acceptance Criteria**
+1. Snapshot menyimpan ringkasan posisi dana dan referensi data pada saat pengesahan.
+2. Snapshot memiliki identitas periode, waktu pembuatan, dan identitas approver.
+3. Snapshot final hanya dapat dilihat oleh pengguna yang memiliki hak akses.
+4. Snapshot bersifat read-only pada alur operasional normal.
+5. Perubahan transaksi setelah periode ditutup tidak mengubah snapshot final.
+6. Sistem menampilkan status periode **Ditutup**.
+7. Jika pembukaan kembali periode diperbolehkan, tindakan tersebut harus melalui otorisasi khusus dan tercatat pada audit trail.
+8. Kegagalan pembuatan snapshot tidak boleh menyebabkan periode ditandai Ditutup.
+
+---
+
+## Alur status periode yang disarankan
+
+`Draft → Validasi Pra-Tutup → Siap Diajukan → Menunggu Persetujuan → Ditolak / Disetujui → Ditutup`
+
+- **Ditolak:** kembali ke proses perbaikan dan validasi ulang.
+- **Disetujui:** sistem membuat snapshot final.
+- **Ditutup:** periode terkunci dari perubahan operasional normal.
