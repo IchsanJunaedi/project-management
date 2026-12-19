@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR04"
+                  targetNamespace="http://bmtz.tazkia.ac.id/bpmn/k08/fr04">
+  <bpmn:collaboration id="Collaboration_FR04">
+    <bpmn:participant id="Participant_Koordinator" name="Koordinator Booth (Penyerah)" processRef="Process_Koordinator_T04"/>
+    <bpmn:participant id="Participant_Keuangan" name="Bagian Keuangan BMTZ &amp; Sistem K8 (Penerima)" processRef="Process_Keuangan_T05"/>
+    <bpmn:messageFlow id="MessageFlow_Handover2" name="T-04: Penyerahan Kas &amp; Rincian Pecahan" sourceRef="Task_T04_Submit" targetRef="Task_SavePending"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Koordinator_T04" isExecutable="false">
+    <bpmn:startEvent id="Start_AfterMatch" name="Kas Siap Diserahkan ke Keuangan"/>
+    <bpmn:userTask id="Task_T04_Prepare" name="Siapkan Rincian Pecahan Uang Tahap 2"/>
+    <bpmn:userTask id="Task_T04_Submit" name="T-04: Serahkan Kas &amp; Konfirmasi Koordinator"/>
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="Start_AfterMatch" targetRef="Task_T04_Prepare"/>
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_T04_Prepare" targetRef="Task_T04_Submit"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Keuangan_T05" isExecutable="false">
+    <bpmn:serviceTask id="Task_SavePending" name="Simpan Transaksi ACID (Status: MENUNGGU_KONFIRMASI)"/>
+    <bpmn:userTask id="Task_T05_Verify" name="T-05: Periksa &amp; Validasi Ulang Pecahan Uang"/>
+    <bpmn:exclusiveGateway id="Gateway_TwoParty" name="Kedua Pihak Sudah Konfirmasi?"/>
+    <bpmn:serviceTask id="Task_MarkReady" name="Tetapkan SELESAI (Siap Setor) &amp; Catat Audit Log"/>
+    <bpmn:endEvent id="End_ReadyToDeposit" name="Dana Siap Setor ke Bank (Lanjut FR-05)"/>
+    <bpmn:intermediateCatchEvent id="Wait_FinanceConfirm" name="Tetap MENUNGGU_KONFIRMASI"/>
+
+    <bpmn:sequenceFlow id="Flow_F1" sourceRef="Task_SavePending" targetRef="Task_T05_Verify"/>
+    <bpmn:sequenceFlow id="Flow_F2" sourceRef="Task_T05_Verify" targetRef="Gateway_TwoParty"/>
+    <bpmn:sequenceFlow id="Flow_F_Yes" name="Ya" sourceRef="Gateway_TwoParty" targetRef="Task_MarkReady"/>
+    <bpmn:sequenceFlow id="Flow_F_No" name="Belum" sourceRef="Gateway_TwoParty" targetRef="Wait_FinanceConfirm"/>
+    <bpmn:sequenceFlow id="Flow_F_Retry" sourceRef="Wait_FinanceConfirm" targetRef="Task_T05_Verify"/>
+    <bpmn:sequenceFlow id="Flow_F3" sourceRef="Task_MarkReady" targetRef="End_ReadyToDeposit"/>
+  </bpmn:process>
+</bpmn:definitions>
