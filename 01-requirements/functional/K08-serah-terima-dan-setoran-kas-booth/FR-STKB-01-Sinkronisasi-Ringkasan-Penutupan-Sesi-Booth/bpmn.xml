@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR01"
+                  targetNamespace="http://bmtz.tazkia.ac.id/bpmn/k08/fr01">
+  <bpmn:collaboration id="Collaboration_FR01">
+    <bpmn:participant id="Participant_K7" name="Kelompok 7 — Penerimaan Donasi di Booth (Hulu)" processRef="Process_K7"/>
+    <bpmn:participant id="Participant_K8" name="Kelompok 8 — Sistem &amp; Koordinator Booth (FR-01)" processRef="Process_FR01"/>
+    <bpmn:messageFlow id="MessageFlow_IF01" name="IF-01: JSON Ringkasan Sesi (Timeout &lt;= 2s)" sourceRef="Task_K7_SendSummary" targetRef="Task_ValidatePayload"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_K7" isExecutable="false">
+    <bpmn:startEvent id="Start_SessionClosed" name="Sesi Booth Ditutup"/>
+    <bpmn:serviceTask id="Task_K7_SendSummary" name="Sediakan Ringkasan Penutupan Sesi via REST API"/>
+    <bpmn:sequenceFlow id="Flow_K7_1" sourceRef="Start_SessionClosed" targetRef="Task_K7_SendSummary"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_FR01" isExecutable="false">
+    <bpmn:startEvent id="Start_SyncRequest" name="Mulai Sinkronisasi"/>
+    <bpmn:userTask id="Task_TriggerSync" name="Tarik Ringkasan Sesi (Filter Tanggal)"/>
+    <bpmn:serviceTask id="Task_ValidatePayload" name="Validasi Skema Payload IF-01 &amp; Timeout"/>
+    <bpmn:exclusiveGateway id="Gateway_Valid" name="Payload Valid &amp; &lt;= 2s?"/>
+    <bpmn:serviceTask id="Task_SaveSummary" name="Simpan sesi_booth_ringkasan (Status TERSINKRON)"/>
+    <bpmn:endEvent id="End_Synced" name="Sesi Tersinkron"/>
+    <bpmn:serviceTask id="Task_HandleError" name="Rollback &amp; Tampilkan Error Bahasa Indonesia"/>
+    <bpmn:endEvent id="End_Error" name="Sinkronisasi Gagal"/>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_SyncRequest" targetRef="Task_TriggerSync"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_TriggerSync" targetRef="Task_ValidatePayload"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ValidatePayload" targetRef="Gateway_Valid"/>
+    <bpmn:sequenceFlow id="Flow_Yes" name="Ya" sourceRef="Gateway_Valid" targetRef="Task_SaveSummary"/>
+    <bpmn:sequenceFlow id="Flow_No" name="Tidak" sourceRef="Gateway_Valid" targetRef="Task_HandleError"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_SaveSummary" targetRef="End_Synced"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_HandleError" targetRef="End_Error"/>
+  </bpmn:process>
+</bpmn:definitions>
