@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FR_K08_07" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_FR_K08_07">
+    <bpmn:participant id="Participant_K8" name="FR-07: Pencatatan, Penelusuran, dan Penyelesaian Selisih Kas" processRef="Process_FR_K08_07" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR_K08_07" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Koordinator" name="Koordinator Booth / Petugas">
+        <bpmn:flowNodeRef>StartEvent_Selisih</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_T09_Klarifikasi</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Keuangan" name="Bagian Keuangan BMTZ">
+        <bpmn:flowNodeRef>Task_T10_UpdateStatus</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ValidasiPenyelesaian</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_T11_TetapkanPenyelesaian</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Selesai</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_Selisih" name="Selisih Kas Tercatat (T-03 / T-07)">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_T09_Klarifikasi" name="T-09: Klarifikasi hitung ulang &amp; kronologi">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_T10_UpdateStatus" name="T-10: Perbarui status selisih (DALAM_PENELUSURAN)">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ValidasiPenyelesaian" name="Keterangan Penyelesaian Diisi?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ya</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tidak</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_T11_TetapkanPenyelesaian" name="T-11: Tetapkan penyelesaian tertulis &amp; status SELESAI">
+      <bpmn:incoming>Flow_Ya</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_Selesai" name="Tiket Selisih Kas SELESAI (Tersimpan Permanen)">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Selisih" targetRef="Task_T09_Klarifikasi" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_T09_Klarifikasi" targetRef="Task_T10_UpdateStatus" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_T10_UpdateStatus" targetRef="Gateway_ValidasiPenyelesaian" />
+    <bpmn:sequenceFlow id="Flow_Ya" name="Ya" sourceRef="Gateway_ValidasiPenyelesaian" targetRef="Task_T11_TetapkanPenyelesaian" />
+    <bpmn:sequenceFlow id="Flow_Tidak" name="Tidak (Ditolak)" sourceRef="Gateway_ValidasiPenyelesaian" targetRef="Task_T10_UpdateStatus" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_T11_TetapkanPenyelesaian" targetRef="EndEvent_Selesai" />
+  </bpmn:process>
+</bpmn:definitions>
