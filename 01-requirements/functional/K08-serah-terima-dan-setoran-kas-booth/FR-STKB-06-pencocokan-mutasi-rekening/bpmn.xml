@@ -1,0 +1,111 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    id="Definitions_FR_STKB_06"
+    targetNamespace="http://baitulmaltazkia.org/bpmn/FR-STKB-06">
+
+  <bpmn:process
+      id="Process_FR_STKB_06"
+      name="Pencocokan Setoran Bank dengan Mutasi Rekening"
+      isExecutable="false">
+
+    <bpmn:startEvent
+        id="StartEvent_1"
+        name="Data mutasi tersedia"/>
+
+    <bpmn:task
+        id="Task_1"
+        name="Menerima data mutasi setoran tunai melalui API IF-02"/>
+
+    <bpmn:task
+        id="Task_2"
+        name="Menampilkan data mutasi untuk proses pencocokan"/>
+
+    <bpmn:task
+        id="Task_3"
+        name="Memilih catatan setoran bank yang akan dicocokkan"/>
+
+    <bpmn:task
+        id="Task_4"
+        name="Memeriksa status penggunaan baris mutasi"/>
+
+    <bpmn:exclusiveGateway
+        id="Gateway_1"
+        name="Apakah mutasi sudah TERCOCOKKAN?"/>
+
+    <bpmn:task
+        id="Task_5"
+        name="Menolak pencocokan dan mengembalikan HTTP 422: Mutasi sudah digunakan"/>
+
+    <bpmn:task
+        id="Task_6"
+        name="Mencocokkan mutasi dengan catatan setoran"/>
+
+    <bpmn:task
+        id="Task_7"
+        name="Menetapkan status mutasi menjadi TERCOCOKKAN"/>
+
+    <bpmn:endEvent
+        id="EndEvent_Success"
+        name="Pencocokan berhasil"/>
+
+    <bpmn:endEvent
+        id="EndEvent_Rejected"
+        name="Pencocokan ditolak"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_1"
+        sourceRef="StartEvent_1"
+        targetRef="Task_1"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_2"
+        sourceRef="Task_1"
+        targetRef="Task_2"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_3"
+        sourceRef="Task_2"
+        targetRef="Task_3"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_4"
+        sourceRef="Task_3"
+        targetRef="Task_4"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_5"
+        sourceRef="Task_4"
+        targetRef="Gateway_1"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_AlreadyMatched"
+        name="Ya"
+        sourceRef="Gateway_1"
+        targetRef="Task_5"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_NotMatched"
+        name="Tidak"
+        sourceRef="Gateway_1"
+        targetRef="Task_6"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_6"
+        sourceRef="Task_5"
+        targetRef="EndEvent_Rejected"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_7"
+        sourceRef="Task_6"
+        targetRef="Task_7"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_8"
+        sourceRef="Task_7"
+        targetRef="EndEvent_Success"/>
+
+  </bpmn:process>
+</bpmn:definitions>
