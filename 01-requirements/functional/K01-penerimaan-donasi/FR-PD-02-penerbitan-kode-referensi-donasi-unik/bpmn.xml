@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_PD_02"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+
+  <bpmn:collaboration id="Collaboration_FR_PD_02">
+    <bpmn:participant id="Participant_Pengguna" name="Donatur / Staf Penerimaan Donasi" processRef="Process_Pengguna_FR_PD_02" />
+    <bpmn:participant id="Participant_SistemK01" name="Sistem Penerimaan Donasi Baitulmal Tazkia (K01)" processRef="Process_Sistem_FR_PD_02" />
+    <bpmn:messageFlow id="MsgFlow_KirimPengajuan" sourceRef="Task_IsiFormDonasi" targetRef="StartEvent_TerimaPengajuan" />
+    <bpmn:messageFlow id="MsgFlow_KirimHasilKode" sourceRef="Task_KirimKodeReferensi" targetRef="EndEvent_TerimaKode" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Pengguna_FR_PD_02" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_MulaiPengajuan" name="Mulai Pengajuan Penerbitan Kode">
+      <bpmn:outgoing>Flow_P1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_IsiFormDonasi" name="Isi Program, Nominal, Kanal &amp; Klik Terbitkan Kode Referensi">
+      <bpmn:incoming>Flow_P1</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_TerimaKode" name="Kode Referensi Unik Diterima &amp; Disalin">
+      <bpmn:incoming>Flow_P2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_P1" sourceRef="StartEvent_MulaiPengajuan" targetRef="Task_IsiFormDonasi" />
+    <bpmn:sequenceFlow id="Flow_P2" sourceRef="Task_IsiFormDonasi" targetRef="EndEvent_TerimaKode" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_Sistem_FR_PD_02" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_TerimaPengajuan" name="Terima Permintaan Penerbitan Kode">
+      <bpmn:outgoing>Flow_S1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_ValidasiInput" name="Validasi Program, Nominal &amp; Kanal Pembayaran">
+      <bpmn:incoming>Flow_S1</bpmn:incoming>
+      <bpmn:outgoing>Flow_S2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Validasi" name="Data Valid?" default="Flow_TidakValid">
+      <bpmn:incoming>Flow_S2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_TidakValid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_GagalValidasi" name="Kembalikan Pesan Error Validasi">
+      <bpmn:incoming>Flow_TidakValid</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_GenerateKode" name="Bangkitkan Kode Referensi Unik (DON-YYYYMMDD-XXXXXX)">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming>
+      <bpmn:incoming>Flow_UlangGenerate</bpmn:incoming>
+      <bpmn:outgoing>Flow_S3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_CekUnik" name="Kode Unik di Database?" default="Flow_UlangGenerate">
+      <bpmn:incoming>Flow_S3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Unik</bpmn:outgoing>
+      <bpmn:outgoing>Flow_UlangGenerate</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_SimpanReferensi" name="Simpan Transaksi (Status PENDING &amp; Waktu Kedaluwarsa)">
+      <bpmn:incoming>Flow_Unik</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Task_KirimKodeReferensi" name="Tampilkan Kode Referensi Unik &amp; Detail Ringkasan">
+      <bpmn:incoming>Flow_S4</bpmn:incoming>
+      <bpmn:outgoing>Flow_S5</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_KodeTerbit" name="Kode Referensi Unik Aktif Diterbitkan">
+      <bpmn:incoming>Flow_S5</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="StartEvent_TerimaPengajuan" targetRef="Task_ValidasiInput" />
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_ValidasiInput" targetRef="Gateway_Validasi" />
+    <bpmn:sequenceFlow id="Flow_Valid" name="Ya" sourceRef="Gateway_Validasi" targetRef="Task_GenerateKode" />
+    <bpmn:sequenceFlow id="Flow_TidakValid" name="Tidak" sourceRef="Gateway_Validasi" targetRef="EndEvent_GagalValidasi" />
+    <bpmn:sequenceFlow id="Flow_S3" sourceRef="Task_GenerateKode" targetRef="Gateway_CekUnik" />
+    <bpmn:sequenceFlow id="Flow_Unik" name="Ya" sourceRef="Gateway_CekUnik" targetRef="Task_SimpanReferensi" />
+    <bpmn:sequenceFlow id="Flow_UlangGenerate" name="Duplikat (Retry)" sourceRef="Gateway_CekUnik" targetRef="Task_GenerateKode" />
+    <bpmn:sequenceFlow id="Flow_S4" sourceRef="Task_SimpanReferensi" targetRef="Task_KirimKodeReferensi" />
+    <bpmn:sequenceFlow id="Flow_S5" sourceRef="Task_KirimKodeReferensi" targetRef="EndEvent_KodeTerbit" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_PD_02">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_PD_02" bpmnElement="Collaboration_FR_PD_02">
+      <bpmndi:BPMNShape id="Shape_Participant_Pengguna" bpmnElement="Participant_Pengguna" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1120" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_SistemK01" bpmnElement="Participant_SistemK01" isHorizontal="true">
+        <dc:Bounds x="160" y="280" width="1120" height="290" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Pengguna" bpmnElement="StartEvent_MulaiPengajuan">
+        <dc:Bounds x="230" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Pengguna" bpmnElement="Task_IsiFormDonasi">
+        <dc:Bounds x="320" y="120" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Pengguna" bpmnElement="EndEvent_TerimaKode">
+        <dc:Bounds x="1110" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Sistem" bpmnElement="StartEvent_TerimaPengajuan">
+        <dc:Bounds x="230" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Validasi" bpmnElement="Task_ValidasiInput">
+        <dc:Bounds x="320" y="350" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Validasi" bpmnElement="Gateway_Validasi" isMarkerVisible="true">
+        <dc:Bounds x="525" y="365" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_GagalValidasi" bpmnElement="EndEvent_GagalValidasi">
+        <dc:Bounds x="532" y="482" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Generate" bpmnElement="Task_GenerateKode">
+        <dc:Bounds x="630" y="350" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_CekUnik" bpmnElement="Gateway_CekUnik" isMarkerVisible="true">
+        <dc:Bounds x="835" y="365" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Simpan" bpmnElement="Task_SimpanReferensi">
+        <dc:Bounds x="935" y="350" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Kirim" bpmnElement="Task_KirimKodeReferensi">
+        <dc:Bounds x="935" y="460" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_KodeTerbit" bpmnElement="EndEvent_KodeTerbit">
+        <dc:Bounds x="1142" y="482" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_P1" bpmnElement="Flow_P1">
+        <di:waypoint x="266" y="160" />
+        <di:waypoint x="320" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_P2" bpmnElement="Flow_P2">
+        <di:waypoint x="500" y="160" />
+        <di:waypoint x="1110" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S1" bpmnElement="Flow_S1">
+        <di:waypoint x="266" y="390" />
+        <di:waypoint x="320" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S2" bpmnElement="Flow_S2">
+        <di:waypoint x="480" y="390" />
+        <di:waypoint x="525" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Valid" bpmnElement="Flow_Valid">
+        <di:waypoint x="575" y="390" />
+        <di:waypoint x="630" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_TidakValid" bpmnElement="Flow_TidakValid">
+        <di:waypoint x="550" y="415" />
+        <di:waypoint x="550" y="482" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S3" bpmnElement="Flow_S3">
+        <di:waypoint x="790" y="390" />
+        <di:waypoint x="835" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Unik" bpmnElement="Flow_Unik">
+        <di:waypoint x="885" y="390" />
+        <di:waypoint x="935" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_UlangGenerate" bpmnElement="Flow_UlangGenerate">
+        <di:waypoint x="860" y="415" />
+        <di:waypoint x="860" y="465" />
+        <di:waypoint x="710" y="465" />
+        <di:waypoint x="710" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S4" bpmnElement="Flow_S4">
+        <di:waypoint x="1010" y="430" />
+        <di:waypoint x="1010" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S5" bpmnElement="Flow_S5">
+        <di:waypoint x="1085" y="500" />
+        <di:waypoint x="1142" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_KirimPengajuan" bpmnElement="MsgFlow_KirimPengajuan">
+        <di:waypoint x="410" y="200" />
+        <di:waypoint x="410" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_KirimHasilKode" bpmnElement="MsgFlow_KirimHasilKode">
+        <di:waypoint x="1128" y="460" />
+        <di:waypoint x="1128" y="178" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
