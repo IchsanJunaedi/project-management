@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR002"
+                  targetNamespace="http://bmtz.org/bpmn/k06/fr-002">
+  <bpmn:collaboration id="Collaboration_FR002">
+    <bpmn:participant id="Participant_FR002" name="FR-002 Pemantauan Capaian Donasi" processRef="Process_FR002"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR002" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR002">
+      <bpmn:lane id="Lane_Admin" name="Penggalang Dana / Admin Program">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BukaDashboard</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SetFilter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_LihatRincian</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem BMTZ">
+        <bpmn:flowNodeRef>Task_ValidasiFilter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_FilterValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TampilCapaian</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UpdateOtomatis</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Gateway" name="Payment Gateway (Callback)">
+        <bpmn:flowNodeRef>StartEvent_Callback</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Mulai Pantau">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_BukaDashboard" name="Buka Halaman Pemantauan Capaian">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_SetFilter" name="Isi Filter Program, Tanggal &amp; Status">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:incoming>Flow_Loop</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ValidasiFilter" name="Validasi program_filter, start_date, end_date &amp; status_filter">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_FilterValid" name="Valid?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tidak</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Ya</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_TampilCapaian" name="Tampilkan Rekap Donatur, Total Dana &amp; Status Tautan">
+      <bpmn:incoming>Flow_Ya</bpmn:incoming>
+      <bpmn:incoming>Flow_UpdateDone</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="StartEvent_Callback" name="Callback Pembayaran Berhasil">
+      <bpmn:outgoing>Flow_CB</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_UpdateOtomatis" name="Perbarui Capaian Otomatis (&lt;= 5 detik)">
+      <bpmn:incoming>Flow_CB</bpmn:incoming>
+      <bpmn:outgoing>Flow_UpdateDone</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_LihatRincian" name="Lihat Rincian Transaksi &amp; Donatur">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_1" name="Selesai">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_BukaDashboard"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_BukaDashboard" targetRef="Task_SetFilter"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_SetFilter" targetRef="Task_ValidasiFilter"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_ValidasiFilter" targetRef="Gateway_FilterValid"/>
+    <bpmn:sequenceFlow id="Flow_Tidak" name="Tidak" sourceRef="Gateway_FilterValid" targetRef="Task_SetFilter"/>
+    <bpmn:sequenceFlow id="Flow_Loop" sourceRef="Gateway_FilterValid" targetRef="Task_SetFilter"/>
+    <bpmn:sequenceFlow id="Flow_Ya" name="Ya" sourceRef="Gateway_FilterValid" targetRef="Task_TampilCapaian"/>
+    <bpmn:sequenceFlow id="Flow_CB" sourceRef="StartEvent_Callback" targetRef="Task_UpdateOtomatis"/>
+    <bpmn:sequenceFlow id="Flow_UpdateDone" sourceRef="Task_UpdateOtomatis" targetRef="Task_TampilCapaian"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_TampilCapaian" targetRef="Task_LihatRincian"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_LihatRincian" targetRef="EndEvent_1"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR002">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR002" bpmnElement="Collaboration_FR002">
+      <bpmndi:BPMNShape id="Participant_FR002_di" bpmnElement="Participant_FR002" isHorizontal="true">
+        <dc:Bounds x="100" y="50" width="1120" height="510"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Admin_di" bpmnElement="Lane_Admin" isHorizontal="true">
+        <dc:Bounds x="130" y="50" width="1090" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_di" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="130" y="220" width="1090" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Gateway_di" bpmnElement="Lane_Gateway" isHorizontal="true">
+        <dc:Bounds x="130" y="390" width="1090" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="165" y="117" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BukaDashboard_di" bpmnElement="Task_BukaDashboard">
+        <dc:Bounds x="235" y="95" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SetFilter_di" bpmnElement="Task_SetFilter">
+        <dc:Bounds x="420" y="95" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidasiFilter_di" bpmnElement="Task_ValidasiFilter">
+        <dc:Bounds x="420" y="265" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_FilterValid_di" bpmnElement="Gateway_FilterValid" isMarkerVisible="true">
+        <dc:Bounds x="620" y="280" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TampilCapaian_di" bpmnElement="Task_TampilCapaian">
+        <dc:Bounds x="720" y="265" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Callback_di" bpmnElement="StartEvent_Callback">
+        <dc:Bounds x="520" y="457" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UpdateOtomatis_di" bpmnElement="Task_UpdateOtomatis">
+        <dc:Bounds x="720" y="435" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LihatRincian_di" bpmnElement="Task_LihatRincian">
+        <dc:Bounds x="720" y="95" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="960" y="117" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

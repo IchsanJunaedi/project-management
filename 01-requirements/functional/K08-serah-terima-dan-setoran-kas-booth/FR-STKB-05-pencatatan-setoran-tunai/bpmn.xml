@@ -1,0 +1,107 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    id="Definitions_FR_STKB_05"
+    targetNamespace="http://baitulmaltazkia.org/bpmn/FR-STKB-05">
+
+  <bpmn:process
+      id="Process_FR_STKB_05"
+      name="Pencatatan Setoran Tunai ke Rekening Bank dan Bukti Setor"
+      isExecutable="false">
+
+    <bpmn:startEvent
+        id="StartEvent_1"
+        name="Mulai"/>
+
+    <bpmn:task
+        id="Task_1"
+        name="Membuka menu pencatatan setoran bank"/>
+
+    <bpmn:task
+        id="Task_2"
+        name="Mengisi identitas penyetor, rekening tujuan, tanggal dan waktu, nominal, serta referensi serah terima"/>
+
+    <bpmn:task
+        id="Task_3"
+        name="Mengunggah bukti setor (JPG, PNG, atau PDF)"/>
+
+    <bpmn:task
+        id="Task_4"
+        name="Memvalidasi kelengkapan data dan format bukti setor"/>
+
+    <bpmn:exclusiveGateway
+        id="Gateway_1"
+        name="Apakah data valid?"/>
+
+    <bpmn:task
+        id="Task_5"
+        name="Menampilkan pesan kesalahan dan meminta perbaikan data"/>
+
+    <bpmn:task
+        id="Task_6"
+        name="Menyimpan data dan membuat tiket setoran"/>
+
+    <bpmn:task
+        id="Task_7"
+        name="Memberikan status MENUNGGU_REKONSILIASI_MUTASI"/>
+
+    <bpmn:endEvent
+        id="EndEvent_1"
+        name="Pencatatan setoran selesai"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_1"
+        sourceRef="StartEvent_1"
+        targetRef="Task_1"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_2"
+        sourceRef="Task_1"
+        targetRef="Task_2"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_3"
+        sourceRef="Task_2"
+        targetRef="Task_3"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_4"
+        sourceRef="Task_3"
+        targetRef="Task_4"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_5"
+        sourceRef="Task_4"
+        targetRef="Gateway_1"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_Invalid"
+        name="Tidak"
+        sourceRef="Gateway_1"
+        targetRef="Task_5"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_Valid"
+        name="Ya"
+        sourceRef="Gateway_1"
+        targetRef="Task_6"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_6"
+        sourceRef="Task_5"
+        targetRef="Task_2"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_7"
+        sourceRef="Task_6"
+        targetRef="Task_7"/>
+
+    <bpmn:sequenceFlow
+        id="Flow_8"
+        sourceRef="Task_7"
+        targetRef="EndEvent_1"/>
+
+  </bpmn:process>
+</bpmn:definitions>

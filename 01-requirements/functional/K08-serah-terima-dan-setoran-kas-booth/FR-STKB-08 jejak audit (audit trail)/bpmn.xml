@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FR_K08_08" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_FR_K08_08">
+    <bpmn:participant id="Participant_K8_Audit" name="FR-08: Jejak Audit Permanen dan Ringkasan Rekonsiliasi" processRef="Process_FR_K08_08" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR_K08_08" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_Audit">
+      <bpmn:lane id="Lane_SistemAudit" name="Sistem Audit &amp; Rekonsiliasi">
+        <bpmn:flowNodeRef>StartEvent_AktivitasMasuk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CatatLogAppendOnly</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_HitungRingkasanRekonsiliasi</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_AuditorKeuangan" name="Bagian Keuangan / Pimpinan / Auditor">
+        <bpmn:flowNodeRef>Task_FilterRiwayatDanLaporan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_LaporanSiap</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_AktivitasMasuk" name="Aksi Serah Terima / Setoran / Selisih Terjadi">
+      <bpmn:outgoing>Flow_A1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_CatatLogAppendOnly" name="Simpan Log Permanen (Append-Only, Tanpa Edit/Hapus)">
+      <bpmn:incoming>Flow_A1</bpmn:incoming>
+      <bpmn:outgoing>Flow_A2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_HitungRingkasanRekonsiliasi" name="Perbarui Metrik Ringkasan Rekonsiliasi">
+      <bpmn:incoming>Flow_A2</bpmn:incoming>
+      <bpmn:outgoing>Flow_A3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_FilterRiwayatDanLaporan" name="Filter Riwayat Aktivitas &amp; Tinjau Ringkasan Rekonsiliasi">
+      <bpmn:incoming>Flow_A3</bpmn:incoming>
+      <bpmn:outgoing>Flow_A4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_LaporanSiap" name="Jejak Audit &amp; Ringkasan Tersaji">
+      <bpmn:incoming>Flow_A4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_A1" sourceRef="StartEvent_AktivitasMasuk" targetRef="Task_CatatLogAppendOnly" />
+    <bpmn:sequenceFlow id="Flow_A2" sourceRef="Task_CatatLogAppendOnly" targetRef="Task_HitungRingkasanRekonsiliasi" />
+    <bpmn:sequenceFlow id="Flow_A3" sourceRef="Task_HitungRingkasanRekonsiliasi" targetRef="Task_FilterRiwayatDanLaporan" />
+    <bpmn:sequenceFlow id="Flow_A4" sourceRef="Task_FilterRiwayatDanLaporan" targetRef="EndEvent_LaporanSiap" />
+  </bpmn:process>
+</bpmn:definitions>
