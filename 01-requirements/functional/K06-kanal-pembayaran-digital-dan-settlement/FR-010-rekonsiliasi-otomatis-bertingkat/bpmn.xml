@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_FR010" targetNamespace="http://bmtz.org/k06/fr010">
+  <bpmn:process id="Process_FR010" name="Rekonsiliasi Otomatis Bertingkat" isExecutable="false">
+    <bpmn:startEvent id="Start_10" name="Mulai Rekonsiliasi"/>
+    <bpmn:task id="Task_10_1" name="Tahap 1: Cocokkan Kode Rujukan"/>
+    <bpmn:task id="Task_10_2" name="Tahap 2: Cocokkan Nominal &amp; Toleransi Tanggal"/>
+    <bpmn:exclusiveGateway id="GW_10" name="Cocok?"/>
+    <bpmn:task id="Task_10_3" name="Tandai Tercocokkan"/>
+    <bpmn:task id="Task_10_4" name="Masuk Daftar Selisih (FR-011)"/>
+    <bpmn:endEvent id="End_10" name="Selesai"/>
+    <bpmn:sequenceFlow id="F10_1" sourceRef="Start_10" targetRef="Task_10_1"/>
+    <bpmn:sequenceFlow id="F10_2" sourceRef="Task_10_1" targetRef="Task_10_2"/>
+    <bpmn:sequenceFlow id="F10_3" sourceRef="Task_10_2" targetRef="GW_10"/>
+    <bpmn:sequenceFlow id="F10_4" name="Ya" sourceRef="GW_10" targetRef="Task_10_3"/>
+    <bpmn:sequenceFlow id="F10_5" name="Tidak" sourceRef="GW_10" targetRef="Task_10_4"/>
+    <bpmn:sequenceFlow id="F10_6" sourceRef="Task_10_3" targetRef="End_10"/>
+    <bpmn:sequenceFlow id="F10_7" sourceRef="Task_10_4" targetRef="End_10"/>
+  </bpmn:process>
+</bpmn:definitions>

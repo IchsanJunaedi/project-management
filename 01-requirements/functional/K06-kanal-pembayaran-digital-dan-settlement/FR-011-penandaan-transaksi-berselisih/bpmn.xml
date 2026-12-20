@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_FR011" targetNamespace="http://bmtz.org/k06/fr011">
+  <bpmn:process id="Process_FR011" name="Penandaan Transaksi Berselisih" isExecutable="false">
+    <bpmn:startEvent id="Start_11" name="Transaksi Tidak Cocok"/>
+    <bpmn:task id="Task_11_1" name="Klasifikasi Dugaan Penyebab Selisih"/>
+    <bpmn:task id="Task_11_2" name="Tampilkan pada Daftar Transaksi Berselisih"/>
+    <bpmn:task id="Task_11_3" name="Tindak Lanjut Staf Keuangan"/>
+    <bpmn:endEvent id="End_11" name="Selesai"/>
+    <bpmn:sequenceFlow id="F11_1" sourceRef="Start_11" targetRef="Task_11_1"/>
+    <bpmn:sequenceFlow id="F11_2" sourceRef="Task_11_1" targetRef="Task_11_2"/>
+    <bpmn:sequenceFlow id="F11_3" sourceRef="Task_11_2" targetRef="Task_11_3"/>
+    <bpmn:sequenceFlow id="F11_4" sourceRef="Task_11_3" targetRef="End_11"/>
+  </bpmn:process>
+</bpmn:definitions>

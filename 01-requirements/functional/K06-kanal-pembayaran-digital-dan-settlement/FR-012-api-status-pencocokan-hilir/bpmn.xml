@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_FR012" targetNamespace="http://bmtz.org/k06/fr012">
+  <bpmn:process id="Process_FR012" name="API Status Pencocokan Hilir" isExecutable="false">
+    <bpmn:startEvent id="Start_12" name="Permintaan API Hilir"/>
+    <bpmn:task id="Task_12_1" name="Validasi Parameter Rentang Tanggal (Maks. 31 Hari)"/>
+    <bpmn:exclusiveGateway id="GW_12" name="Valid?"/>
+    <bpmn:task id="Task_12_2" name="Kirim Respons 400 Bad Request"/>
+    <bpmn:task id="Task_12_3" name="Kirim JSON Status &amp; Catat Log Akses (200 OK)"/>
+    <bpmn:endEvent id="End_12" name="Selesai"/>
+    <bpmn:sequenceFlow id="F12_1" sourceRef="Start_12" targetRef="Task_12_1"/>
+    <bpmn:sequenceFlow id="F12_2" sourceRef="Task_12_1" targetRef="GW_12"/>
+    <bpmn:sequenceFlow id="F12_3" name="Tidak" sourceRef="GW_12" targetRef="Task_12_2"/>
+    <bpmn:sequenceFlow id="F12_4" name="Ya" sourceRef="GW_12" targetRef="Task_12_3"/>
+    <bpmn:sequenceFlow id="F12_5" sourceRef="Task_12_2" targetRef="End_12"/>
+    <bpmn:sequenceFlow id="F12_6" sourceRef="Task_12_3" targetRef="End_12"/>
+  </bpmn:process>
+</bpmn:definitions>

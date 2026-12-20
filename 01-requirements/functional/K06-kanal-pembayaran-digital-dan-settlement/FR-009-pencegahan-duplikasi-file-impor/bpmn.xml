@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_FR009" targetNamespace="http://bmtz.org/k06/fr009">
+  <bpmn:process id="Process_FR009" name="Pencegahan Duplikasi File Impor" isExecutable="false">
+    <bpmn:startEvent id="Start_09" name="Mulai Unggah File"/>
+    <bpmn:task id="Task_09_1" name="Hitung Checksum SHA-256 &amp; Cek Rentang Tanggal"/>
+    <bpmn:exclusiveGateway id="GW_09" name="File Duplikat?"/>
+    <bpmn:task id="Task_09_2" name="Tolak Unggahan &amp; Tampilkan Peringatan"/>
+    <bpmn:task id="Task_09_3" name="Simpan &amp; Lanjut Impor File"/>
+    <bpmn:endEvent id="End_09" name="Selesai"/>
+    <bpmn:sequenceFlow id="F09_1" sourceRef="Start_09" targetRef="Task_09_1"/>
+    <bpmn:sequenceFlow id="F09_2" sourceRef="Task_09_1" targetRef="GW_09"/>
+    <bpmn:sequenceFlow id="F09_3" name="Ya" sourceRef="GW_09" targetRef="Task_09_2"/>
+    <bpmn:sequenceFlow id="F09_4" name="Tidak" sourceRef="GW_09" targetRef="Task_09_3"/>
+    <bpmn:sequenceFlow id="F09_5" sourceRef="Task_09_2" targetRef="End_09"/>
+    <bpmn:sequenceFlow id="F09_6" sourceRef="Task_09_3" targetRef="End_09"/>
+  </bpmn:process>
+</bpmn:definitions>
