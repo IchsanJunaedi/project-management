@@ -1,0 +1,8 @@
+[FR-014 UI MOCKUP - SINKRONISASI DONASI KE KELOMPOK HULU]
++-----------------------------------------------------------------------+
+| Ref ID         | Program      | Nominal     | Sync Status | Aksi    |
+| INV-2026-002   | Zakat Maal   | Rp 500.000  | PENDING     | [Sync]  |
+| INV-2026-003   | Wakaf Rutin  | Rp 100.000  | SYNCED      | [Detail]|
++-----------------------------------------------------------------------+
+Idempotency Key : [idem-inv-2026-002-v1______________________________]
+[Kirim ke Hulu]   [Lihat Payload Sintetis]

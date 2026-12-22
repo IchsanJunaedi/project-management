@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_FR014" targetNamespace="http://example.org/bpmn/fr-014">
+  <process id="Process_FR014" isExecutable="false">
+    <startEvent id="Start_14" name="Donasi Terverifikasi" />
+    <task id="Task_Key" name="Cek Idempotency Key" />
+    <exclusiveGateway id="GW_Dup14" name="Sudah Pernah Sync?" />
+    <task id="Task_Sync" name="Kirim ke Kelompok Hulu" />
+    <task id="Task_Skip14" name="Abaikan Replay" />
+    <endEvent id="End_14" name="Selesai" />
+    <sequenceFlow id="SF14_1" sourceRef="Start_14" targetRef="Task_Key" />
+    <sequenceFlow id="SF14_2" sourceRef="Task_Key" targetRef="GW_Dup14" />
+    <sequenceFlow id="SF14_3" sourceRef="GW_Dup14" targetRef="Task_Skip14" name="Ya" />
+    <sequenceFlow id="SF14_4" sourceRef="GW_Dup14" targetRef="Task_Sync" name="Tidak" />
+    <sequenceFlow id="SF14_5" sourceRef="Task_Skip14" targetRef="End_14" />
+    <sequenceFlow id="SF14_6" sourceRef="Task_Sync" targetRef="End_14" />
+  </process>
+</definitions>
