@@ -1,0 +1,7 @@
+[FR-015 UI MOCKUP - AUDIT TRAIL REKONSILIASI]
++-----------------------------------------------------------------------+
+| Timestamp            | Actor   | Ref / Hash     | Transisi         |
+| 2026-12-22T21:00:00Z | fin_01  | sha256..9a1f   | NONE -> IMPORTED |
+| 2026-12-22T21:05:00Z | fin_01  | INV-2026-001   | PENDING -> MATCH |
++-----------------------------------------------------------------------+
+Filter: [Semua Status v]   Cari: [INV-2026________]   [Export CSV Sintetis]
