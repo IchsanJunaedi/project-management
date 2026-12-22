@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_FR013" targetNamespace="http://example.org/bpmn/fr-013">
+  <process id="Process_FR013" isExecutable="false">
+    <startEvent id="Start_13" name="Terima Bukti Manual" />
+    <task id="Task_Match" name="Cocokkan Mutasi &amp; Cek Duplikat" />
+    <exclusiveGateway id="GW_Match" name="Cocok?" />
+    <task id="Task_WA" name="Kirim Konfirmasi WhatsApp" />
+    <task id="Task_Flag" name="Tandai Mismatch / Duplicate" />
+    <endEvent id="End_13" name="Selesai" />
+    <sequenceFlow id="SF13_1" sourceRef="Start_13" targetRef="Task_Match" />
+    <sequenceFlow id="SF13_2" sourceRef="Task_Match" targetRef="GW_Match" />
+    <sequenceFlow id="SF13_3" sourceRef="GW_Match" targetRef="Task_WA" name="Ya" />
+    <sequenceFlow id="SF13_4" sourceRef="GW_Match" targetRef="Task_Flag" name="Tidak" />
+    <sequenceFlow id="SF13_5" sourceRef="Task_WA" targetRef="End_13" />
+    <sequenceFlow id="SF13_6" sourceRef="Task_Flag" targetRef="End_13" />
+  </process>
+</definitions>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_FR015" targetNamespace="http://example.org/bpmn/fr-015">
+  <process id="Process_FR015" isExecutable="false">
+    <startEvent id="Start_15" name="Perubahan Status / Import" />
+    <task id="Task_Hash" name="Cek File Hash &amp; External ID" />
+    <exclusiveGateway id="GW_Dup15" name="Duplikat?" />
+    <task id="Task_Audit" name="Catat Immutable Audit Log" />
+    <task id="Task_Reject15" name="Tandai Duplicate Flagged" />
+    <endEvent id="End_15" name="Selesai" />
+    <sequenceFlow id="SF15_1" sourceRef="Start_15" targetRef="Task_Hash" />
+    <sequenceFlow id="SF15_2" sourceRef="Task_Hash" targetRef="GW_Dup15" />
+    <sequenceFlow id="SF15_3" sourceRef="GW_Dup15" targetRef="Task_Reject15" name="Ya" />
+    <sequenceFlow id="SF15_4" sourceRef="GW_Dup15" targetRef="Task_Audit" name="Tidak" />
+    <sequenceFlow id="SF15_5" sourceRef="Task_Reject15" targetRef="End_15" />
+    <sequenceFlow id="SF15_6" sourceRef="Task_Audit" targetRef="End_15" />
+  </process>
+</definitions>

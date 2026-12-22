@@ -1,12 +1,8 @@
-﻿# FR-015 — Pencatatan Jejak Audit Permanen untuk Pencocokan Manual
+# FR-015: Pencatatan Jejak Audit Rekonsiliasi
 
-* **Prioritas MoSCoW:** Must have
-* **Sumber Kebutuhan:** Baitulmal Tazkia (BMTZ) — Workbook Modul K06
+**User Story**
+Sebagai auditor atau staf keuangan, saya ingin setiap perubahan status rekonsiliasi, sinkronisasi, dan impor file settlement tercatat di audit log yang tidak bisa diubah sembarangan, agar penelusuran selisih dan kepatuhan selalu siap.
 
-## User Story
-Sebagai **Auditor Internal / Manajer Keuangan**, saya ingin setiap tindakan pencocokan manual dan perubahan status selisih tercatat dalam jejak audit (*audit trail*) yang tidak dapat diubah, sehingga akuntabilitas pengelolaan dana umat terjaga.
-
-## Acceptance Criteria
-1. Setiap pencocokan manual (FR-013) atau perubahan status selisih otomatis merekam identitas pengguna, stempel waktu (UTC/WIB), status sebelum, status sesudah, dan alasan perubahan.
-2. Catatan jejak audit bersifat permanen (*immutable/append-only*) dan tidak memiliki fitur ubah maupun hapus di antarmuka maupun API.
-3. Pengguna berwenang dapat menelusuri riwayat audit berdasarkan ID mutasi bank, kode transaksi, atau nama staf keuangan.
+**Acceptance Criteria (Given-When-Then)**
+- **Given** status transaksi atau file settlement berubah, **When** proses selesai, **Then** tersimpan `audit_id`, `actor_id`, timestamp ISO-8601, nilai lama/baru, dan `file_hash` (jika ada).
+- **Given** file settlement dengan `file_hash` dan periode yang sama diunggah ulang, **When** sistem memvalidasi, **Then** ditandai `DUPLICATE_FILE` dan dicatat di audit log tanpa menambah transaksi ganda.

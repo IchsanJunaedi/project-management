@@ -1,7 +1,9 @@
-﻿# Field Validation — FR-014 (Pencatatan Donasi ke Kelompok Hulu)
+# Field Validation — FR-014
 
-| Nama Field | Tipe Data | Wajib | Aturan Validasi | Pesan Error |
+| Field | Tipe | Wajib | Aturan Validasi | Pesan Error |
 | :--- | :--- | :--- | :--- | :--- |
-| `mutation_ref_id` | UUID | Ya | Unik untuk mencegah pengiriman donasi ganda ke kelompok hulu | Transaksi mutasi sudah dikirim ke modul donasi |
-| `donor_name` | String | Ya | Nama donatur atau `Hamba Allah` jika anonim, maks 100 karakter | Nama donatur wajib diisi |
-| `amount` | Numeric | Ya | Harus sama persis dengan nominal kredit pada mutasi bank | Nominal pengiriman tidak sesuai mutasi bank |
+| `reference_id` | string | Ya | Unik per transaksi | Nomor rujukan wajib diisi |
+| `program_id` | string | Ya | Harus terdaftar dan berstatus aktif | Program hulu tidak ditemukan atau tidak aktif |
+| `amount` | decimal | Ya | `> 0`, sesuai batas kanal | Nominal donasi harus lebih dari 0 |
+| `settlement_status` | enum | Ya | `PAID`, `SETTLED` | Status belum layak disinkronkan |
+| `idempotency_key` | string | Ya | Unik per event pengiriman (8–128 karakter) | Idempotency key wajib ada |
