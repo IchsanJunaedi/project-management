@@ -1,8 +1,10 @@
-﻿# Field Validation — FR-013 (Rekonsiliasi Manual & Bukti WhatsApp)
+# Field Validation — FR-013
 
-| Nama Field | Tipe Data | Wajib | Aturan Validasi | Pesan Error |
+| Field | Tipe | Wajib | Aturan Validasi | Pesan Error |
 | :--- | :--- | :--- | :--- | :--- |
-| `bank_mutation_id` | UUID | Ya | Baris mutasi harus berstatus `UNMATCHED` | Baris mutasi sudah dicocokkan sebelumnya |
-| `program_id` | UUID | Ya | Program tujuan donasi harus aktif | Program tujuan wajib dipilih |
-| `proof_attachment` | File (JPG/PNG/PDF) | Ya (untuk transfer WA) | Ukuran maksimal 5 MB | Bukti transfer wajib dilampirkan |
-| `notes` | String | Ya | Catatan keterangan pencocokan minimal 10 karakter | Keterangan pencocokan wajib diisi minimal 10 karakter |
+| `reference_id` | string | Ya | Unik per transaksi, 8–64 karakter | Nomor rujukan tidak valid atau sudah dipakai |
+| `payment_status` | enum | Ya | `PENDING`, `MATCHED`, `MISMATCH`, `DUPLICATE` | Status rekonsiliasi tidak dikenali |
+| `channel` | enum | Ya | `WHATSAPP`, `BANK_TRANSFER`, `QRIS`, `VA` | Kanal pembayaran/konfirmasi tidak didukung |
+| `proof_hash` | string | Ya (manual) | SHA-256 hex (64 karakter) dari file bukti sintetis | Hash bukti transfer tidak valid |
+| `wa_recipient_masked` | string | Ya (WA) | Format nomor tersamar/sintetis (contoh: `08xx-xxxx-123`) | Format tujuan WhatsApp tidak valid |
+| `actor_id` | string | Ya | ID staf terautentikasi | Identitas verifikator wajib diisi |

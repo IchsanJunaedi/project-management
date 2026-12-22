@@ -1,0 +1,9 @@
+[FR-013 UI MOCKUP - REKONSILIASI MANUAL & KONFIRMASI WHATSAPP]
++-----------------------------------------------------------------------+
+| Reference ID   | Nominal     | Status     | Bukti (SHA-256) | Aksi   |
+| INV-2026-001   | Rp 250.000  | MISMATCH   | 8f9c...41a2     | [Match]|
+| INV-2026-002   | Rp 500.000  | PENDING    | 3b1e...90d4     | [Cek]  |
++-----------------------------------------------------------------------+
+Catatan Selisih : [Biaya admin bank Rp 2.500_________________________]
+[x] Kirim konfirmasi status via WhatsApp setelah verifikasi (1x)
+[Simpan MATCHED]   [Tandai MISMATCH]   [Tandai DUPLICATE]
