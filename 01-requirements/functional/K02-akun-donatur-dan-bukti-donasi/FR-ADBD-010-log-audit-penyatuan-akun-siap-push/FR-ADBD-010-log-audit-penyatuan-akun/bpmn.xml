@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_FR_ADBD_010"
+                  targetNamespace="https://example.org/bpmn/fr-adbd-010">
+  <bpmn:process id="Process_LogAuditPenyatuanAkun" name="Pencatatan Log Audit Penyatuan Akun" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Aktivitas akun terjadi"/>
+    <bpmn:task id="Task_IdentifyEvent" name="Identifikasi jenis aktivitas: penyatuan, pembatalan, atau pemutusan relasi"/>
+    <bpmn:task id="Task_CollectData" name="Kumpulkan ID akun/donasi, pelaku, waktu, dan alasan"/>
+    <bpmn:exclusiveGateway id="Gateway_Valid" name="Data audit valid?"/>
+    <bpmn:task id="Task_Reject" name="Tolak pencatatan dan catat error teknis"/>
+    <bpmn:task id="Task_Save" name="Simpan catatan audit secara append-only"/>
+    <bpmn:exclusiveGateway id="Gateway_Saved" name="Penyimpanan berhasil?"/>
+    <bpmn:task id="Task_NotifyFailure" name="Laporkan kegagalan pencatatan"/>
+    <bpmn:endEvent id="EndEvent_Failed" name="Proses berakhir dengan error"/>
+    <bpmn:task id="Task_Confirm" name="Konfirmasi aktivitas tercatat"/>
+    <bpmn:task id="Task_View" name="Petugas membuka menu Log Audit dan menerapkan filter"/>
+    <bpmn:task id="Task_Show" name="Sistem menampilkan daftar log yang sesuai"/>
+    <bpmn:task id="Task_Detail" name="Petugas membuka detail catatan audit"/>
+    <bpmn:task id="Task_Authorize" name="Sistem memeriksa hak akses petugas"/>
+    <bpmn:exclusiveGateway id="Gateway_Authorized" name="Berhak melihat detail?"/>
+    <bpmn:task id="Task_Deny" name="Tampilkan pesan akses ditolak"/>
+    <bpmn:task id="Task_DisplayDetail" name="Tampilkan rincian catatan audit"/>
+    <bpmn:endEvent id="EndEvent_Success" name="Selesai"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="StartEvent_1" targetRef="Task_IdentifyEvent"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="Task_IdentifyEvent" targetRef="Task_CollectData"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="Task_CollectData" targetRef="Gateway_Valid"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="Gateway_Valid" targetRef="Task_Reject" name="Tidak"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="Task_Reject" targetRef="EndEvent_Failed"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="Gateway_Valid" targetRef="Task_Save" name="Ya"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="Task_Save" targetRef="Gateway_Saved"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="Gateway_Saved" targetRef="Task_NotifyFailure" name="Tidak"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="Task_NotifyFailure" targetRef="EndEvent_Failed"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="Gateway_Saved" targetRef="Task_Confirm" name="Ya"/>
+    <bpmn:sequenceFlow id="f11" sourceRef="Task_Confirm" targetRef="Task_View"/>
+    <bpmn:sequenceFlow id="f12" sourceRef="Task_View" targetRef="Task_Show"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="Task_Show" targetRef="Task_Detail"/>
+    <bpmn:sequenceFlow id="f14" sourceRef="Task_Detail" targetRef="Task_Authorize"/>
+    <bpmn:sequenceFlow id="f15" sourceRef="Task_Authorize" targetRef="Gateway_Authorized"/>
+    <bpmn:sequenceFlow id="f16" sourceRef="Gateway_Authorized" targetRef="Task_Deny" name="Tidak"/>
+    <bpmn:sequenceFlow id="f17" sourceRef="Task_Deny" targetRef="EndEvent_Success"/>
+    <bpmn:sequenceFlow id="f18" sourceRef="Gateway_Authorized" targetRef="Task_DisplayDetail" name="Ya"/>
+    <bpmn:sequenceFlow id="f19" sourceRef="Task_DisplayDetail" targetRef="EndEvent_Success"/>
+  </bpmn:process>
+</bpmn:definitions>
