@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+ xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+ xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+ xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+ id="Definitions_HiddenFR_RecurringDonation"
+ targetNamespace="https://bmtazkia.example/bpmn/hidden-fr-recurring-donation">
+  <bpmn:collaboration id="Collaboration_RecurringDonation">
+    <bpmn:participant id="Participant_Donor" name="Donatur" processRef="Process_Donor"/>
+    <bpmn:participant id="Participant_K02" name="K02 — Akun Donatur dan Bukti Donasi" processRef="Process_K02"/>
+    <bpmn:participant id="Participant_Recurring" name="Subsistem Donasi Berulang" processRef="Process_Recurring"/>
+    <bpmn:messageFlow id="MessageFlow_RequestLink" name="Permintaan signed URL" sourceRef="Task_RequestSignedUrl" targetRef="Task_ValidateAndIssue"/>
+    <bpmn:messageFlow id="MessageFlow_ReturnLink" name="Signed URL / respons gagal" sourceRef="Task_ValidateAndIssue" targetRef="Task_ReceiveSignedUrl"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Donor" isExecutable="false">
+    <bpmn:startEvent id="Start_Donor" name="Mulai"/>
+    <bpmn:task id="Task_OpenHistory" name="Buka halaman riwayat donasi"/>
+    <bpmn:task id="Task_ClickManage" name="Pilih Kelola Donasi Berulang"/>
+    <bpmn:exclusiveGateway id="Gateway_DonorResult" name="Akses berhasil?"/>
+    <bpmn:task id="Task_ViewManagement" name="Lihat halaman pengelolaan donasi berulang"/>
+    <bpmn:task id="Task_ViewError" name="Lihat pesan gagal dan opsi coba lagi"/>
+    <bpmn:endEvent id="End_DonorSuccess" name="Selesai"/>
+    <bpmn:endEvent id="End_DonorRetry" name="Selesai / coba lagi nanti"/>
+    <bpmn:sequenceFlow id="Flow_D1" sourceRef="Start_Donor" targetRef="Task_OpenHistory"/>
+    <bpmn:sequenceFlow id="Flow_D2" sourceRef="Task_OpenHistory" targetRef="Task_ClickManage"/>
+    <bpmn:sequenceFlow id="Flow_D3" sourceRef="Task_ClickManage" targetRef="Gateway_DonorResult"/>
+    <bpmn:sequenceFlow id="Flow_D4" name="Ya" sourceRef="Gateway_DonorResult" targetRef="Task_ViewManagement"/>
+    <bpmn:sequenceFlow id="Flow_D5" name="Tidak" sourceRef="Gateway_DonorResult" targetRef="Task_ViewError"/>
+    <bpmn:sequenceFlow id="Flow_D6" sourceRef="Task_ViewManagement" targetRef="End_DonorSuccess"/>
+    <bpmn:sequenceFlow id="Flow_D7" sourceRef="Task_ViewError" targetRef="End_DonorRetry"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_K02" isExecutable="false">
+    <bpmn:startEvent id="Start_K02" name="Permintaan pengelolaan diterima"/>
+    <bpmn:task id="Task_VerifySession" name="Verifikasi sesi dan kepemilikan donasi"/>
+    <bpmn:exclusiveGateway id="Gateway_Authorized" name="Donatur berhak?"/>
+    <bpmn:task id="Task_RequestSignedUrl" name="Minta signed URL melalui API"/>
+    <bpmn:task id="Task_ReceiveSignedUrl" name="Terima respons API"/>
+    <bpmn:exclusiveGateway id="Gateway_ValidUrl" name="URL valid dan belum kedaluwarsa?"/>
+    <bpmn:task id="Task_Redirect" name="Arahkan browser ke signed URL via HTTPS"/>
+    <bpmn:task id="Task_Reject" name="Tolak permintaan dan tampilkan pesan aman"/>
+    <bpmn:endEvent id="End_K02Success" name="Pengalihan dilakukan"/>
+    <bpmn:endEvent id="End_K02Fail" name="Permintaan dihentikan"/>
+    <bpmn:sequenceFlow id="Flow_K1" sourceRef="Start_K02" targetRef="Task_VerifySession"/>
+    <bpmn:sequenceFlow id="Flow_K2" sourceRef="Task_VerifySession" targetRef="Gateway_Authorized"/>
+    <bpmn:sequenceFlow id="Flow_K3" name="Ya" sourceRef="Gateway_Authorized" targetRef="Task_RequestSignedUrl"/>
+    <bpmn:sequenceFlow id="Flow_K4" name="Tidak" sourceRef="Gateway_Authorized" targetRef="Task_Reject"/>
+    <bpmn:sequenceFlow id="Flow_K5" sourceRef="Task_RequestSignedUrl" targetRef="Task_ReceiveSignedUrl"/>
+    <bpmn:sequenceFlow id="Flow_K6" sourceRef="Task_ReceiveSignedUrl" targetRef="Gateway_ValidUrl"/>
+    <bpmn:sequenceFlow id="Flow_K7" name="Ya" sourceRef="Gateway_ValidUrl" targetRef="Task_Redirect"/>
+    <bpmn:sequenceFlow id="Flow_K8" name="Tidak / API gagal" sourceRef="Gateway_ValidUrl" targetRef="Task_Reject"/>
+    <bpmn:sequenceFlow id="Flow_K9" sourceRef="Task_Redirect" targetRef="End_K02Success"/>
+    <bpmn:sequenceFlow id="Flow_K10" sourceRef="Task_Reject" targetRef="End_K02Fail"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Recurring" isExecutable="false">
+    <bpmn:startEvent id="Start_Recurring" name="Permintaan API diterima"/>
+    <bpmn:task id="Task_ValidateAndIssue" name="Validasi permintaan dan terbitkan signed URL singkat"/>
+    <bpmn:endEvent id="End_Recurring" name="Respons dikirim ke K02"/>
+    <bpmn:sequenceFlow id="Flow_R1" sourceRef="Start_Recurring" targetRef="Task_ValidateAndIssue"/>
+    <bpmn:sequenceFlow id="Flow_R2" sourceRef="Task_ValidateAndIssue" targetRef="End_Recurring"/>
+  </bpmn:process>
+</bpmn:definitions>
