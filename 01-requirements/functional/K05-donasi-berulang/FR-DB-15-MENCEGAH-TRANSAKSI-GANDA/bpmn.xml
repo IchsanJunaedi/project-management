@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_FR_DB_15_Anti_Duplikasi"
+  targetNamespace="http://baitulmaltazkia.or.id/schema/bpmn/k05">
+  <bpmn:collaboration id="Collab_FR_DB_15_Anti_Duplikasi">
+    <bpmn:participant id="Participant_FR_DB_15_Anti_Duplikasi" name="FR-DB-15 Mencegah Transaksi Ganda" processRef="Process_FR_DB_15_Anti_Duplikasi" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR_DB_15_Anti_Duplikasi" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR_DB_15_Anti_Duplikasi">
+      <bpmn:lane id="Lane_Pemicu" name="Donatur / Gateway / Modul Integrasi">
+        <bpmn:flowNodeRef>Start_15</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_15_Kirim</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_F4" name="Sistem Fitur 4 (Pemeriksaan Duplikasi)">
+        <bpmn:flowNodeRef>Task_15_BacaRef</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_15_Cek</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_15_Ada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_15_Baru</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_15_Baru</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_15_Duplikat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_15_Dup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_15_Timeout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_15_Tahan</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_15" name="Permintaan Transaksi / Kirim Ulang">
+      <bpmn:outgoing>F15_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_15_Kirim" name="Kirim Permintaan dengan Referensi">
+      <bpmn:incoming>F15_1</bpmn:incoming>
+      <bpmn:outgoing>F15_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_15_BacaRef" name="Baca Referensi / Kunci Idempotensi">
+      <bpmn:incoming>F15_2</bpmn:incoming>
+      <bpmn:outgoing>F15_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_15_Cek" name="Periksa Riwayat Referensi">
+      <bpmn:incoming>F15_3</bpmn:incoming>
+      <bpmn:outgoing>F15_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_15_Ada" name="Sudah Diproses?">
+      <bpmn:incoming>F15_4</bpmn:incoming>
+      <bpmn:outgoing>F15_5</bpmn:outgoing>
+      <bpmn:outgoing>F15_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_15_Baru" name="Lanjutkan Proses &amp; Simpan Referensi">
+      <bpmn:incoming>F15_5</bpmn:incoming>
+      <bpmn:outgoing>F15_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_15_Baru" name="Diproses (Sesuai FR-006/007)">
+      <bpmn:incoming>F15_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_15_Timeout" name="Status Belum Diketahui?">
+      <bpmn:incoming>F15_7</bpmn:incoming>
+      <bpmn:outgoing>F15_8</bpmn:outgoing>
+      <bpmn:outgoing>F15_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_15_Duplikat" name="Cegah Duplikat &amp; Kembalikan Ref Lama">
+      <bpmn:incoming>F15_8</bpmn:incoming>
+      <bpmn:outgoing>F15_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_15_Dup" name="Duplikat Diabaikan">
+      <bpmn:incoming>F15_9</bpmn:incoming>
+      <bpmn:incoming>F15_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_15_Tahan" name="Pertahankan Status utk Penelusuran">
+      <bpmn:incoming>F15_10</bpmn:incoming>
+      <bpmn:outgoing>F15_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="F15_1" sourceRef="Start_15" targetRef="Task_15_Kirim" />
+    <bpmn:sequenceFlow id="F15_2" sourceRef="Task_15_Kirim" targetRef="Task_15_BacaRef" />
+    <bpmn:sequenceFlow id="F15_3" sourceRef="Task_15_BacaRef" targetRef="Task_15_Cek" />
+    <bpmn:sequenceFlow id="F15_4" sourceRef="Task_15_Cek" targetRef="GW_15_Ada" />
+    <bpmn:sequenceFlow id="F15_5" sourceRef="GW_15_Ada" targetRef="Task_15_Baru" name="Belum" />
+    <bpmn:sequenceFlow id="F15_6" sourceRef="Task_15_Baru" targetRef="End_15_Baru" />
+    <bpmn:sequenceFlow id="F15_7" sourceRef="GW_15_Ada" targetRef="GW_15_Timeout" name="Ya" />
+    <bpmn:sequenceFlow id="F15_8" sourceRef="GW_15_Timeout" targetRef="Task_15_Duplikat" name="Sudah jelas" />
+    <bpmn:sequenceFlow id="F15_9" sourceRef="Task_15_Duplikat" targetRef="End_15_Dup" />
+    <bpmn:sequenceFlow id="F15_10" sourceRef="GW_15_Timeout" targetRef="Task_15_Tahan" name="Timeout / Unknown" />
+    <bpmn:sequenceFlow id="F15_11" sourceRef="Task_15_Tahan" targetRef="End_15_Dup" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_DB_15_Anti_Duplikasi">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_DB_15_Anti_Duplikasi" bpmnElement="Collab_FR_DB_15_Anti_Duplikasi">
+      <bpmndi:BPMNShape id="Participant_FR_DB_15_Anti_Duplikasi_di" bpmnElement="Participant_FR_DB_15_Anti_Duplikasi" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="1118" height="410" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Pemicu_di" bpmnElement="Lane_Pemicu" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1088" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_F4_di" bpmnElement="Lane_Sistem_F4" isHorizontal="true">
+        <dc:Bounds x="150" y="200" width="1088" height="290" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_15_di" bpmnElement="Start_15">
+        <dc:Bounds x="202" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_15_Kirim_di" bpmnElement="Task_15_Kirim">
+        <dc:Bounds x="325" y="104" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_15_BacaRef_di" bpmnElement="Task_15_BacaRef">
+        <dc:Bounds x="325" y="254" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_15_Cek_di" bpmnElement="Task_15_Cek">
+        <dc:Bounds x="515" y="254" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_15_Ada_di" bpmnElement="GW_15_Ada" isMarkerVisible="true">
+        <dc:Bounds x="735" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_15_Baru_di" bpmnElement="Task_15_Baru">
+        <dc:Bounds x="885" y="224" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_15_Baru_di" bpmnElement="End_15_Baru">
+        <dc:Bounds x="1122" y="242" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_15_Timeout_di" bpmnElement="GW_15_Timeout" isMarkerVisible="true">
+        <dc:Bounds x="735" y="395" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_15_Duplikat_di" bpmnElement="Task_15_Duplikat">
+        <dc:Bounds x="885" y="354" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_15_Dup_di" bpmnElement="End_15_Dup">
+        <dc:Bounds x="1122" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_15_Tahan_di" bpmnElement="Task_15_Tahan">
+        <dc:Bounds x="885" y="419" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F15_1_di" bpmnElement="F15_1">
+        <di:waypoint x="238" y="140" />
+        <di:waypoint x="325" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_2_di" bpmnElement="F15_2">
+        <di:waypoint x="400" y="176" />
+        <di:waypoint x="400" y="254" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_3_di" bpmnElement="F15_3">
+        <di:waypoint x="475" y="290" />
+        <di:waypoint x="515" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_4_di" bpmnElement="F15_4">
+        <di:waypoint x="665" y="290" />
+        <di:waypoint x="735" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_5_di" bpmnElement="F15_5">
+        <di:waypoint x="785" y="290" />
+        <di:waypoint x="960" y="290" />
+        <di:waypoint x="960" y="296" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_6_di" bpmnElement="F15_6">
+        <di:waypoint x="1035" y="260" />
+        <di:waypoint x="1122" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_7_di" bpmnElement="F15_7">
+        <di:waypoint x="760" y="315" />
+        <di:waypoint x="760" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_8_di" bpmnElement="F15_8">
+        <di:waypoint x="785" y="420" />
+        <di:waypoint x="960" y="420" />
+        <di:waypoint x="960" y="426" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_9_di" bpmnElement="F15_9">
+        <di:waypoint x="1035" y="390" />
+        <di:waypoint x="1122" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_10_di" bpmnElement="F15_10">
+        <di:waypoint x="785" y="420" />
+        <di:waypoint x="960" y="420" />
+        <di:waypoint x="960" y="419" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_11_di" bpmnElement="F15_11">
+        <di:waypoint x="1035" y="455" />
+        <di:waypoint x="1140" y="455" />
+        <di:waypoint x="1140" y="408" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

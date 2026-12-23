@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  id="Definitions_K11" targetNamespace="https://project-management.local/k11">
+  <bpmn:process id="Process_K11" name="Laporan Penghimpunan dan Tutup Periode" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_K11">
+      <bpmn:lane id="Lane_Admin" name="Admin Keuangan">
+        <bpmn:flowNodeRef>Start_Period</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>View_Position</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Run_Preclose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Validation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Correct_Data</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fill_Booth_Declaration</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Submit_Close_Request</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Approver" name="Supervisor / Approver">
+        <bpmn:flowNodeRef>Review_Request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Approval</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Reject_Request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Approve_Close</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Sistem">
+        <bpmn:flowNodeRef>Calculate_Position</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Generate_Snapshot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Lock_Period</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Closed</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Period" name="Mulai: periode akan ditinjau"/>
+    <bpmn:task id="View_Position" name="FR-03: Lihat posisi dana per peruntukan"/>
+    <bpmn:serviceTask id="Calculate_Position" name="Sistem menghitung penghimpunan, alokasi, dan saldo"/>
+    <bpmn:task id="Run_Preclose" name="FR-04: Jalankan validasi pra-tutup"/>
+    <bpmn:exclusiveGateway id="Gateway_Validation" name="Semua validasi wajib lolos?"/>
+    <bpmn:task id="Correct_Data" name="Perbaiki data atau lengkapi setoran booth"/>
+    <bpmn:task id="Fill_Booth_Declaration" name="Isi dan konfirmasi pernyataan setoran booth"/>
+    <bpmn:task id="Submit_Close_Request" name="Ajukan permohonan tutup periode"/>
+    <bpmn:task id="Review_Request" name="Tinjau posisi dana, hasil validasi, dan pernyataan booth"/>
+    <bpmn:exclusiveGateway id="Gateway_Approval" name="Permohonan disetujui?"/>
+    <bpmn:task id="Reject_Request" name="Tolak permohonan dan masukkan alasan"/>
+    <bpmn:task id="Approve_Close" name="FR-05: Sahkan tutup periode"/>
+    <bpmn:serviceTask id="Generate_Snapshot" name="Buat snapshot final berisi data periode saat disahkan"/>
+    <bpmn:serviceTask id="Lock_Period" name="Kunci periode dan lindungi snapshot dari perubahan normal"/>
+    <bpmn:endEvent id="End_Closed" name="Selesai: periode berstatus Ditutup"/>
+
+    <bpmn:sequenceFlow id="F01" sourceRef="Start_Period" targetRef="View_Position"/>
+    <bpmn:sequenceFlow id="F02" sourceRef="View_Position" targetRef="Calculate_Position"/>
+    <bpmn:sequenceFlow id="F03" sourceRef="Calculate_Position" targetRef="Run_Preclose"/>
+    <bpmn:sequenceFlow id="F04" sourceRef="Run_Preclose" targetRef="Gateway_Validation"/>
+    <bpmn:sequenceFlow id="F05" name="Tidak" sourceRef="Gateway_Validation" targetRef="Correct_Data"/>
+    <bpmn:sequenceFlow id="F06" sourceRef="Correct_Data" targetRef="Run_Preclose"/>
+    <bpmn:sequenceFlow id="F07" name="Ya" sourceRef="Gateway_Validation" targetRef="Fill_Booth_Declaration"/>
+    <bpmn:sequenceFlow id="F08" sourceRef="Fill_Booth_Declaration" targetRef="Submit_Close_Request"/>
+    <bpmn:sequenceFlow id="F09" sourceRef="Submit_Close_Request" targetRef="Review_Request"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Review_Request" targetRef="Gateway_Approval"/>
+    <bpmn:sequenceFlow id="F11" name="Tidak" sourceRef="Gateway_Approval" targetRef="Reject_Request"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="Reject_Request" targetRef="Correct_Data"/>
+    <bpmn:sequenceFlow id="F13" name="Ya" sourceRef="Gateway_Approval" targetRef="Approve_Close"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="Approve_Close" targetRef="Generate_Snapshot"/>
+    <bpmn:sequenceFlow id="F15" sourceRef="Generate_Snapshot" targetRef="Lock_Period"/>
+    <bpmn:sequenceFlow id="F16" sourceRef="Lock_Period" targetRef="End_Closed"/>
+  </bpmn:process>
+</bpmn:definitions>

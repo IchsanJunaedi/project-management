@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR003"
+                  targetNamespace="http://bmtz.org/bpmn/k06/fr-003">
+  <bpmn:collaboration id="Collaboration_FR003">
+    <bpmn:participant id="Participant_FR003" name="FR-003 Pengelolaan Status Tautan" processRef="Process_FR003"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR003" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR003">
+      <bpmn:lane id="Lane_Admin" name="Penggalang Dana / Admin Program">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PilihTautan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Konfirmasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem BMTZ">
+        <bpmn:flowNodeRef>Task_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UbahStatus</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CatatLog</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Mulai">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_PilihTautan" name="Pilih Tautan Aktif &amp; Klik Nonaktifkan">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Konfirmasi" name="Isi Alasan (Opsional) &amp; Konfirmasi">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:incoming>Flow_Tidak</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Validasi" name="Validasi payment_link_id, status &amp; reason">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Valid" name="Valid?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tidak</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Ya</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_UbahStatus" name="Ubah Status ke INACTIVE (Tolak Transaksi Baru)">
+      <bpmn:incoming>Flow_Ya</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_CatatLog" name="Catat Pengguna &amp; Waktu di Log Aktivitas">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_1" name="Selesai">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_PilihTautan"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_PilihTautan" targetRef="Task_Konfirmasi"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Konfirmasi" targetRef="Task_Validasi"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Validasi" targetRef="Gateway_Valid"/>
+    <bpmn:sequenceFlow id="Flow_Tidak" name="Tidak" sourceRef="Gateway_Valid" targetRef="Task_Konfirmasi"/>
+    <bpmn:sequenceFlow id="Flow_Ya" name="Ya" sourceRef="Gateway_Valid" targetRef="Task_UbahStatus"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_UbahStatus" targetRef="Task_CatatLog"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_CatatLog" targetRef="EndEvent_1"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR003">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR003" bpmnElement="Collaboration_FR003">
+      <bpmndi:BPMNShape id="Participant_FR003_di" bpmnElement="Participant_FR003" isHorizontal="true">
+        <dc:Bounds x="100" y="50" width="1080" height="360"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Admin_di" bpmnElement="Lane_Admin" isHorizontal="true">
+        <dc:Bounds x="130" y="50" width="1050" height="180"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_di" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="130" y="230" width="1050" height="180"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="170" y="122" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PilihTautan_di" bpmnElement="Task_PilihTautan">
+        <dc:Bounds x="240" y="100" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Konfirmasi_di" bpmnElement="Task_Konfirmasi">
+        <dc:Bounds x="440" y="100" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Validasi_di" bpmnElement="Task_Validasi">
+        <dc:Bounds x="440" y="280" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Valid_di" bpmnElement="Gateway_Valid" isMarkerVisible="true">
+        <dc:Bounds x="640" y="295" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UbahStatus_di" bpmnElement="Task_UbahStatus">
+        <dc:Bounds x="730" y="280" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CatatLog_di" bpmnElement="Task_CatatLog">
+        <dc:Bounds x="940" y="280" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1007" y="122" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

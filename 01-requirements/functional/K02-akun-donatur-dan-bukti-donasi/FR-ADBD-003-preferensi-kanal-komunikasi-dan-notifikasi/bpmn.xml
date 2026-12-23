@@ -1,0 +1,46 @@
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FR008" targetNamespace="https://baitulmal.tazkia.ac.id/bpmn/fr008">
+<bpmn:process id="Process_FR008" name="FR-008 Preferensi Kanal Komunikasi dan Notifikasi" isExecutable="false">
+<bpmn:laneSet id="LaneSet_FR008">
+<bpmn:lane id="Lane_Donatur" name="Donatur">
+<bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_OpenSettings</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_SelectPreference</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_SavePreference</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>EndEvent_Saved</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="Lane_System" name="Sistem Akun Donatur">
+<bpmn:flowNodeRef>Task_LoadPreference</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Gateway_Valid</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_ShowError</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_StorePreference</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>Task_ShowSuccess</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>EndEvent_Error</bpmn:flowNodeRef>
+</bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="StartEvent_1" name="Donatur telah login"/>
+<bpmn:userTask id="Task_OpenSettings" name="Buka Pengaturan Komunikasi"/>
+<bpmn:serviceTask id="Task_LoadPreference" name="Ambil preferensi dan status kanal tersedia"/>
+<bpmn:userTask id="Task_SelectPreference" name="Pilih kanal dan cara pengiriman bukti"/>
+<bpmn:userTask id="Task_SavePreference" name="Kirim perubahan preferensi"/>
+<bpmn:exclusiveGateway id="Gateway_Valid" name="Pilihan valid dan kanal tersedia?"/>
+<bpmn:serviceTask id="Task_ShowError" name="Tampilkan alasan penolakan / kanal belum tersedia"/>
+<bpmn:serviceTask id="Task_StorePreference" name="Simpan preferensi akun"/>
+<bpmn:serviceTask id="Task_ShowSuccess" name="Tampilkan konfirmasi tersimpan"/>
+<bpmn:endEvent id="EndEvent_Saved" name="Preferensi tersimpan"/>
+<bpmn:endEvent id="EndEvent_Error" name="Preferensi tidak berubah"/>
+<bpmn:sequenceFlow id="F1" sourceRef="StartEvent_1" targetRef="Task_OpenSettings"/>
+<bpmn:sequenceFlow id="F2" sourceRef="Task_OpenSettings" targetRef="Task_LoadPreference"/>
+<bpmn:sequenceFlow id="F3" sourceRef="Task_LoadPreference" targetRef="Task_SelectPreference"/>
+<bpmn:sequenceFlow id="F4" sourceRef="Task_SelectPreference" targetRef="Task_SavePreference"/>
+<bpmn:sequenceFlow id="F5" sourceRef="Task_SavePreference" targetRef="Gateway_Valid"/>
+<bpmn:sequenceFlow id="F6_yes" name="Ya" sourceRef="Gateway_Valid" targetRef="Task_StorePreference">
+<bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">valid=true</bpmn:conditionExpression>
+</bpmn:sequenceFlow>
+<bpmn:sequenceFlow id="F7_no" name="Tidak" sourceRef="Gateway_Valid" targetRef="Task_ShowError">
+<bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">valid=false</bpmn:conditionExpression>
+</bpmn:sequenceFlow>
+<bpmn:sequenceFlow id="F8" sourceRef="Task_ShowError" targetRef="EndEvent_Error"/>
+<bpmn:sequenceFlow id="F9" sourceRef="Task_StorePreference" targetRef="Task_ShowSuccess"/>
+<bpmn:sequenceFlow id="F10" sourceRef="Task_ShowSuccess" targetRef="EndEvent_Saved"/>
+</bpmn:process>
+</bpmn:definitions>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_PD_03"
+                  targetNamespace="http://baitulmal-tazkia.id/bpmn/fr-pd-03">
+
+  <bpmn:collaboration id="Collab_FR_PD_03">
+    <bpmn:participant id="Participant_Caller" name="Kanal / Subsistem Pemanggil API" processRef="Process_Caller_FR_PD_03" />
+    <bpmn:participant id="Participant_K1" name="Sistem Penerimaan Donasi (Kelompok 1)" processRef="Process_K1_FR_PD_03" />
+    <bpmn:messageFlow id="MsgFlow_SendReq" sourceRef="Task_SendRequest" targetRef="StartEvent_ReceiveReq" />
+    <bpmn:messageFlow id="MsgFlow_ReturnRes" sourceRef="Task_ReturnResponse" targetRef="Task_ReceiveResponse" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Caller_FR_PD_03" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Caller" name="Ada Permintaan Transaksi">
+      <bpmn:outgoing>Flow_C1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_SendRequest" name="Kirim Request + Idempotency-Key">
+      <bpmn:incoming>Flow_C1</bpmn:incoming>
+      <bpmn:outgoing>Flow_C2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReceiveResponse" name="Terima Respons / Penanganan Error">
+      <bpmn:incoming>Flow_C2</bpmn:incoming>
+      <bpmn:outgoing>Flow_C3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_Caller" name="Selesai">
+      <bpmn:incoming>Flow_C3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="StartEvent_Caller" targetRef="Task_SendRequest" />
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_SendRequest" targetRef="Task_ReceiveResponse" />
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="Task_ReceiveResponse" targetRef="EndEvent_Caller" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_K1_FR_PD_03" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_ReceiveReq" name="Terima Permintaan API">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_ValidateKey" name="Validasi Header Idempotency-Key">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_KeyValid" name="Key Valid?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_KeyInvalid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_KeyValid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_RejectInvalid" name="Siapkan Error 400 Key Tidak Valid">
+      <bpmn:incoming>Flow_KeyInvalid</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToReturn_Invalid</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckKey" name="Cek Riwayat Idempotency-Key">
+      <bpmn:incoming>Flow_KeyValid</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_KeyExists" name="Key Sudah Pernah Dipakai?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_NewKey</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ExistingKey</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_ProcessNew" name="Proses Transaksi Baru &amp; Simpan Hasil + Key">
+      <bpmn:incoming>Flow_NewKey</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToReturn_New</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_PayloadMatch" name="Payload Sama?">
+      <bpmn:incoming>Flow_ExistingKey</bpmn:incoming>
+      <bpmn:outgoing>Flow_SamePayload</bpmn:outgoing>
+      <bpmn:outgoing>Flow_DiffPayload</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_ReplayResponse" name="Ambil Respons Tersimpan (Tanpa Duplikasi)">
+      <bpmn:incoming>Flow_SamePayload</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToReturn_Replay</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RejectConflict" name="Siapkan Error 409 Konflik Payload">
+      <bpmn:incoming>Flow_DiffPayload</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToReturn_Conflict</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReturnResponse" name="Kirim Respons ke Pemanggil">
+      <bpmn:incoming>Flow_ToReturn_Invalid</bpmn:incoming>
+      <bpmn:incoming>Flow_ToReturn_New</bpmn:incoming>
+      <bpmn:incoming>Flow_ToReturn_Replay</bpmn:incoming>
+      <bpmn:incoming>Flow_ToReturn_Conflict</bpmn:incoming>
+      <bpmn:outgoing>Flow_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_K1" name="Permintaan Selesai Ditangani">
+      <bpmn:incoming>Flow_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_ReceiveReq" targetRef="Task_ValidateKey" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_ValidateKey" targetRef="Gateway_KeyValid" />
+    <bpmn:sequenceFlow id="Flow_KeyInvalid" name="Tidak" sourceRef="Gateway_KeyValid" targetRef="Task_RejectInvalid" />
+    <bpmn:sequenceFlow id="Flow_KeyValid" name="Ya" sourceRef="Gateway_KeyValid" targetRef="Task_CheckKey" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CheckKey" targetRef="Gateway_KeyExists" />
+    <bpmn:sequenceFlow id="Flow_NewKey" name="Belum" sourceRef="Gateway_KeyExists" targetRef="Task_ProcessNew" />
+    <bpmn:sequenceFlow id="Flow_ExistingKey" name="Sudah" sourceRef="Gateway_KeyExists" targetRef="Gateway_PayloadMatch" />
+    <bpmn:sequenceFlow id="Flow_SamePayload" name="Ya" sourceRef="Gateway_PayloadMatch" targetRef="Task_ReplayResponse" />
+    <bpmn:sequenceFlow id="Flow_DiffPayload" name="Tidak" sourceRef="Gateway_PayloadMatch" targetRef="Task_RejectConflict" />
+    <bpmn:sequenceFlow id="Flow_ToReturn_Invalid" sourceRef="Task_RejectInvalid" targetRef="Task_ReturnResponse" />
+    <bpmn:sequenceFlow id="Flow_ToReturn_New" sourceRef="Task_ProcessNew" targetRef="Task_ReturnResponse" />
+    <bpmn:sequenceFlow id="Flow_ToReturn_Replay" sourceRef="Task_ReplayResponse" targetRef="Task_ReturnResponse" />
+    <bpmn:sequenceFlow id="Flow_ToReturn_Conflict" sourceRef="Task_RejectConflict" targetRef="Task_ReturnResponse" />
+    <bpmn:sequenceFlow id="Flow_End" sourceRef="Task_ReturnResponse" targetRef="EndEvent_K1" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_PD_03">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_PD_03" bpmnElement="Collab_FR_PD_03">
+      <bpmndi:BPMNShape id="Shape_Participant_Caller" bpmnElement="Participant_Caller" isHorizontal="true">
+        <dc:Bounds x="120" y="60" width="980" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_K1" bpmnElement="Participant_K1" isHorizontal="true">
+        <dc:Bounds x="120" y="240" width="980" height="320" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

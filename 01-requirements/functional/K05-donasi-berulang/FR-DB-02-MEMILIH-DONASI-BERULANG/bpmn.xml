@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FR002" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_FR002">
+    <bpmn:participant id="Participant_FR002" name="Sistem Donasi Berulang - Memilih Donasi Berulang (FR-002)" processRef="Process_FR002" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR002" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_2">
+      <bpmn:lane id="Lane_Donatur2" name="Calon Donatur / Donatur">
+        <bpmn:flowNodeRef>StartEvent_FR002</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PilihBerulang</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_LanjutFR003</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_TidakDidukung</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem2" name="Sistem">
+        <bpmn:flowNodeRef>Task_CekDukungan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_CekDukungan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TampilOpsi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SembunyiOpsi</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_FR002" name="Dari Halaman Kampanye (FR-001)">
+      <bpmn:outgoing>Flow2_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_CekDukungan" name="Periksa Dukungan &amp; Aktivasi Donasi Berulang pada Program">
+      <bpmn:incoming>Flow2_1</bpmn:incoming>
+      <bpmn:outgoing>Flow2_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_CekDukungan" name="Program / Metode Mendukung &amp; Aktif?">
+      <bpmn:incoming>Flow2_2</bpmn:incoming>
+      <bpmn:outgoing>Flow2_Ya</bpmn:outgoing>
+      <bpmn:outgoing>Flow2_Tidak</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_TampilOpsi" name="Tampilkan Pilihan Donasi Berulang">
+      <bpmn:incoming>Flow2_Ya</bpmn:incoming>
+      <bpmn:outgoing>Flow2_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_PilihBerulang" name="Pilih Opsi Donasi Berulang">
+      <bpmn:incoming>Flow2_3</bpmn:incoming>
+      <bpmn:outgoing>Flow2_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_LanjutFR003" name="Lanjut ke Pengaturan Donasi (FR-003)">
+      <bpmn:incoming>Flow2_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_SembunyiOpsi" name="Sembunyikan Opsi &amp; Tampilkan Penjelasan">
+      <bpmn:incoming>Flow2_Tidak</bpmn:incoming>
+      <bpmn:outgoing>Flow2_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_TidakDidukung" name="Opsi Berulang Tidak Tersedia">
+      <bpmn:incoming>Flow2_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow2_1" sourceRef="StartEvent_FR002" targetRef="Task_CekDukungan" />
+    <bpmn:sequenceFlow id="Flow2_2" sourceRef="Task_CekDukungan" targetRef="Gateway_CekDukungan" />
+    <bpmn:sequenceFlow id="Flow2_Ya" name="Ya" sourceRef="Gateway_CekDukungan" targetRef="Task_TampilOpsi" />
+    <bpmn:sequenceFlow id="Flow2_3" sourceRef="Task_TampilOpsi" targetRef="Task_PilihBerulang" />
+    <bpmn:sequenceFlow id="Flow2_4" sourceRef="Task_PilihBerulang" targetRef="EndEvent_LanjutFR003" />
+    <bpmn:sequenceFlow id="Flow2_Tidak" name="Tidak" sourceRef="Gateway_CekDukungan" targetRef="Task_SembunyiOpsi" />
+    <bpmn:sequenceFlow id="Flow2_5" sourceRef="Task_SembunyiOpsi" targetRef="EndEvent_TidakDidukung" />
+  </bpmn:process>
+</bpmn:definitions>

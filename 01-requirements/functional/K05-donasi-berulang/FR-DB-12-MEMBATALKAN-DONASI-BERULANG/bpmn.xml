@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_FR_DB_12_Membatalkan_Donasi"
+  targetNamespace="http://baitulmaltazkia.or.id/schema/bpmn/k05">
+  <bpmn:collaboration id="Collab_FR_DB_12_Membatalkan_Donasi">
+    <bpmn:participant id="Participant_FR_DB_12_Membatalkan_Donasi" name="FR-DB-12 Membatalkan Donasi Berulang" processRef="Process_FR_DB_12_Membatalkan_Donasi" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR_DB_12_Membatalkan_Donasi" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR_DB_12_Membatalkan_Donasi">
+      <bpmn:lane id="Lane_Pengguna" name="Donatur / Pihak Berwenang">
+        <bpmn:flowNodeRef>Start_12</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_12_Pilih</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_12_Konfirmasi</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_F4" name="Sistem Fitur 4 (Donasi Berulang)">
+        <bpmn:flowNodeRef>Task_12_CekAkses</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_12_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_12_Tolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_12_Tolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_12_ValidKetentuan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_12_Update</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_12_Simpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_12_Dampak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_12_OK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_12_Gagal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_12_Gagal</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_12" name="Ingin Membatalkan">
+      <bpmn:outgoing>F12_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_12_Pilih" name="Pilih Kesediaan yang Akan Dibatalkan">
+      <bpmn:incoming>F12_1</bpmn:incoming>
+      <bpmn:outgoing>F12_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_12_CekAkses" name="Periksa Kesediaan &amp; Hak Akses">
+      <bpmn:incoming>F12_2</bpmn:incoming>
+      <bpmn:outgoing>F12_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_12_Valid" name="Valid &amp; Belum Batal?">
+      <bpmn:incoming>F12_3</bpmn:incoming>
+      <bpmn:outgoing>F12_4</bpmn:outgoing>
+      <bpmn:outgoing>F12_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_12_Tolak" name="Tolak &amp; Pertahankan Status">
+      <bpmn:incoming>F12_4</bpmn:incoming>
+      <bpmn:outgoing>F12_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_12_Tolak" name="Ditolak">
+      <bpmn:incoming>F12_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_12_Konfirmasi" name="Konfirmasi Pembatalan">
+      <bpmn:incoming>F12_6</bpmn:incoming>
+      <bpmn:outgoing>F12_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_12_ValidKetentuan" name="Validasi Ketentuan Pembatalan">
+      <bpmn:incoming>F12_7</bpmn:incoming>
+      <bpmn:outgoing>F12_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_12_Update" name="Ubah Status Dibatalkan &amp; Catat Audit">
+      <bpmn:incoming>F12_8</bpmn:incoming>
+      <bpmn:outgoing>F12_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_12_Simpan" name="Tersimpan?">
+      <bpmn:incoming>F12_9</bpmn:incoming>
+      <bpmn:outgoing>F12_10</bpmn:outgoing>
+      <bpmn:outgoing>F12_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_12_Dampak" name="Terapkan Dampak Jadwal (Jaga Riwayat)">
+      <bpmn:incoming>F12_10</bpmn:incoming>
+      <bpmn:outgoing>F12_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_12_OK" name="Dibatalkan">
+      <bpmn:incoming>F12_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_12_Gagal" name="Pertahankan Status &amp; Catat Gagal">
+      <bpmn:incoming>F12_12</bpmn:incoming>
+      <bpmn:outgoing>F12_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_12_Gagal" name="Gagal Disimpan">
+      <bpmn:incoming>F12_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F12_1" sourceRef="Start_12" targetRef="Task_12_Pilih" />
+    <bpmn:sequenceFlow id="F12_2" sourceRef="Task_12_Pilih" targetRef="Task_12_CekAkses" />
+    <bpmn:sequenceFlow id="F12_3" sourceRef="Task_12_CekAkses" targetRef="GW_12_Valid" />
+    <bpmn:sequenceFlow id="F12_4" sourceRef="GW_12_Valid" targetRef="Task_12_Tolak" name="Tidak" />
+    <bpmn:sequenceFlow id="F12_5" sourceRef="Task_12_Tolak" targetRef="End_12_Tolak" />
+    <bpmn:sequenceFlow id="F12_6" sourceRef="GW_12_Valid" targetRef="Task_12_Konfirmasi" name="Ya" />
+    <bpmn:sequenceFlow id="F12_7" sourceRef="Task_12_Konfirmasi" targetRef="Task_12_ValidKetentuan" />
+    <bpmn:sequenceFlow id="F12_8" sourceRef="Task_12_ValidKetentuan" targetRef="Task_12_Update" />
+    <bpmn:sequenceFlow id="F12_9" sourceRef="Task_12_Update" targetRef="GW_12_Simpan" />
+    <bpmn:sequenceFlow id="F12_10" sourceRef="GW_12_Simpan" targetRef="Task_12_Dampak" name="Ya" />
+    <bpmn:sequenceFlow id="F12_11" sourceRef="Task_12_Dampak" targetRef="End_12_OK" />
+    <bpmn:sequenceFlow id="F12_12" sourceRef="GW_12_Simpan" targetRef="Task_12_Gagal" name="Tidak" />
+    <bpmn:sequenceFlow id="F12_13" sourceRef="Task_12_Gagal" targetRef="End_12_Gagal" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_DB_12_Membatalkan_Donasi">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_DB_12_Membatalkan_Donasi" bpmnElement="Collab_FR_DB_12_Membatalkan_Donasi">
+      <bpmndi:BPMNShape id="Participant_FR_DB_12_Membatalkan_Donasi_di" bpmnElement="Participant_FR_DB_12_Membatalkan_Donasi" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="1398" height="420" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Pengguna_di" bpmnElement="Lane_Pengguna" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1368" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_F4_di" bpmnElement="Lane_Sistem_F4" isHorizontal="true">
+        <dc:Bounds x="150" y="220" width="1368" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_12_di" bpmnElement="Start_12">
+        <dc:Bounds x="192" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_12_Pilih_di" bpmnElement="Task_12_Pilih">
+        <dc:Bounds x="285" y="114" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_12_CekAkses_di" bpmnElement="Task_12_CekAkses">
+        <dc:Bounds x="285" y="264" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_12_Valid_di" bpmnElement="GW_12_Valid" isMarkerVisible="true">
+        <dc:Bounds x="495" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_12_Tolak_di" bpmnElement="Task_12_Tolak">
+        <dc:Bounds x="445" y="394" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_12_Tolak_di" bpmnElement="End_12_Tolak">
+        <dc:Bounds x="652" y="412" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_12_Konfirmasi_di" bpmnElement="Task_12_Konfirmasi">
+        <dc:Bounds x="615" y="114" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_12_ValidKetentuan_di" bpmnElement="Task_12_ValidKetentuan">
+        <dc:Bounds x="685" y="264" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_12_Update_di" bpmnElement="Task_12_Update">
+        <dc:Bounds x="865" y="264" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_12_Simpan_di" bpmnElement="GW_12_Simpan" isMarkerVisible="true">
+        <dc:Bounds x="1065" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_12_Dampak_di" bpmnElement="Task_12_Dampak">
+        <dc:Bounds x="1185" y="264" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_12_OK_di" bpmnElement="End_12_OK">
+        <dc:Bounds x="1402" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_12_Gagal_di" bpmnElement="Task_12_Gagal">
+        <dc:Bounds x="1015" y="394" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_12_Gagal_di" bpmnElement="End_12_Gagal">
+        <dc:Bounds x="1242" y="412" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F12_1_di" bpmnElement="F12_1">
+        <di:waypoint x="228" y="150" />
+        <di:waypoint x="285" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_2_di" bpmnElement="F12_2">
+        <di:waypoint x="360" y="186" />
+        <di:waypoint x="360" y="264" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_3_di" bpmnElement="F12_3">
+        <di:waypoint x="435" y="300" />
+        <di:waypoint x="495" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_4_di" bpmnElement="F12_4">
+        <di:waypoint x="520" y="325" />
+        <di:waypoint x="520" y="394" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_5_di" bpmnElement="F12_5">
+        <di:waypoint x="595" y="430" />
+        <di:waypoint x="652" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_6_di" bpmnElement="F12_6">
+        <di:waypoint x="545" y="300" />
+        <di:waypoint x="690" y="300" />
+        <di:waypoint x="690" y="186" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_7_di" bpmnElement="F12_7">
+        <di:waypoint x="690" y="186" />
+        <di:waypoint x="690" y="300" />
+        <di:waypoint x="685" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_8_di" bpmnElement="F12_8">
+        <di:waypoint x="835" y="300" />
+        <di:waypoint x="865" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_9_di" bpmnElement="F12_9">
+        <di:waypoint x="1015" y="300" />
+        <di:waypoint x="1065" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_10_di" bpmnElement="F12_10">
+        <di:waypoint x="1115" y="300" />
+        <di:waypoint x="1185" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_11_di" bpmnElement="F12_11">
+        <di:waypoint x="1335" y="300" />
+        <di:waypoint x="1402" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_12_di" bpmnElement="F12_12">
+        <di:waypoint x="1090" y="325" />
+        <di:waypoint x="1090" y="394" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_13_di" bpmnElement="F12_13">
+        <di:waypoint x="1165" y="430" />
+        <di:waypoint x="1242" y="430" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

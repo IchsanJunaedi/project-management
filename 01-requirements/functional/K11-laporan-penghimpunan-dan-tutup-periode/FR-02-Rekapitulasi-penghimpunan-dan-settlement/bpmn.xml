@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_Process_FR02"
+                  targetNamespace="https://bmtazkia.example/bpmn">
+  <bpmn:process id="Process_FR02" name="FR-02 Rekapitulasi Penghimpunan dan Status Settlement" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Process_FR02">
+      <bpmn:lane id="Lane_User" name="Petugas Penghimpunan / Keuangan">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Open</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Inspect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Follow</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Sistem">
+        <bpmn:flowNodeRef>Receive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Aggregate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Show</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ready</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Mulai (Data FR-01 siap)" />
+    <bpmn:userTask id="Open" name="Buka rekapitulasi &amp; atur filter" />
+    <bpmn:serviceTask id="Receive" name="Ambil data lolos pemeriksaan FR-01" />
+    <bpmn:serviceTask id="Aggregate" name="Agregasikan nominal &amp; kelompokkan status" />
+    <bpmn:serviceTask id="Show" name="Tampilkan Settled / Pending / Kendala" />
+    <bpmn:userTask id="Inspect" name="Periksa rincian transaksi / batch" />
+    <bpmn:exclusiveGateway id="Gateway" name="Ada Pending atau Kendala?" />
+    <bpmn:userTask id="Follow" name="Catat tindak lanjut kendala" />
+    <bpmn:serviceTask id="Ready" name="Rekap siap diteruskan ke FR-03" />
+    <bpmn:endEvent id="End" name="Selesai" />
+    <bpmn:sequenceFlow id="G01" sourceRef="Start" targetRef="Open" />
+    <bpmn:sequenceFlow id="G02" sourceRef="Open" targetRef="Receive" />
+    <bpmn:sequenceFlow id="G03" sourceRef="Receive" targetRef="Aggregate" />
+    <bpmn:sequenceFlow id="G04" sourceRef="Aggregate" targetRef="Show" />
+    <bpmn:sequenceFlow id="G05" sourceRef="Show" targetRef="Inspect" />
+    <bpmn:sequenceFlow id="G06" sourceRef="Inspect" targetRef="Gateway" />
+    <bpmn:sequenceFlow id="G07Y" sourceRef="Gateway" targetRef="Follow" name="Ya" />
+    <bpmn:sequenceFlow id="G07N" sourceRef="Gateway" targetRef="Ready" name="Tidak" />
+    <bpmn:sequenceFlow id="G08" sourceRef="Follow" targetRef="Ready" />
+    <bpmn:sequenceFlow id="G09" sourceRef="Ready" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Process_FR02">
+    <bpmndi:BPMNPlane id="Plane_Process_FR02" bpmnElement="Process_FR02">
+      <bpmndi:BPMNShape id="Lane_User_di" bpmnElement="Lane_User" isHorizontal="true">
+        <dc:Bounds x="50" y="80" width="1650" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true">
+        <dc:Bounds x="50" y="320" width="1650" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="100" y="172" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Open_di" bpmnElement="Open">
+        <dc:Bounds x="190" y="152" width="195" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Receive_di" bpmnElement="Receive">
+        <dc:Bounds x="440" y="392" width="200" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Aggregate_di" bpmnElement="Aggregate">
+        <dc:Bounds x="695" y="392" width="215" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Show_di" bpmnElement="Show">
+        <dc:Bounds x="965" y="392" width="210" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Inspect_di" bpmnElement="Inspect">
+        <dc:Bounds x="965" y="152" width="210" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_di" bpmnElement="Gateway">
+        <dc:Bounds x="1235" y="402" width="56" height="56" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Follow_di" bpmnElement="Follow">
+        <dc:Bounds x="1235" y="152" width="195" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ready_di" bpmnElement="Ready">
+        <dc:Bounds x="1350" y="392" width="200" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="1610" y="412" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="G01_di" bpmnElement="G01">
+        <di:waypoint x="136" y="190" />
+        <di:waypoint x="190" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G02_di" bpmnElement="G02">
+        <di:waypoint x="287" y="228" />
+        <di:waypoint x="287" y="430" />
+        <di:waypoint x="440" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G03_di" bpmnElement="G03">
+        <di:waypoint x="640" y="430" />
+        <di:waypoint x="695" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G04_di" bpmnElement="G04">
+        <di:waypoint x="910" y="430" />
+        <di:waypoint x="965" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G05_di" bpmnElement="G05">
+        <di:waypoint x="1070" y="392" />
+        <di:waypoint x="1070" y="228" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G06_di" bpmnElement="G06">
+        <di:waypoint x="1175" y="190" />
+        <di:waypoint x="1205" y="190" />
+        <di:waypoint x="1205" y="430" />
+        <di:waypoint x="1235" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G07Y_di" bpmnElement="G07Y">
+        <di:waypoint x="1263" y="402" />
+        <di:waypoint x="1263" y="228" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G07N_di" bpmnElement="G07N">
+        <di:waypoint x="1291" y="430" />
+        <di:waypoint x="1350" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G08_di" bpmnElement="G08">
+        <di:waypoint x="1430" y="190" />
+        <di:waypoint x="1450" y="190" />
+        <di:waypoint x="1450" y="392" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G09_di" bpmnElement="G09">
+        <di:waypoint x="1550" y="430" />
+        <di:waypoint x="1610" y="430" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

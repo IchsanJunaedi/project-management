@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_PD_01"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+
+  <bpmn:collaboration id="Collaboration_FR_PD_01">
+    <bpmn:participant id="Participant_Pengguna" name="Donatur / Staf Penerimaan Donasi" processRef="Process_Pengguna_FR_PD_01" />
+    <bpmn:participant id="Participant_SistemK01" name="Sistem Penerimaan Donasi Baitulmal Tazkia (K01)" processRef="Process_Sistem_FR_PD_01" />
+    <bpmn:messageFlow id="MsgFlow_KirimTransaksi" sourceRef="Task_InputTransaksiMultiKanal" targetRef="StartEvent_TerimaTransaksi" />
+    <bpmn:messageFlow id="MsgFlow_KirimBuktiCatat" sourceRef="Task_KirimKonfirmasiCatat" targetRef="EndEvent_TransaksiTercatat" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Pengguna_FR_PD_01" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_MulaiCatatDonasi" name="Mulai Pencatatan Transaksi Donasi">
+      <bpmn:outgoing>Flow_P1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_InputTransaksiMultiKanal" name="Isi Data Donasi, Pilih Kanal Pembayaran &amp; Kirim Pencatatan">
+      <bpmn:incoming>Flow_P1</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_TransaksiTercatat" name="Transaksi Donasi Multi-Kanal Tercatat">
+      <bpmn:incoming>Flow_P2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_P1" sourceRef="StartEvent_MulaiCatatDonasi" targetRef="Task_InputTransaksiMultiKanal" />
+    <bpmn:sequenceFlow id="Flow_P2" sourceRef="Task_InputTransaksiMultiKanal" targetRef="EndEvent_TransaksiTercatat" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_Sistem_FR_PD_01" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_TerimaTransaksi" name="Terima Data Transaksi Donasi Multi-Kanal">
+      <bpmn:outgoing>Flow_S1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_ValidasiDataKanal" name="Validasi Nominal, Program, Kanal &amp; Referensi Pembayaran">
+      <bpmn:incoming>Flow_S1</bpmn:incoming>
+      <bpmn:outgoing>Flow_S2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_TransaksiValid" name="Data Transaksi Valid?" default="Flow_TolakTransaksi">
+      <bpmn:incoming>Flow_S2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_TolakTransaksi</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_GagalCatat" name="Tolak &amp; Kembalikan Pesan Error">
+      <bpmn:incoming>Flow_TolakTransaksi</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_NormalisasiKanal" name="Normalisasi Atribut Kanal &amp; Metadata Waktu Transaksi">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_S3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_SimpanTransaksiDonasi" name="Simpan Record Transaksi Donasi ke Basis Data K01">
+      <bpmn:incoming>Flow_S3</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Task_KirimKonfirmasiCatat" name="Tampilkan Ringkasan Transaksi &amp; Status Pencatatan">
+      <bpmn:incoming>Flow_S4</bpmn:incoming>
+      <bpmn:outgoing>Flow_S5</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_PencatatanSelesai" name="Pencatatan Transaksi Donasi Selesai">
+      <bpmn:incoming>Flow_S5</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="StartEvent_TerimaTransaksi" targetRef="Task_ValidasiDataKanal" />
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_ValidasiDataKanal" targetRef="Gateway_TransaksiValid" />
+    <bpmn:sequenceFlow id="Flow_Valid" name="Ya" sourceRef="Gateway_TransaksiValid" targetRef="Task_NormalisasiKanal" />
+    <bpmn:sequenceFlow id="Flow_TolakTransaksi" name="Tidak" sourceRef="Gateway_TransaksiValid" targetRef="EndEvent_GagalCatat" />
+    <bpmn:sequenceFlow id="Flow_S3" sourceRef="Task_NormalisasiKanal" targetRef="Task_SimpanTransaksiDonasi" />
+    <bpmn:sequenceFlow id="Flow_S4" sourceRef="Task_SimpanTransaksiDonasi" targetRef="Task_KirimKonfirmasiCatat" />
+    <bpmn:sequenceFlow id="Flow_S5" sourceRef="Task_KirimKonfirmasiCatat" targetRef="EndEvent_PencatatanSelesai" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_PD_01">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_PD_01" bpmnElement="Collaboration_FR_PD_01">
+      <bpmndi:BPMNShape id="Shape_Participant_Pengguna" bpmnElement="Participant_Pengguna" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1160" height="165" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_SistemK01" bpmnElement="Participant_SistemK01" isHorizontal="true">
+        <dc:Bounds x="160" y="285" width="1160" height="290" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Pengguna" bpmnElement="StartEvent_MulaiCatatDonasi">
+        <dc:Bounds x="230" y="145" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Pengguna" bpmnElement="Task_InputTransaksiMultiKanal">
+        <dc:Bounds x="320" y="123" width="190" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Pengguna" bpmnElement="EndEvent_TransaksiTercatat">
+        <dc:Bounds x="1140" y="145" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Sistem" bpmnElement="StartEvent_TerimaTransaksi">
+        <dc:Bounds x="230" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Validasi" bpmnElement="Task_ValidasiDataKanal">
+        <dc:Bounds x="320" y="350" width="190" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Valid" bpmnElement="Gateway_TransaksiValid" isMarkerVisible="true">
+        <dc:Bounds x="555" y="365" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Gagal" bpmnElement="EndEvent_GagalCatat">
+        <dc:Bounds x="562" y="482" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Normalisasi" bpmnElement="Task_NormalisasiKanal">
+        <dc:Bounds x="660" y="350" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Simpan" bpmnElement="Task_SimpanTransaksiDonasi">
+        <dc:Bounds x="880" y="350" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Kirim" bpmnElement="Task_KirimKonfirmasiCatat">
+        <dc:Bounds x="880" y="460" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Selesai" bpmnElement="EndEvent_PencatatanSelesai">
+        <dc:Bounds x="1172" y="482" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_P1" bpmnElement="Flow_P1">
+        <di:waypoint x="266" y="163" />
+        <di:waypoint x="320" y="163" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_P2" bpmnElement="Flow_P2">
+        <di:waypoint x="510" y="163" />
+        <di:waypoint x="1140" y="163" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S1" bpmnElement="Flow_S1">
+        <di:waypoint x="266" y="390" />
+        <di:waypoint x="320" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S2" bpmnElement="Flow_S2">
+        <di:waypoint x="510" y="390" />
+        <di:waypoint x="555" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Valid" bpmnElement="Flow_Valid">
+        <di:waypoint x="605" y="390" />
+        <di:waypoint x="660" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Tolak" bpmnElement="Flow_TolakTransaksi">
+        <di:waypoint x="580" y="415" />
+        <di:waypoint x="580" y="482" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S3" bpmnElement="Flow_S3">
+        <di:waypoint x="835" y="390" />
+        <di:waypoint x="880" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S4" bpmnElement="Flow_S4">
+        <di:waypoint x="967" y="430" />
+        <di:waypoint x="967" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_S5" bpmnElement="Flow_S5">
+        <di:waypoint x="1055" y="500" />
+        <di:waypoint x="1172" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_KirimTransaksi" bpmnElement="MsgFlow_KirimTransaksi">
+        <di:waypoint x="415" y="203" />
+        <di:waypoint x="415" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_KirimBuktiCatat" bpmnElement="MsgFlow_KirimBuktiCatat">
+        <di:waypoint x="1158" y="460" />
+        <di:waypoint x="1158" y="181" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

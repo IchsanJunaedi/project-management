@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR008"
+                  targetNamespace="http://bmtz.org/bpmn/k06/fr-008">
+  <bpmn:collaboration id="Collaboration_FR008">
+    <bpmn:participant id="Participant_FR008" name="FR-008 Impor Mutasi Rekening Bank BMTZ" processRef="Process_FR008"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR008" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR008">
+      <bpmn:lane id="Lane_StafKeuangan" name="Staf Keuangan">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PilihRekeningUnggah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PerbaikiForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TinjauHasil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem BMTZ">
+        <bpmn:flowNodeRef>Task_ValidasiForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EkstrakBaris</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_KlasifikasiKredit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SimpanRingkasan</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Mulai Impor Mutasi">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_PilihRekeningUnggah" name="Pilih Rekening BMTZ &amp; Unggah File (CSV/MT940/XLSX)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:incoming>Flow_LoopPerbaiki</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ValidasiForm" name="Validasi Rekening, Ukuran &amp; Keterbacaan File">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Valid" name="Valid?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_TidakValid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_PerbaikiForm" name="Tampilkan Galat Validasi &amp; Perbaiki Input">
+      <bpmn:incoming>Flow_TidakValid</bpmn:incoming>
+      <bpmn:outgoing>Flow_LoopPerbaiki</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_EkstrakBaris" name="Ekstrak Tanggal, Berita, Tipe (K/D) &amp; Nominal &gt; 0">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_KlasifikasiKredit" name="Klasifikasi Otomatis Transaksi Kredit sebagai Kandidat Dana Masuk">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_SimpanRingkasan" name="Simpan Data &amp; Buat Ringkasan Hasil Impor">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_TinjauHasil" name="Tinjau Ringkasan &amp; Rincian Baris Mutasi">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_1" name="Selesai (Siap Rekonsiliasi)">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_PilihRekeningUnggah"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_PilihRekeningUnggah" targetRef="Task_ValidasiForm"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ValidasiForm" targetRef="Gateway_Valid"/>
+    <bpmn:sequenceFlow id="Flow_TidakValid" name="Tidak" sourceRef="Gateway_Valid" targetRef="Task_PerbaikiForm"/>
+    <bpmn:sequenceFlow id="Flow_LoopPerbaiki" sourceRef="Task_PerbaikiForm" targetRef="Task_PilihRekeningUnggah"/>
+    <bpmn:sequenceFlow id="Flow_Valid" name="Ya" sourceRef="Gateway_Valid" targetRef="Task_EkstrakBaris"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_EkstrakBaris" targetRef="Task_KlasifikasiKredit"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_KlasifikasiKredit" targetRef="Task_SimpanRingkasan"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_SimpanRingkasan" targetRef="Task_TinjauHasil"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_TinjauHasil" targetRef="EndEvent_1"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR008">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR008" bpmnElement="Collaboration_FR008">
+      <bpmndi:BPMNShape id="Participant_FR008_di" bpmnElement="Participant_FR008" isHorizontal="true">
+        <dc:Bounds x="120" y="60" width="1180" height="380"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_StafKeuangan_di" bpmnElement="Lane_StafKeuangan" isHorizontal="true">
+        <dc:Bounds x="150" y="60" width="1150" height="190"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_di" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="150" y="250" width="1150" height="190"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="190" y="137" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PilihRekeningUnggah_di" bpmnElement="Task_PilihRekeningUnggah">
+        <dc:Bounds x="270" y="115" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidasiForm_di" bpmnElement="Task_ValidasiForm">
+        <dc:Bounds x="270" y="305" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Valid_di" bpmnElement="Gateway_Valid" isMarkerVisible="true">
+        <dc:Bounds x="465" y="320" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PerbaikiForm_di" bpmnElement="Task_PerbaikiForm">
+        <dc:Bounds x="465" y="115" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EkstrakBaris_di" bpmnElement="Task_EkstrakBaris">
+        <dc:Bounds x="565" y="305" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_KlasifikasiKredit_di" bpmnElement="Task_KlasifikasiKredit">
+        <dc:Bounds x="770" y="305" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SimpanRingkasan_di" bpmnElement="Task_SimpanRingkasan">
+        <dc:Bounds x="985" y="305" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TinjauHasil_di" bpmnElement="Task_TinjauHasil">
+        <dc:Bounds x="985" y="115" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1190" y="137" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="226" y="155"/><di:waypoint x="270" y="155"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="345" y="195"/><di:waypoint x="345" y="305"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="420" y="345"/><di:waypoint x="465" y="345"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TidakValid_di" bpmnElement="Flow_TidakValid">
+        <di:waypoint x="490" y="320"/><di:waypoint x="490" y="195"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_LoopPerbaiki_di" bpmnElement="Flow_LoopPerbaiki">
+        <di:waypoint x="465" y="155"/><di:waypoint x="420" y="155"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_di" bpmnElement="Flow_Valid">
+        <di:waypoint x="515" y="345"/><di:waypoint x="565" y="345"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="725" y="345"/><di:waypoint x="770" y="345"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="940" y="345"/><di:waypoint x="985" y="345"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="1060" y="305"/><di:waypoint x="1060" y="195"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="1135" y="155"/><di:waypoint x="1190" y="155"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_FR_DB_14_Tautan_Satu_Kali"
+  targetNamespace="http://baitulmaltazkia.or.id/schema/bpmn/k05">
+  <bpmn:collaboration id="Collab_FR_DB_14_Tautan_Satu_Kali">
+    <bpmn:participant id="Participant_FR_DB_14_Tautan_Satu_Kali" name="FR-DB-14 Membuat Tautan Pembayaran Satu Kali" processRef="Process_FR_DB_14_Tautan_Satu_Kali" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR_DB_14_Tautan_Satu_Kali" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR_DB_14_Tautan_Satu_Kali">
+      <bpmn:lane id="Lane_Aktor" name="Donatur / Staf Berwenang">
+        <bpmn:flowNodeRef>Start_14</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_14_Minta</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_F4" name="Sistem Fitur 4 (Donasi Berulang)">
+        <bpmn:flowNodeRef>Task_14_Cek</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_14_ValidInput</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_14_KirimGW</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_14_Resp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_14_Simpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_14_OK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_14_Gagal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_14_Gagal</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_GW" name="Payment Gateway Artivisi">
+        <bpmn:flowNodeRef>Task_14_GWProses</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_14" name="Kebutuhan Bayar 1x">
+      <bpmn:outgoing>F14_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_14_Minta" name="Ajukan Pembuatan Tautan">
+      <bpmn:incoming>F14_1</bpmn:incoming>
+      <bpmn:outgoing>F14_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_14_Cek" name="Periksa Persetujuan &amp; Kelengkapan Data">
+      <bpmn:incoming>F14_2</bpmn:incoming>
+      <bpmn:outgoing>F14_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_14_ValidInput" name="Lengkap?">
+      <bpmn:incoming>F14_3</bpmn:incoming>
+      <bpmn:outgoing>F14_4</bpmn:outgoing>
+      <bpmn:outgoing>F14_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_14_KirimGW" name="Kirim Permintaan ke Gateway">
+      <bpmn:incoming>F14_4</bpmn:incoming>
+      <bpmn:outgoing>F14_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_14_GWProses" name="Buat Tautan &amp; Referensi (atau Gagal)">
+      <bpmn:incoming>F14_6</bpmn:incoming>
+      <bpmn:outgoing>F14_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_14_Resp" name="URL Valid?">
+      <bpmn:incoming>F14_7</bpmn:incoming>
+      <bpmn:outgoing>F14_8</bpmn:outgoing>
+      <bpmn:outgoing>F14_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_14_Simpan" name="Simpan Referensi &amp; Sediakan Tautan">
+      <bpmn:incoming>F14_8</bpmn:incoming>
+      <bpmn:outgoing>F14_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_14_OK" name="Tautan Dibuat (Tunggu FR-007)">
+      <bpmn:incoming>F14_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_14_Gagal" name="Catat &amp; Tampilkan Kegagalan (Tanpa URL)">
+      <bpmn:incoming>F14_5</bpmn:incoming>
+      <bpmn:incoming>F14_10</bpmn:incoming>
+      <bpmn:outgoing>F14_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_14_Gagal" name="Gagal">
+      <bpmn:incoming>F14_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F14_1" sourceRef="Start_14" targetRef="Task_14_Minta" />
+    <bpmn:sequenceFlow id="F14_2" sourceRef="Task_14_Minta" targetRef="Task_14_Cek" />
+    <bpmn:sequenceFlow id="F14_3" sourceRef="Task_14_Cek" targetRef="GW_14_ValidInput" />
+    <bpmn:sequenceFlow id="F14_4" sourceRef="GW_14_ValidInput" targetRef="Task_14_KirimGW" name="Ya" />
+    <bpmn:sequenceFlow id="F14_5" sourceRef="GW_14_ValidInput" targetRef="Task_14_Gagal" name="Tidak" />
+    <bpmn:sequenceFlow id="F14_6" sourceRef="Task_14_KirimGW" targetRef="Task_14_GWProses" />
+    <bpmn:sequenceFlow id="F14_7" sourceRef="Task_14_GWProses" targetRef="GW_14_Resp" />
+    <bpmn:sequenceFlow id="F14_8" sourceRef="GW_14_Resp" targetRef="Task_14_Simpan" name="Ya" />
+    <bpmn:sequenceFlow id="F14_9" sourceRef="Task_14_Simpan" targetRef="End_14_OK" />
+    <bpmn:sequenceFlow id="F14_10" sourceRef="GW_14_Resp" targetRef="Task_14_Gagal" name="Gagal" />
+    <bpmn:sequenceFlow id="F14_11" sourceRef="Task_14_Gagal" targetRef="End_14_Gagal" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_DB_14_Tautan_Satu_Kali">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_DB_14_Tautan_Satu_Kali" bpmnElement="Collab_FR_DB_14_Tautan_Satu_Kali">
+      <bpmndi:BPMNShape id="Participant_FR_DB_14_Tautan_Satu_Kali_di" bpmnElement="Participant_FR_DB_14_Tautan_Satu_Kali" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="1268" height="500" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Aktor_di" bpmnElement="Lane_Aktor" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1238" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_F4_di" bpmnElement="Lane_Sistem_F4" isHorizontal="true">
+        <dc:Bounds x="150" y="210" width="1238" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_GW_di" bpmnElement="Lane_GW" isHorizontal="true">
+        <dc:Bounds x="150" y="460" width="1238" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_14_di" bpmnElement="Start_14">
+        <dc:Bounds x="202" y="127" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_14_Minta_di" bpmnElement="Task_14_Minta">
+        <dc:Bounds x="305" y="109" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_14_Cek_di" bpmnElement="Task_14_Cek">
+        <dc:Bounds x="305" y="259" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_14_ValidInput_di" bpmnElement="GW_14_ValidInput" isMarkerVisible="true">
+        <dc:Bounds x="515" y="270" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_14_KirimGW_di" bpmnElement="Task_14_KirimGW">
+        <dc:Bounds x="645" y="259" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_14_GWProses_di" bpmnElement="Task_14_GWProses">
+        <dc:Bounds x="645" y="484" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_14_Resp_di" bpmnElement="GW_14_Resp" isMarkerVisible="true">
+        <dc:Bounds x="895" y="270" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_14_Simpan_di" bpmnElement="Task_14_Simpan">
+        <dc:Bounds x="1045" y="259" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_14_OK_di" bpmnElement="End_14_OK">
+        <dc:Bounds x="1272" y="277" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_14_Gagal_di" bpmnElement="Task_14_Gagal">
+        <dc:Bounds x="845" y="374" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_14_Gagal_di" bpmnElement="End_14_Gagal">
+        <dc:Bounds x="1102" y="392" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F14_1_di" bpmnElement="F14_1">
+        <di:waypoint x="238" y="145" />
+        <di:waypoint x="305" y="145" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_2_di" bpmnElement="F14_2">
+        <di:waypoint x="380" y="181" />
+        <di:waypoint x="380" y="259" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_3_di" bpmnElement="F14_3">
+        <di:waypoint x="455" y="295" />
+        <di:waypoint x="515" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_4_di" bpmnElement="F14_4">
+        <di:waypoint x="565" y="295" />
+        <di:waypoint x="645" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_5_di" bpmnElement="F14_5">
+        <di:waypoint x="565" y="295" />
+        <di:waypoint x="920" y="295" />
+        <di:waypoint x="920" y="374" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_6_di" bpmnElement="F14_6">
+        <di:waypoint x="720" y="331" />
+        <di:waypoint x="720" y="484" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_7_di" bpmnElement="F14_7">
+        <di:waypoint x="795" y="520" />
+        <di:waypoint x="920" y="520" />
+        <di:waypoint x="920" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_8_di" bpmnElement="F14_8">
+        <di:waypoint x="945" y="295" />
+        <di:waypoint x="1045" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_9_di" bpmnElement="F14_9">
+        <di:waypoint x="1195" y="295" />
+        <di:waypoint x="1272" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_10_di" bpmnElement="F14_10">
+        <di:waypoint x="920" y="320" />
+        <di:waypoint x="920" y="374" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_11_di" bpmnElement="F14_11">
+        <di:waypoint x="995" y="410" />
+        <di:waypoint x="1102" y="410" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
