@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "tool": "pencil-mockup-spec",
+  "project": "Baitulmal Tazkia - Sistem Laporan Penghimpunan dan Tutup Periode (Kelompok 11)",
+  "frCode": "FR-02",
+  "frTitle": "Rekapitulasi Penghimpunan & Status Settlement",
+  "priority": "Must",
+  "actors": [
+    "Staf Keuangan",
+    "PIC Keuangan",
+    "Pimpinan (pembaca ringkasan)"
+  ],
+  "referenceImage": "ui mockup/mockup.png",
+  "sourcePngName": "04-k11-rekap-penghimpunan.png",
+  "summary": "Menyajikan rekapitulasi penghimpunan berdasarkan periode, kanal, dan peruntukan serta membedakan transaksi settlement tercocokkan, belum tercocokkan, dan tidak diketahui tanpa menyimpulkan dana belum settle sebagai dana tersedia.",
+  "canvas": {
+    "width": 1440,
+    "height": 900,
+    "theme": "light-pastel-rose",
+    "components": [
+      {
+        "id": "top-nav",
+        "type": "header-bar",
+        "label": "BMTZ K11 | FR-02 - Rekapitulasi Penghimpunan & Status Settlement"
+      },
+      {
+        "id": "main-panel",
+        "type": "content-workspace",
+        "label": "Workspace FR-02"
+      },
+      {
+        "id": "status-banner",
+        "type": "status-indicator",
+        "label": "Indikator Kemutakhiran, Validasi & Status"
+      }
+    ]
+  }
+}

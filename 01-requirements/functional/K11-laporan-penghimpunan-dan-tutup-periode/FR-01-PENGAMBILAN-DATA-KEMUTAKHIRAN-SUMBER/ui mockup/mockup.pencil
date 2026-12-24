@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "tool": "pencil-mockup-spec",
+  "project": "Baitulmal Tazkia - Sistem Laporan Penghimpunan dan Tutup Periode (Kelompok 11)",
+  "frCode": "FR-01",
+  "frTitle": "Pengambilan Data Hulu & Monitoring Kemutakhiran Sumber",
+  "priority": "Must",
+  "actors": [
+    "Sistem Kelompok 11",
+    "Layanan/API Subsistem Hulu (Penerimaan Donasi, Settlement, Kepatuhan Syariah & Pemisahan Dana)",
+    "Staf Keuangan",
+    "Administrator"
+  ],
+  "referenceImage": "ui mockup/mockup.png",
+  "sourcePngName": "03-k11-sumber-kemutakhiran.png",
+  "summary": "Mengambil data penghimpunan dan posisi peruntukan secara read-only dari subsistem hulu, mencatat waktu percobaan/berhasil serta status kemutakhiran per sumber, dan menangani kegagalan integrasi tanpa mengubah catatan hulu maupun mengarang angka.",
+  "canvas": {
+    "width": 1440,
+    "height": 900,
+    "theme": "light-pastel-rose",
+    "components": [
+      {
+        "id": "top-nav",
+        "type": "header-bar",
+        "label": "BMTZ K11 | FR-01 - Pengambilan Data Hulu & Monitoring Kemutakhiran Sumber"
+      },
+      {
+        "id": "main-panel",
+        "type": "content-workspace",
+        "label": "Workspace FR-01"
+      },
+      {
+        "id": "status-banner",
+        "type": "status-indicator",
+        "label": "Indikator Kemutakhiran, Validasi & Status"
+      }
+    ]
+  }
+}

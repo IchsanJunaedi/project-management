@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_02"
+                  targetNamespace="http://baitulmal-tazkia.id/bpmn/k11/fr-02">
+  <bpmn:collaboration id="Collaboration_FR_02">
+    <bpmn:participant id="Participant_K11" name="Sistem Laporan Penghimpunan &amp; Tutup Periode (Kelompok 11)" processRef="Process_FR_02" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_FR_02" name="FR-02 - Rekapitulasi Penghimpunan & Status Settlement" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR_02">
+      <bpmn:lane id="Lane_User" name="Aktor / Pengguna">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Initiate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Sistem Kelompok 11">
+        <bpmn:flowNodeRef>Task_ValidateAndProcess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RecordAudit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_HandleError</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_1" name="Mulai FR-02">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Initiate" name="Input / Picu Proses FR-02">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ValidateAndProcess" name="Validasi &amp; Eksekusi Aturan FR-02">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Valid" name="Valid &amp; Berwenang?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_RecordAudit" name="Simpan Hasil &amp; Catat Audit Log">
+      <bpmn:incoming>Flow_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_HandleError" name="Tampilkan Pesan Validasi / Status Gagal">
+      <bpmn:incoming>Flow_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_Review" name="Tinjau Hasil / Tindak Lanjut">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_1" name="Selesai FR-02">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_Initiate" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Initiate" targetRef="Task_ValidateAndProcess" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ValidateAndProcess" targetRef="Gateway_Valid" />
+    <bpmn:sequenceFlow id="Flow_Yes" name="Ya" sourceRef="Gateway_Valid" targetRef="Task_RecordAudit" />
+    <bpmn:sequenceFlow id="Flow_No" name="Tidak / Gagal" sourceRef="Gateway_Valid" targetRef="Task_HandleError" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_RecordAudit" targetRef="Task_Review" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_HandleError" targetRef="Task_Review" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Review" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_02">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_02" bpmnElement="Collaboration_FR_02">
+      <bpmndi:BPMNShape id="Shape_Participant_K11" bpmnElement="Participant_K11" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="1080" height="420" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_User" bpmnElement="Lane_User" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1050" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_System" bpmnElement="Lane_System" isHorizontal="true">
+        <dc:Bounds x="150" y="270" width="1050" height="230" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEvent_1" bpmnElement="StartEvent_1">
+        <dc:Bounds x="210" y="155" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Initiate" bpmnElement="Task_Initiate">
+        <dc:Bounds x="300" y="133" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ValidateAndProcess" bpmnElement="Task_ValidateAndProcess">
+        <dc:Bounds x="490" y="330" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Valid" bpmnElement="Gateway_Valid" isMarkerVisible="true">
+        <dc:Bounds x="710" y="345" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_RecordAudit" bpmnElement="Task_RecordAudit">
+        <dc:Bounds x="815" y="300" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_HandleError" bpmnElement="Task_HandleError">
+        <dc:Bounds x="815" y="400" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Review" bpmnElement="Task_Review">
+        <dc:Bounds x="960" y="133" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEvent_1" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1140" y="155" width="36" height="36" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
