@@ -1,23 +1,21 @@
-# Field Validation — FR-01
+# Field Validation — FR-01: Pengambilan Data Hulu & Monitoring Kemutakhiran Sumber
 
-Validasi berikut berlaku pada filter dan input tindakan FR-01A/FR-01B. Metadata respons API merupakan keluaran baca-saja yang tetap divalidasi sistem.
+## 1. Informasi Dokumen
+- **Kode FR:** `FR-01`
+- **Nama Fitur:** Pengambilan Data Hulu & Monitoring Kemutakhiran Sumber
+- **Acuan:** Spesifikasi Fungsional & Teknis Kelompok 11 (Standar 8 FR)
 
-| Nama Field | Tipe Data | Wajib/Opsional | Aturan Validasi/Format | Pesan Error |
+## 2. Tabel Aturan Validasi Field
+| Nama Field | Tipe Data | Wajib / Status | Deskripsi | Aturan Validasi &amp; Batasan |
 |---|---|---|---|---|
-| Pemilihan Sumber Hulu | ID sumber (string/UUID), tunggal atau multi-pilih | Wajib saat tarik/sinkronkan; opsional pada tampilan daftar | Harus berasal dari daftar sumber aktif; minimal satu dipilih; pilihan duplikat dihapus | “Pilih minimal satu sumber hulu yang aktif.” |
-| Periode — Tanggal Mulai | Tanggal `YYYY-MM-DD` | Wajib jika filter periode dipakai | Tanggal valid, tidak setelah tanggal akhir, dan berada pada rentang yang didukung sumber | “Tanggal mulai tidak valid atau melebihi tanggal akhir.” |
-| Periode — Tanggal Akhir | Tanggal `YYYY-MM-DD` | Wajib jika filter periode dipakai | Tanggal valid dan sama dengan/setelah tanggal mulai | “Tanggal akhir tidak valid atau lebih awal dari tanggal mulai.” |
-| Status Kemutakhiran | Enum `UP_TO_DATE`, `PENDING`, `ISSUE`, `FAILED` | Opsional sebagai filter; wajib sebagai hasil sistem | Hanya nilai enum; pengguna tidak dapat mengubah status hasil secara manual | “Status kemutakhiran tidak dikenali. Muat ulang data.” |
-| Catatan Tindak Lanjut/Keterangan Kendala | Teks | Opsional; wajib saat aksi catat tindak lanjut untuk sumber bermasalah | 5–1.000 karakter setelah trim; bukan spasi saja; tanpa data pribadi/kredensial | “Isi keterangan 5–1.000 karakter dan jangan sertakan data pribadi atau rahasia.” |
-| Aksi Tarik Ulang | Perintah aksi | Wajib saat tombol dipilih | Hanya untuk status PENDING/ISSUE/FAILED; cegah pengiriman ganda saat proses berjalan | “Sumber tidak dapat ditarik ulang saat ini. Periksa status atau tunggu proses sebelumnya selesai.” |
-| Timestamp Sumber | Date-time ISO 8601 | Wajib pada respons valid | Dapat diparse, memiliki zona waktu/offset, dan tidak melewati toleransi waktu masa depan | “Timestamp sumber tidak valid; data tidak dapat dinyatakan mutakhir.” |
-| Ringkasan Respons/Metadata Batch | Objek/JSON sesuai kontrak | Wajib pada respons berhasil | Skema, versi, periode, dan identitas batch sesuai kontrak; nilai nominal tidak dihitung ulang | “Struktur respons tidak sesuai kontrak sumber. Data ditandai tidak sinkron.” |
+| `source_system_code` | `String/Enum` | Wajib | Kode subsistem hulu (Penerimaan Donasi, Settlement, Kepatuhan Syariah & Pemisahan Dana) | Harus termasuk daftar sumber resmi yang terdaftar. |
+| `period_code` | `String (YYYY-MM)` | Wajib | Periode target pengambilan data | Format harus YYYY-MM valid dan tidak melebihi batas periode aktif. |
+| `attempted_at` | `ISO-8601 Timestamp (WIB)` | Wajib | Waktu percobaan sinkronisasi dimulai/selesai | Wajib tercatat pada setiap percobaan baik sukses maupun gagal. |
+| `last_synced_at` | `ISO-8601 Timestamp (WIB)` | Opsional/Kondisional | Waktu terakhir pengambilan berhasil | Tidak boleh tertimpa null/gagal apabila percobaan terbaru gagal. |
+| `sync_status` | `Enum` | Wajib | Status hasil sinkronisasi (SUCCESS, PARTIAL, FAILED, STALE) | Tidak boleh memaksa status SUCCESS bila respons API error/timeout. |
+| `error_code_ref` | `String` | Kondisional | Kode error / correlation ID saat gagal | Wajib ada ketika sync_status FAILED atau PARTIAL. |
 
-## Aturan Status
-- **Up-to-date:** pengambilan berhasil, kontrak data valid, dan timestamp memenuhi ambang yang disetujui.
-- **Tertunda/Perlu Update (`PENDING`):** data valid tetapi belum memenuhi ambang kemutakhiran atau belum tersedia untuk periode diminta.
-- **Kendala/Tidak Sinkron (`ISSUE`):** respons diterima tetapi gagal pemeriksaan kontrak/konsistensi.
-- **Gagal Tarik (`FAILED`):** sumber tidak merespons, permintaan gagal, atau timeout.
-
-Ambang kemutakhiran dan rentang periode maksimum **perlu konfirmasi pemilik sumber**.
-
+## 3. Aturan Validasi Umum &amp; Penanganan Kesalahan
+- Validasi wajib dilakukan di sisi klien (UX/form) dan ditegakkan kembali di sisi server/API sebelum perubahan data atau penulisan log/snapshot.
+- Pesan kesalahan harus tampil jelas dalam bahasa Indonesia tanpa membocorkan detail teknis internal atau menyamarkan kegagalan sebagai data valid.
+- Apabila field wajib tidak terpenuhi atau tidak sesuai tipe/rentang, proses utama dibatalkan dan dicatat sesuai kebutuhan audit/error handling.
