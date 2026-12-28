@@ -16,3 +16,4 @@ ew_status, dan ile_hash (jika ada). | Belum Diuji |
 | TC-015-03 | Validasi format ile_hash bukan SHA-256 hex 64 karakter | Negatif | 1. Kirim data audit batch dengan ile_hash tidak valid. | ile_hash: hash-pendek | Sistem menolak pencatatan dengan pesan error: **"Hash file tidak valid"**. | Belum Diuji |
 | TC-015-04 | Validasi format 	imestamp bukan ISO-8601 | Negatif | 1. Kirim data log audit dengan format waktu tidak valid. | 	imestamp: 28-12-2026 14:00 | Sistem menolak pencatatan dengan pesan error: **"Format waktu tidak valid"**. | Belum Diuji |
 | TC-015-05 | Validasi field wajib (external_tx_id, old_status, ctor_id) kosong | Negatif | 1. Kirim data log audit dengan salah satu field wajib dikosongkan. | external_tx_id: kosong | Sistem menolak pencatatan dengan pesan error sesuai field yang kosong (misal: **"ID transaksi eksternal wajib diisi"**). | Belum Diuji |
+
